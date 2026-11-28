@@ -14,7 +14,7 @@
     style="{{ $companion->cssVariables() }}"
     data-test="companion-preview"
 >
-    <x-ink-header class="pe-28">
+    <x-ink-header class="px-5 pt-5 pb-2 pe-28">
         <p class="text-xs font-bold opacity-75">{{ __('Preview') }}</p>
         <p class="mt-1 text-lg font-black break-words" data-test="preview-greeting">{{ __('Hi, I\'m :name!', ['name' => $displayName]) }}</p>
         <p class="text-xs opacity-80">{{ $companion->blurb() }}</p>

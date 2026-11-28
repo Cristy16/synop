@@ -10,6 +10,7 @@ use App\Enums\ScheduleLogStatus;
 use App\Models\ScheduleLog;
 use App\Models\ScheduleRule;
 use App\Models\Task;
+use App\Services\TaskList;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -19,6 +20,9 @@ use Illuminate\Support\Facades\Auth;
  * - a debt's task opens "Record payment" (D-041);
  * - a repeating task ticks, skips or un-ticks today's occurrence (D-043);
  * - a one-off task completes or reopens.
+ *
+ * After a change it tells the page: "tasks-changed" (Today's header recounts) and,
+ * when a task was ticked, "companion-react" (happy, or cheer once all of Today is done).
  *
  * Another user's id isn't found: 404 (rule 11).
  */
@@ -42,16 +46,24 @@ trait TicksTasks
         if ($rule !== null) {
             $today = now($user->timezone)->toDateString();
 
-            $this->todayStatus($rule, $today) === ScheduleLogStatus::Done
-                ? app(UnmarkOccurrence::class)->handle($user, $rule, $today)
-                : app(MarkOccurrence::class)->handle($user, $rule, $today, ScheduleLogStatus::Done);
+            $ticked = $this->todayStatus($rule, $today) !== ScheduleLogStatus::Done;
+
+            $ticked
+                ? app(MarkOccurrence::class)->handle($user, $rule, $today, ScheduleLogStatus::Done)
+                : app(UnmarkOccurrence::class)->handle($user, $rule, $today);
+
+            $this->tasksChanged($ticked);
 
             return;
         }
 
-        $task->isCompleted()
-            ? app(ReopenTask::class)->handle($user, $task)
-            : app(CompleteTask::class)->handle($user, $task);
+        $ticked = ! $task->isCompleted();
+
+        $ticked
+            ? app(CompleteTask::class)->handle($user, $task)
+            : app(ReopenTask::class)->handle($user, $task);
+
+        $this->tasksChanged($ticked);
     }
 
     /**
@@ -64,6 +76,7 @@ trait TicksTasks
 
         if ($rule !== null) {
             app(MarkOccurrence::class)->handle($user, $rule, now($user->timezone)->toDateString(), ScheduleLogStatus::Skipped);
+            $this->tasksChanged(false, cheerIfAllDone: true);
         }
     }
 
@@ -77,6 +90,25 @@ trait TicksTasks
 
         if ($rule !== null) {
             app(UnmarkOccurrence::class)->handle($user, $rule, now($user->timezone)->toDateString());
+            $this->tasksChanged(false);
+        }
+    }
+
+    /**
+     * UI events only; the Actions above did the work (rule 4).
+     */
+    private function tasksChanged(bool $ticked, bool $cheerIfAllDone = false): void
+    {
+        $this->dispatch('tasks-changed');
+
+        if (! $ticked && ! $cheerIfAllDone) {
+            return;
+        }
+
+        $allDone = app(TaskList::class)->allDoneToday(Auth::user());
+
+        if ($ticked || $allDone) {
+            $this->dispatch('companion-react', mood: $allDone ? 'cheer' : 'happy');
         }
     }
 

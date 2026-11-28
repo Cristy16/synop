@@ -77,6 +77,23 @@ class TaskList
     }
 
     /**
+     * True when Today has at least one task and every one is done (skipped ones
+     * don't count either way). Used for the companion's "cheer".
+     */
+    public function allDoneToday(User $user): bool
+    {
+        $counted = array_filter($this->todayRows($user), fn (TaskRow $row) => ! $row->isSkipped());
+
+        foreach ($counted as $row) {
+            if (! $row->isDone()) {
+                return false;
+            }
+        }
+
+        return $counted !== [];
+    }
+
+    /**
      * One-off tasks for the Today page (see todayRows).
      * Overdue first (oldest first), then today's by time.
      *

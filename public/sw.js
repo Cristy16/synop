@@ -2,7 +2,7 @@
 // Static assets are cached; pages and data always come from the network. When a
 // page can't load (offline), the offline page is shown instead. No offline editing.
 
-const VERSION = 'synop-v2';
+const VERSION = 'synop-v3';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/favicon.svg'];
 

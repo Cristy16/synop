@@ -4,9 +4,11 @@
     The user's companion character as inline SVG (Phase 10). Every colour comes
     from the companion CSS variables, so it always matches the current palette.
     - type: a Companion case or its value; defaults to the logged-in user's.
-    - mood: idle | happy | cheer | sleepy (anything else shows idle).
+    - mood: idle | happy | cheer | sleepy (anything else shows idle). Left out, it
+      follows the time of day for the logged-in user (sleepy 22:00–05:59, CompanionMood).
     - size: xs | sm | md | lg | xl.
     - label: optional accessible name (e.g. the companion's own name).
+    - reacts: false for small decorative ones (empty states) so only the main one reacts.
 
     It listens for a "companion-react" browser event, e.g. from Livewire:
     $this->dispatch('companion-react', mood: 'cheer'), and plays happy or cheer
@@ -14,9 +16,10 @@
 --}}
 @props([
     'type' => null,
-    'mood' => 'idle',
+    'mood' => null,
     'size' => 'md',
     'label' => null,
+    'reacts' => true,
 ])
 
 @php
@@ -24,6 +27,8 @@
         ? $type
         : (\App\Enums\Companion::tryFrom((string) $type) ?? \App\Enums\Companion::current());
 
+    $user = auth()->user();
+    $mood ??= $user instanceof \App\Models\User ? app(\App\Services\CompanionMood::class)->ambient($user) : 'idle';
     $mood = in_array($mood, ['idle', 'happy', 'cheer', 'sleepy'], true) ? $mood : 'idle';
 
     $sizeClass = match ($size) {
@@ -55,7 +60,7 @@
         },
     }"
     x-bind:data-mood="reaction ?? mood"
-    x-on:companion-react.window="react($event.detail)"
+    @if ($reacts) x-on:companion-react.window="react($event.detail)" @endif
     role="img"
     aria-label="{{ $label ?? $companion->label() }}"
 >

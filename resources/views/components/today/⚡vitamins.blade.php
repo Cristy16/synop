@@ -77,7 +77,7 @@ new class extends Component {
     :link-label="__('Edit vitamins')"
 >
     @if ($this->doses !== [])
-        <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+        <ul class="divide-y divide-line border-t border-line">
             @foreach ($this->doses as $item)
                 @php
                     $dose = $item->item;
@@ -93,10 +93,10 @@ new class extends Component {
                     <div class="min-w-0 flex-1">
                         <span @class([
                             'block break-words text-sm font-medium',
-                            'text-zinc-400 line-through dark:text-zinc-500' => $isDone,
-                            'text-zinc-400 dark:text-zinc-500' => $isSkipped,
+                            'text-muted line-through' => $isDone,
+                            'text-muted' => $isSkipped,
                         ])>{{ $product?->displayName() }}</span>
-                        <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
                             <span>{{ $dose->timeLabel() }} · {{ trans_choice(':count tablet|:count tablets', $dose->units) }}</span>
                             @if ($dose->meal_note)<span>· {{ $dose->meal_note }}</span>@endif
                             @if ($product?->units_left !== null)<span data-test="today-units-left">· {{ __(':n left', ['n' => $product->units_left]) }}</span>@endif

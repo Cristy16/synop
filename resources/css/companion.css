@@ -86,3 +86,55 @@
         animation: none !important;
     }
 }
+
+/*
+ * Ink shell (Phase 10, step 4): the sidebar on desktop is an ink panel with an
+ * accent pill on the current page. Flux styles its sidebar items with grey
+ * utilities, so these plain (unlayered) rules recolour them for the ink panel.
+ */
+.ink-sidebar {
+    background: var(--c-ink);
+    color: var(--c-paper);
+    border: 0;
+}
+
+.ink-sidebar [data-flux-sidebar-item],
+.ink-sidebar [data-flux-sidebar-profile],
+.ink-sidebar [data-flux-sidebar-profile] span,
+.ink-sidebar [data-flux-sidebar-profile] svg,
+.ink-sidebar [data-flux-sidebar-collapse] {
+    color: color-mix(in oklab, var(--c-paper) 78%, var(--c-ink));
+}
+
+.ink-sidebar [data-flux-sidebar-item] {
+    height: 2.5rem;
+    border-radius: 9999px;
+    border-color: transparent;
+    font-weight: 700;
+}
+
+.ink-sidebar [data-flux-sidebar-item]:hover,
+.ink-sidebar [data-flux-sidebar-profile]:hover {
+    color: var(--c-paper);
+    background: color-mix(in oklab, var(--c-paper) 10%, transparent);
+}
+
+.ink-sidebar [data-flux-sidebar-item][data-current] {
+    color: var(--c-ink);
+    background: var(--c-accent);
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.ink-sidebar [data-flux-sidebar-item][data-current] [data-content] {
+    font-weight: 800;
+}
+
+/* Screen-reader-friendly focus ring that shows on ink. */
+.ink-sidebar a:focus-visible,
+.ink-sidebar button:focus-visible,
+.ink-bar a:focus-visible,
+.ink-bar button:focus-visible {
+    outline: 3px solid var(--c-accent);
+    outline-offset: 2px;
+}

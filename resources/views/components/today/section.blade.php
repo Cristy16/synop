@@ -1,6 +1,8 @@
 {{--
-    The card every Today section uses, so they all look alike.
-    Pass content in the slot; with an empty slot the `empty` message shows instead.
+    The card every Today section uses, so they all look alike: an outlined,
+    rounded card with a round icon, a pill summary and a pill link (Phase 10).
+    Pass content in the slot; with an empty slot the companion shows with the
+    `empty` message instead.
 --}}
 @props([
     'title',
@@ -11,24 +13,31 @@
     'linkLabel' => null,
 ])
 
-<section {{ $attributes->class('rounded-xl border border-zinc-200 dark:border-zinc-700') }}>
-    <header class="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
-        <flux:icon :name="$icon" variant="mini" class="text-zinc-500 dark:text-zinc-400" />
-        <flux:heading level="2" class="flex-1">{{ $title }}</flux:heading>
+<section {{ $attributes->class('overflow-hidden rounded-3xl border-2 border-ink/85 bg-card dark:border-line') }}>
+    <header class="flex items-center gap-3 px-4 pt-4 pb-2">
+        <span class="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-ink dark:text-paper">
+            <flux:icon :name="$icon" variant="mini" />
+        </span>
+        <flux:heading level="2" class="flex-1 text-base! font-black!">{{ $title }}</flux:heading>
         @if ($summary)
-            <flux:text class="text-xs tabular-nums" data-test="section-summary">{{ $summary }}</flux:text>
+            <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-bold tabular-nums" data-test="section-summary">{{ $summary }}</span>
         @endif
     </header>
 
     @if (! $slot->hasActualContent())
-        <flux:text class="px-4 py-6 text-center text-sm" data-test="section-empty">{{ $empty }}</flux:text>
+        <div class="flex flex-col items-center gap-2 px-4 pt-2 pb-6 text-center" data-test="section-empty">
+            <x-companion size="sm" :reacts="false" />
+            <p class="text-sm text-muted">{{ $empty }}</p>
+        </div>
     @else
         {{ $slot }}
     @endif
 
     @if ($link)
-        <footer class="border-t border-zinc-200 px-4 py-2 dark:border-zinc-700">
-            <flux:link :href="$link" wire:navigate class="text-sm">{{ $linkLabel }}</flux:link>
+        <footer class="px-4 pt-1 pb-4">
+            <a href="{{ $link }}" wire:navigate class="inline-flex min-h-9 items-center rounded-full border-2 border-line px-3.5 text-xs font-bold hover:border-ink hover:bg-accent-soft dark:hover:border-paper">
+                {{ $linkLabel }}
+            </a>
         </footer>
     @endif
 </section>

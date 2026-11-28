@@ -2,7 +2,7 @@
     A list of debts due, with a "Record payment" button each. Used by Finance → Overview
     and Today → Payments Due. Expects $items (list of App\Support\DueDebt) and $today (Y-m-d).
 --}}
-<ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+<ul class="divide-y divide-line border-t border-line">
     @foreach ($items as $item)
         @php
             $debt = $item->debt;
@@ -18,7 +18,7 @@
                 <span @class([
                     'text-xs',
                     'font-medium text-red-600 dark:text-red-400' => $overdue,
-                    'text-zinc-500 dark:text-zinc-400' => ! $overdue,
+                    'text-muted' => ! $overdue,
                 ]) data-test="{{ $overdue ? 'due-overdue' : 'due-date' }}">
                     {{ $overdue
                         ? __('Overdue · was due :date', ['date' => $date->format('M j')])

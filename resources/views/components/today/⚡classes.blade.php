@@ -34,18 +34,18 @@ new class extends Component {
     :link-label="__('See courses')"
 >
     @if ($this->sessions !== [])
-        <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+        <ul class="divide-y divide-line border-t border-line">
             @foreach ($this->sessions as $session)
                 @php
                     $course = $session->course;
                     $isNow = substr($session->start_time, 0, 5) <= $now && $now < substr($session->end_time, 0, 5);
                     $room = $session->roomOr($course);
                 @endphp
-                <li wire:key="class-{{ $session->id }}" @class(['flex items-start gap-3 px-4 py-3', 'bg-zinc-50 dark:bg-white/5' => $isNow])>
-                    <span class="w-28 shrink-0 text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400">{{ $session->timeRange() }}</span>
+                <li wire:key="class-{{ $session->id }}" @class(['flex items-start gap-3 px-4 py-3', 'bg-accent-soft' => $isNow])>
+                    <span class="w-28 shrink-0 text-xs font-medium tabular-nums text-muted">{{ $session->timeRange() }}</span>
                     <div class="min-w-0 flex-1">
                         <span class="block break-words text-sm font-medium">{{ $course?->displayName() }}</span>
-                        <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
                             @if ($room)<span>{{ __('Rm :room', ['room' => $room]) }}</span>@endif
                             @if ($session->label)<span>· {{ $session->label }}</span>@endif
                             @if ($course?->instructor)<span>· {{ $course->instructor }}</span>@endif

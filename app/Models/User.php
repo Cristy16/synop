@@ -85,6 +85,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * The companion's name: the one the user gave, or the companion's suggested name.
+     */
+    public function companionName(): string
+    {
+        return $this->companion_name ?? $this->companion->defaultName();
+    }
+
+    /**
      * Get the user's initials
      */
     public function initials(): string

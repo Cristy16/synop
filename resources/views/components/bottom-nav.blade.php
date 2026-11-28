@@ -1,5 +1,6 @@
 {{--
-    Bottom navigation on phones (ARCHITECTURE §8, D-052). The sidebar stays on
+    Bottom navigation on phones (ARCHITECTURE §8, D-052): an ink bar with an
+    accent pill behind the current page's icon (Phase 10). The sidebar stays on
     larger screens; settings are in the top-right menu.
 --}}
 @php
@@ -14,11 +15,11 @@
 @endphp
 
 <nav
-    class="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-zinc-700 dark:bg-zinc-900/95"
+    class="ink-bar fixed inset-x-0 bottom-0 z-30 rounded-t-3xl bg-ink pb-[env(safe-area-inset-bottom)] text-paper lg:hidden"
     aria-label="{{ __('Main') }}"
     data-test="bottom-nav"
 >
-    <ul class="grid grid-cols-6">
+    <ul class="grid grid-cols-6 px-1 pt-1.5 pb-1">
         @foreach ($items as [$route, $pattern, $icon, $label])
             @php $active = request()->routeIs($pattern); @endphp
             <li>
@@ -27,12 +28,17 @@
                     wire:navigate
                     @if ($active) aria-current="page" @endif
                     @class([
-                        'flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium',
-                        'text-zinc-900 dark:text-white' => $active,
-                        'text-zinc-500 dark:text-zinc-400' => ! $active,
+                        'flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-bold',
+                        'text-paper' => $active,
+                        'text-paper/70 hover:text-paper' => ! $active,
                     ])
                 >
-                    <flux:icon :name="$icon" :variant="$active ? 'solid' : 'outline'" class="size-6" />
+                    <span @class([
+                        'grid h-7 w-12 place-items-center rounded-full',
+                        'bg-companion text-ink' => $active,
+                    ]) @if ($active) data-test="nav-active-pill" @endif>
+                        <flux:icon :name="$icon" :variant="$active ? 'solid' : 'outline'" class="size-5" />
+                    </span>
                     <span>{{ $label }}</span>
                 </a>
             </li>

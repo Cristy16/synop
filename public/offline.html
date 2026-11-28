@@ -2,32 +2,67 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#171717">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1B1A33">
     <title>Offline - Synop</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <style>
-        :root { color-scheme: light dark; }
-        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-               font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fafafa; color: #171717; }
-        main { max-width: 22rem; padding: 1.5rem; text-align: center; }
-        img { width: 64px; height: 64px; border-radius: 14px; }
-        h1 { font-size: 1.25rem; margin: 1rem 0 .5rem; }
-        p { color: #525252; line-height: 1.5; margin: 0 0 1.5rem; }
-        button { min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: .5rem; background: #171717; color: #fafafa; font: inherit; cursor: pointer; }
+        /* Static page (no server, no build): the cat palette from App\Enums\Companion, written out. */
+        :root { color-scheme: light dark; --ink: #1B1A33; --paper: #FFFFFF; --accent: #F9B98A;
+                --surface: #FFFFFF; --card: #FFFFFF; --muted: #5F5E70; --line: #D9D8E0; }
         @media (prefers-color-scheme: dark) {
-            body { background: #262626; color: #fafafa; }
-            p { color: #a3a3a3; }
-            button { background: #fafafa; color: #171717; }
+            :root { --surface: #12111F; --card: #26253C; --muted: #B4B3C2; --line: #3A3950; }
         }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: var(--surface); color: var(--ink);
+               font-family: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        @media (prefers-color-scheme: dark) { body { color: var(--paper); } }
+        .band { background: var(--ink); color: var(--paper); padding: calc(env(safe-area-inset-top, 0px) + 20px) 24px 8px;
+                font-weight: 900; font-size: 1.25rem; }
+        .drip { display: block; width: 100%; height: 34px; margin-top: -1px; fill: var(--ink);
+                transform-origin: top; animation: wobble 6s ease-in-out infinite; }
+        main { max-width: 24rem; margin: -8px auto 0; padding: 0 24px 40px; text-align: center; }
+        .halo { width: 128px; height: 128px; margin: 0 auto; border-radius: 50%; background: var(--paper);
+                border: 4px solid var(--ink); display: grid; place-items: center; }
+        .halo svg { width: 104px; height: 104px; overflow: visible; }
+        .card { margin-top: 20px; padding: 24px; border-radius: 24px; background: var(--card);
+                border: 2px solid var(--ink); }
+        @media (prefers-color-scheme: dark) { .card { border-color: var(--line); } }
+        h1 { font-size: 1.375rem; font-weight: 900; margin: 0 0 .5rem; }
+        p { color: var(--muted); line-height: 1.5; margin: 0 0 1.25rem; }
+        button { min-height: 44px; padding: 0 1.5rem; border: 0; border-radius: 999px; background: var(--accent);
+                 color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+        button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+        .bob { animation: bob 6s ease-in-out infinite; }
+        .zz { font: 900 14px sans-serif; fill: var(--accent); animation: zz 3s ease-in-out infinite; }
+        .zz.z2 { font-size: 10px; animation-delay: 1.2s; }
+        @keyframes wobble { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.12); } }
+        @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        @keyframes zz { 0% { opacity: 0; transform: translate(0, 4px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -8px); } }
+        @media (prefers-reduced-motion: reduce) { .drip, .bob, .zz { animation: none; } }
     </style>
 </head>
 <body>
+    <div class="band">Synop</div>
+    <svg class="drip" viewBox="0 0 290 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H290 V8 Q284 8 280 16 Q276 26 270 16 Q265 8 244 10 Q230 12 226 22 Q222 32 216 22 Q211 11 186 10 H156 Q142 10 138 20 Q134 28 128 18 Q123 10 96 10 Q76 10 72 22 Q68 33 62 22 Q57 10 34 10 Q18 10 13 18 Q8 26 0 20 Z"/></svg>
     <main>
-        <img src="/icons/icon-192.png" alt="">
-        <h1>You're offline</h1>
-        <p>Synop needs the internet to load your data. Check your connection and try again.</p>
-        <button type="button" onclick="location.reload()">Try again</button>
+        <div class="halo">
+            <svg viewBox="0 0 120 120" role="img" aria-label="Sleepy black cat">
+                <g class="bob">
+                    <path fill="#1B1A33" d="M26 52 L30 14 L54 34 Q60 32 66 34 L90 14 L94 52 Q104 70 96 88 Q86 106 60 106 Q34 106 24 88 Q16 70 26 52 Z"/>
+                    <path fill="#F9B98A" d="M33 41 L35 24 L47 35 Z"/><path fill="#F9B98A" d="M87 41 L85 24 L73 35 Z"/>
+                    <path fill="none" stroke="#1B1A33" stroke-width="2.6" stroke-linecap="round" d="M2 74 L22 77 M4 85 L22 83 M118 74 L98 77 M116 85 L98 83"/>
+                    <path fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" d="M33 64 Q45 72.4 57 64 M63 64 Q75 72.4 87 64"/>
+                    <ellipse fill="#FFFFFF" cx="60" cy="88" rx="3" ry="2.6"/>
+                </g>
+                <text class="zz" x="98" y="26">z</text><text class="zz z2" x="108" y="14">z</text>
+            </svg>
+        </div>
+        <div class="card">
+            <h1>You're offline</h1>
+            <p>Synop needs the internet to load your data. Check your connection and try again.</p>
+            <button type="button" onclick="location.reload()">Try again</button>
+        </div>
     </main>
 </body>
 </html>

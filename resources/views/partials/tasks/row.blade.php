@@ -17,7 +17,7 @@
     <div class="pt-0.5">
         @if ($future)
             {{-- A later occurrence can't be ticked yet. --}}
-            <flux:icon name="arrow-path" variant="mini" class="text-zinc-400" :aria-label="__('Repeats')" />
+            <flux:icon name="arrow-path" variant="mini" class="text-muted" :aria-label="__('Repeats')" />
         @else
             <flux:checkbox
                 :checked="$done"
@@ -33,14 +33,14 @@
         @endif
         <span @class([
             'block break-words text-sm font-medium',
-            'text-zinc-400 line-through dark:text-zinc-500' => $done,
-            'text-zinc-400 dark:text-zinc-500' => $skipped,
+            'text-muted line-through' => $done,
+            'text-muted' => $skipped,
         ])>{{ $task->title }}</span>
         @if ($mode === 'page')
             </button>
         @endif
 
-        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
             @if ($row->isRecurring())
                 <span data-test="repeat-label">↻ {{ $row->rule?->summary() }}</span>
                 @if ($row->isPaused())

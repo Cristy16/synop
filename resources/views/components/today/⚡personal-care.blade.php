@@ -134,10 +134,10 @@ new class extends Component {
 
         @foreach ($this->groups as $period => $items)
             @if ($items !== [])
-                <div class="border-b border-zinc-200 px-4 pt-3 text-xs font-medium uppercase tracking-wide text-zinc-500 last:border-b-0 dark:border-zinc-700 dark:text-zinc-400">
+                <div class="px-4 pt-3 pb-1 text-xs font-extrabold uppercase tracking-wide text-muted">
                     {{ RoutinePeriod::from($period)->label() }}
                 </div>
-                <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <ul class="divide-y divide-line border-t border-line">
                     @foreach ($items as $item)
                         @php
                             $step = $item->item;
@@ -152,10 +152,10 @@ new class extends Component {
                             <div class="min-w-0 flex-1">
                                 <span @class([
                                     'block break-words text-sm font-medium',
-                                    'text-zinc-400 line-through dark:text-zinc-500' => $isDone,
-                                    'text-zinc-400 dark:text-zinc-500' => $isSkipped,
+                                    'text-muted line-through' => $isDone,
+                                    'text-muted' => $isSkipped,
                                 ])>{{ $step->product?->displayName() }}</span>
-                                <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
                                     @if ($step->note)<span>{{ $step->note }}</span>@endif
                                     @if ($isSkipped)
                                         <span>{{ __('Skipped') }}</span>

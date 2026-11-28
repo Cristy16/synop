@@ -42,7 +42,7 @@ new class extends Component {
     :link-label="__('See all tasks')"
 >
     @if (count($this->rows) > 0)
-        <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+        <ul class="divide-y divide-line border-t border-line">
             @foreach ($this->rows as $row)
                 @include('partials.tasks.row', ['row' => $row, 'today' => $today, 'tz' => $tz, 'mode' => 'today'])
             @endforeach
