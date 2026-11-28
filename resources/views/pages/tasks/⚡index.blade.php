@@ -205,7 +205,7 @@ new #[Title('Tasks')] class extends Component {
     <flux:heading size="xl" level="1">{{ __('Tasks') }}</flux:heading>
 
     {{-- Tabs: scroll sideways on narrow phones --}}
-    <nav class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" aria-label="{{ __('Filter tasks') }}">
+    <nav class="ink-tabs -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="{{ __('Filter tasks') }}">
         @foreach (TaskFilter::cases() as $tab)
             <flux:button
                 size="sm"
@@ -241,12 +241,12 @@ new #[Title('Tasks')] class extends Component {
     </form>
 
     {{-- List --}}
-    <ul class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+    <ul class="ink-card divide-y divide-line overflow-hidden">
         @forelse ($this->rows as $row)
             @include('partials.tasks.row', ['row' => $row, 'today' => $today, 'tz' => $tz, 'mode' => 'page', 'current' => $current])
         @empty
-            <li class="px-3 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400" data-test="empty-state">
-                {{ __($current->emptyMessage()) }}
+            <li class="pt-6" data-test="empty-state">
+                <x-empty-state :message="__($current->emptyMessage())" />
             </li>
         @endforelse
     </ul>
@@ -280,7 +280,7 @@ new #[Title('Tasks')] class extends Component {
 
             {{-- Repeat (not for tasks made by a debt or activity) --}}
             @if ($this->editing && $this->editing->source_type === null)
-                <div class="space-y-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700" data-test="repeat-section">
+                <div class="space-y-4 rounded-2xl border-2 border-line p-4" data-test="repeat-section">
                     <flux:select wire:model.live="repeat_frequency" :label="__('Repeat')">
                         <flux:select.option value="">{{ __('Doesn\'t repeat') }}</flux:select.option>
                         @foreach (Frequency::cases() as $option)

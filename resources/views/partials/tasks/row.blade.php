@@ -44,7 +44,7 @@
             @if ($row->isRecurring())
                 <span data-test="repeat-label">↻ {{ $row->rule?->summary() }}</span>
                 @if ($row->isPaused())
-                    <flux:badge size="sm" color="zinc">{{ __('Paused') }}</flux:badge>
+                    <span class="ink-chip">{{ __('Paused') }}</span>
                 @elseif ($future)
                     <span>{{ \Carbon\CarbonImmutable::parse($row->date)->format('D, M j') }}</span>
                 @endif
@@ -75,7 +75,7 @@
             @if ($task->priority === \App\Enums\TaskPriority::High && ! $done)
                 <flux:badge size="sm" color="red">{{ __('High') }}</flux:badge>
             @elseif ($task->priority === \App\Enums\TaskPriority::Low && $mode === 'page' && ! $done)
-                <flux:badge size="sm" color="zinc">{{ __('Low') }}</flux:badge>
+                <span class="ink-chip">{{ __('Low') }}</span>
             @endif
 
             @if ($task->source_type && $mode === 'page')
