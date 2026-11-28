@@ -48,7 +48,7 @@
         </flux:sidebar>
 
         {{-- Phones: an ink bar with the app name and the user menu. --}}
-        <header class="ink-bar sticky top-0 z-30 bg-ink pt-[env(safe-area-inset-top)] text-paper lg:hidden" data-test="mobile-bar">
+        <header class="ink-bar sticky top-0 z-30 [grid-area:header] bg-ink pt-[env(safe-area-inset-top)] text-paper lg:hidden" data-test="mobile-bar">
             <div class="flex h-14 items-center gap-3 px-4">
                 <a href="{{ route('today') }}" wire:navigate class="flex min-w-0 items-center gap-2 rounded-full text-lg font-black">
                     <span class="grid size-9 shrink-0 place-items-center rounded-full bg-paper">

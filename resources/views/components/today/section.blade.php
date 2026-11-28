@@ -26,7 +26,9 @@
 
     @if (! $slot->hasActualContent())
         <div class="flex flex-col items-center gap-2 px-4 pt-2 pb-6 text-center" data-test="section-empty">
-            <x-companion size="sm" :reacts="false" />
+            <span class="grid size-16 place-items-center rounded-full border-2 border-ink bg-paper dark:border-paper">
+                <x-companion size="sm" :reacts="false" />
+            </span>
             <p class="text-sm text-muted">{{ $empty }}</p>
         </div>
     @else

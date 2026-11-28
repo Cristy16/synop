@@ -138,3 +138,65 @@
     outline: 3px solid var(--c-accent);
     outline-offset: 2px;
 }
+
+/*
+ * Card / chip / pill pattern (Phase 10, step 5), shared by every module.
+ * - ink-card: outlined, rounded card (ink outline in light, soft line in dark)
+ * - ink-chip: small pill for counts, tags and labels
+ * - ink-tabs: on a <nav> of Flux buttons, turns them into round pills
+ *   (the current one is the accent fill, the others outlined)
+ */
+@utility ink-card {
+    border-radius: 1.5rem;
+    border-width: 2px;
+    border-style: solid;
+    border-color: color-mix(in oklab, var(--c-ink) 85%, transparent);
+    background-color: var(--c-card);
+
+    &:where(.dark, .dark *) {
+        border-color: var(--c-line);
+    }
+}
+
+@utility ink-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    background-color: var(--c-accent-soft);
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+}
+
+.ink-tabs [data-flux-button]:not([aria-current]) {
+    border: 2px solid var(--c-line);
+}
+
+.ink-tabs [data-flux-button][aria-current] {
+    font-weight: 800;
+}
+
+/* Flux pieces in the companion look: pill buttons and badges, rounded dialogs. */
+[data-flux-button],
+[data-flux-badge] {
+    border-radius: 9999px;
+}
+
+dialog[data-modal]:not(.bg-transparent):not([data-flux-flyout]),
+[data-flux-modal-content]:not(.bg-transparent) {
+    border-radius: 1.75rem;
+    background-color: var(--c-card);
+    --tw-ring-color: var(--c-line);
+}
+
+.ink-sidebar [data-flux-sidebar-profile] [data-flux-avatar] {
+    border-radius: 9999px;
+    background: var(--c-accent);
+    color: var(--c-ink);
+}
+
+.ink-sidebar [data-flux-sidebar-profile] [data-flux-avatar] * {
+    color: var(--c-ink);
+}
