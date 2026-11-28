@@ -11,7 +11,7 @@
 
 {{-- Installable app (PWA, D-052) --}}
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#171717">
+<meta name="theme-color" content="{{ \App\Enums\Companion::current()->themeColor() }}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Synop">

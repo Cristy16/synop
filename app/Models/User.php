@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\MoneyCast;
+use App\Enums\Companion;
 use App\Enums\Currency;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -33,6 +34,9 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  * @property list<int>|null $paydays
  * @property string|null $morning_summary_time
  * @property CarbonImmutable|null $morning_summary_sent_on
+ * @property Companion $companion
+ * @property string|null $companion_name
+ * @property Carbon|null $onboarded_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -57,6 +61,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'currency' => 'PHP',
         'safety_buffer_cents' => 0,
         'payments_due_days' => 7,
+        'companion' => 'cat',
     ];
 
     /**
@@ -74,6 +79,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'payments_due_days' => 'integer',
             'paydays' => 'array',
             'morning_summary_sent_on' => 'immutable_date',
+            'companion' => Companion::class,
+            'onboarded_at' => 'datetime',
         ];
     }
 

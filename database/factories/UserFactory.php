@@ -33,7 +33,18 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'onboarded_at' => now(),
         ];
+    }
+
+    /**
+     * Indicate that the user hasn't picked a companion yet (sees the setup).
+     */
+    public function notOnboarded(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'onboarded_at' => null,
+        ]);
     }
 
     /**

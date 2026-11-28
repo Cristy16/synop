@@ -9,7 +9,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
@@ -28,12 +28,68 @@
     --color-accent-foreground: var(--color-white);
 }
 
-@layer theme {
-    .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
-    }
+/*
+ * Companion themes (Phase 10).
+ * The layout puts data-companion + three colours (--c-ink, --c-paper, --c-accent)
+ * on <html>, from App\Enums\Companion. Everything else is worked out here, so a
+ * palette only ever lives in one place. Utilities: bg-ink, text-paper, bg-surface,
+ * bg-card, border-line, text-muted, bg-companion, bg-accent-soft.
+ */
+@theme inline {
+    --color-ink: var(--c-ink);
+    --color-paper: var(--c-paper);
+    --color-companion: var(--c-accent);
+    --color-surface: var(--c-surface);
+    --color-card: var(--c-card);
+    --color-line: var(--c-line);
+    --color-muted: var(--c-muted);
+    --color-accent-soft: var(--c-accent-soft);
+}
+
+:root {
+    /* Fallback (the cat) for pages without data-companion. */
+    --c-ink: #1b1a33;
+    --c-paper: #ffffff;
+    --c-accent: #f9b98a;
+}
+
+:root,
+[data-companion] {
+    --c-surface: var(--c-paper);
+    --c-card: color-mix(in oklab, var(--c-paper) 60%, white);
+    --c-line: color-mix(in oklab, var(--c-ink) 16%, var(--c-paper));
+    --c-muted: color-mix(in oklab, var(--c-ink) 66%, var(--c-paper));
+    --c-accent-soft: color-mix(in oklab, var(--c-accent) 35%, var(--c-paper));
+
+    /* Flux: accent fills with ink text; accent-coloured text stays readable (ink). */
+    --color-accent: var(--c-accent);
+    --color-accent-foreground: var(--c-ink);
+    --color-accent-content: var(--c-ink);
+
+    /* The grey scale the existing views use, tinted toward the companion. */
+    --color-zinc-50: color-mix(in oklab, var(--c-ink) 3%, var(--c-paper));
+    --color-zinc-100: color-mix(in oklab, var(--c-ink) 6%, var(--c-paper));
+    --color-zinc-200: color-mix(in oklab, var(--c-ink) 12%, var(--c-paper));
+    --color-zinc-300: color-mix(in oklab, var(--c-ink) 22%, var(--c-paper));
+    --color-zinc-400: color-mix(in oklab, var(--c-ink) 40%, var(--c-paper));
+    --color-zinc-500: color-mix(in oklab, var(--c-ink) 64%, var(--c-paper));
+    --color-zinc-600: color-mix(in oklab, var(--c-ink) 60%, white);
+    --color-zinc-700: color-mix(in oklab, var(--c-ink) 78%, white);
+    --color-zinc-800: color-mix(in oklab, var(--c-ink) 90%, white);
+    --color-zinc-900: var(--c-ink);
+    --color-zinc-950: color-mix(in oklab, var(--c-ink) 70%, black);
+}
+
+.dark,
+.dark [data-companion] {
+    --c-surface: color-mix(in oklab, var(--c-ink) 70%, black);
+    --c-card: color-mix(in oklab, var(--c-ink) 92%, white);
+    --c-line: color-mix(in oklab, var(--c-paper) 18%, var(--c-ink));
+    --c-muted: color-mix(in oklab, var(--c-paper) 66%, var(--c-ink));
+    --c-accent-soft: color-mix(in oklab, var(--c-accent) 28%, var(--c-card));
+
+    /* On dark backgrounds the accent itself is light enough to read as text. */
+    --color-accent-content: var(--c-accent);
 }
 
 @layer base {
