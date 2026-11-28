@@ -213,9 +213,10 @@ new #[Title('School')] class extends Component {
     <x-school.tabs current="school.courses" :semester="$this->current" :semesters="$this->semesters" />
 
     @if ($this->current === null)
-        <div class="rounded-xl border border-zinc-200 px-4 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-            {{ __('Add your semester first.') }}
-            <div class="mt-3"><flux:button size="sm" :href="route('school.semesters')" wire:navigate>{{ __('Go to Semesters') }}</flux:button></div>
+        <div class="ink-card pt-6">
+            <x-empty-state :message="__('Add your semester first.')">
+            <div class="mt-1"><flux:button size="sm" :href="route('school.semesters')" wire:navigate>{{ __('Go to Semesters') }}</flux:button></div>
+            </x-empty-state>
         </div>
     @else
         <div class="flex items-center justify-between gap-3">
@@ -227,8 +228,8 @@ new #[Title('School')] class extends Component {
         </div>
 
         @forelse ($this->courses as $course)
-            <section wire:key="course-{{ $course->id }}" class="rounded-xl border border-zinc-200 dark:border-zinc-700" data-test="course">
-                <header class="border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
+            <section wire:key="course-{{ $course->id }}" class="ink-card overflow-hidden" data-test="course">
+                <header class="border-b border-line px-4 py-3">
                     <button type="button" wire:click="editCourse({{ $course->id }})" class="block w-full text-start">
                         <flux:heading level="2">{{ $course->displayName() }}</flux:heading>
                         <flux:text class="text-xs">
@@ -237,14 +238,14 @@ new #[Title('School')] class extends Component {
                     </button>
                 </header>
 
-                <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <ul class="divide-y divide-line">
                     @foreach ($course->sessions as $session)
                         @php $rule = $this->schedules->get($session->id); @endphp
                         <li wire:key="session-{{ $session->id }}" class="flex items-center gap-3 px-4 py-2 text-sm">
-                            <flux:icon name="clock" variant="mini" class="text-zinc-400" />
+                            <flux:icon name="clock" variant="mini" class="text-muted" />
                             <button type="button" wire:click="editSession({{ $session->id }})" class="min-w-0 flex-1 text-start">
                                 {{ $rule?->summary() }} · {{ $session->timeRange() }}
-                                <span class="text-zinc-500 dark:text-zinc-400">
+                                <span class="text-muted">
                                     @if ($session->roomOr($course)) · {{ __('Rm :room', ['room' => $session->roomOr($course)]) }}@endif
                                     @if ($session->label) · {{ $session->label }}@endif
                                 </span>
@@ -254,10 +255,10 @@ new #[Title('School')] class extends Component {
                     @endforeach
                     @foreach ($course->activities->take(3) as $activity)
                         <li wire:key="course-activity-{{ $activity->id }}" class="flex items-center gap-3 px-4 py-2 text-sm">
-                            <flux:icon name="pencil-square" variant="mini" class="text-zinc-400" />
+                            <flux:icon name="pencil-square" variant="mini" class="text-muted" />
                             <span class="min-w-0 flex-1">
                                 {{ __($activity->type->label()) }}: {{ $activity->title }}
-                                <span class="text-zinc-500 dark:text-zinc-400">· {{ __('due :date', ['date' => $activity->due_on->format('D, M j')]) }}</span>
+                                <span class="text-muted">· {{ __('due :date', ['date' => $activity->due_on->format('D, M j')]) }}</span>
                             </span>
                         </li>
                     @endforeach
@@ -268,8 +269,8 @@ new #[Title('School')] class extends Component {
                 </ul>
             </section>
         @empty
-            <div class="rounded-xl border border-zinc-200 px-4 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-                {{ __('No courses in this semester yet.') }}
+            <div class="ink-card pt-6">
+                <x-empty-state :message="__('No courses in this semester yet.')" />
             </div>
         @endforelse
     @endif

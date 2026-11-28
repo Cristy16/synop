@@ -186,9 +186,10 @@ new #[Title('Activities')] class extends Component {
     <x-school.tabs current="school.activities" :semester="$this->current" :semesters="$this->semesters" />
 
     @if ($this->courses->isEmpty())
-        <div class="rounded-xl border border-zinc-200 px-4 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-            {{ __('Add a course first.') }}
-            <div class="mt-3"><flux:button size="sm" :href="route('school.courses', $this->current ? ['semester' => $this->current->id] : [])" wire:navigate>{{ __('Go to Courses') }}</flux:button></div>
+        <div class="ink-card pt-6">
+            <x-empty-state :message="__('Add a course first.')">
+            <div class="mt-1"><flux:button size="sm" :href="route('school.courses', $this->current ? ['semester' => $this->current->id] : [])" wire:navigate>{{ __('Go to Courses') }}</flux:button></div>
+            </x-empty-state>
         </div>
     @else
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -196,7 +197,7 @@ new #[Title('Activities')] class extends Component {
             <flux:button variant="primary" icon="plus" wire:click="create" data-test="add-activity-button">{{ __('Add activity') }}</flux:button>
         </div>
 
-        <ul class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+        <ul class="ink-card divide-y divide-line overflow-hidden">
             @forelse ($this->activities as $activity)
                 @php
                     $isDone = (bool) $activity->getAttribute('is_done');
@@ -207,8 +208,8 @@ new #[Title('Activities')] class extends Component {
                         <flux:checkbox :checked="$isDone" wire:click="toggle({{ $activity->id }})" :aria-label="__('Done: :title', ['title' => $activity->title])" />
                     </div>
                     <button type="button" wire:click="edit({{ $activity->id }})" class="min-w-0 flex-1 text-start">
-                        <span @class(['block break-words text-sm font-medium', 'text-zinc-400 line-through dark:text-zinc-500' => $isDone])>{{ $activity->title }}</span>
-                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        <span @class(['block break-words text-sm font-medium', 'text-muted line-through' => $isDone])>{{ $activity->title }}</span>
+                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                             <flux:badge size="sm" :color="$activity->type === ActivityType::Exam ? 'red' : 'zinc'">{{ __($activity->type->label()) }}</flux:badge>
                             <span>{{ $activity->course?->shortName() }}</span>
                             <span @class(['font-medium text-red-600 dark:text-red-400' => $overdue])>
@@ -219,7 +220,7 @@ new #[Title('Activities')] class extends Component {
                     </button>
                 </li>
             @empty
-                <li class="px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400" data-test="empty-state">{{ __('Nothing due. Nice!') }}</li>
+                <li class="pt-6" data-test="empty-state"><x-empty-state :message="__('Nothing due. Nice!')" /></li>
             @endforelse
         </ul>
     @endif

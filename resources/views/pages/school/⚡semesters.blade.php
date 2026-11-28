@@ -126,12 +126,12 @@ new #[Title('Semesters')] class extends Component {
         <flux:button variant="primary" icon="plus" wire:click="create" data-test="add-semester-button">{{ __('Add semester') }}</flux:button>
     </div>
 
-    <ul class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+    <ul class="ink-card divide-y divide-line overflow-hidden">
         @forelse ($this->semesters as $item)
             <li wire:key="semester-{{ $item->id }}" class="flex flex-wrap items-center gap-3 px-4 py-3">
                 <button type="button" wire:click="edit({{ $item->id }})" class="min-w-0 flex-1 text-start">
-                    <span @class(['block text-sm font-medium', 'text-zinc-400 dark:text-zinc-500' => $item->isArchived()])>{{ $item->name }}</span>
-                    <span class="text-xs text-zinc-500 dark:text-zinc-400">
+                    <span @class(['block text-sm font-medium', 'text-muted' => $item->isArchived()])>{{ $item->name }}</span>
+                    <span class="text-xs text-muted">
                         {{ $item->starts_on->format('M j, Y') }} – {{ $item->ends_on->format('M j, Y') }}
                         · {{ trans_choice(':count course|:count courses', $item->courses_count) }}
                     </span>
@@ -140,7 +140,7 @@ new #[Title('Semesters')] class extends Component {
                     @if ($item->is_active)
                         <flux:badge size="sm" color="green" data-test="active-badge">{{ __('Active') }}</flux:badge>
                     @elseif ($item->isArchived())
-                        <flux:badge size="sm" color="zinc">{{ __('Archived') }}</flux:badge>
+                        <span class="ink-chip">{{ __('Archived') }}</span>
                         <flux:button size="xs" variant="ghost" wire:click="unarchive({{ $item->id }})">{{ __('Unarchive') }}</flux:button>
                     @else
                         <flux:button size="xs" variant="ghost" wire:click="setActive({{ $item->id }})" data-test="set-active-{{ $item->id }}">{{ __('Set active') }}</flux:button>
@@ -151,7 +151,7 @@ new #[Title('Semesters')] class extends Component {
                 </div>
             </li>
         @empty
-            <li class="px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('No semesters yet. Add your current one to start.') }}</li>
+            <li class="pt-6"><x-empty-state :message="__('No semesters yet. Add your current one to start.')" /></li>
         @endforelse
     </ul>
 

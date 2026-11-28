@@ -29,7 +29,7 @@
         @endif
     </div>
 
-    <nav class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" aria-label="{{ __('School sections') }}">
+    <nav class="ink-tabs -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="{{ __('School sections') }}">
         @foreach ($tabs as $route => $label)
             <flux:button
                 size="sm"
