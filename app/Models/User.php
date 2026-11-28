@@ -36,7 +36,7 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  * @property CarbonImmutable|null $morning_summary_sent_on
  * @property Companion $companion
  * @property string|null $companion_name
- * @property Carbon|null $onboarded_at
+ * @property CarbonImmutable|null $onboarded_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at

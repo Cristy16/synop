@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureOnboarded;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SecurityHeaders::class]);
+
+        // App pages wait until the user has set up (or skipped) a companion (Phase 10).
+        $middleware->alias(['onboarded' => EnsureOnboarded::class]);
 
         // A tunnel on this computer (cloudflared/ngrok, for phone testing) serves the app over
         // https and passes the original scheme/host in X-Forwarded-* headers. Trust those
