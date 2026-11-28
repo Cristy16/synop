@@ -14,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SecurityHeaders::class]);
+
+        // A tunnel on this computer (cloudflared/ngrok, for phone testing) serves the app over
+        // https and passes the original scheme/host in X-Forwarded-* headers. Trust those
+        // headers only from this machine, never from anyone else.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

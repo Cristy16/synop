@@ -378,3 +378,9 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Date:** 2026-11-19 · **Source:** BUILD-PROMPTS Prompt 11.1
 - **Decision:** Four agents in `.claude/agents/`: `code-reviewer` (read-only; CLAUDE.md rules on a diff), `test-writer` (Pest tests incl. isolation; may run tests, never changes app code), `security-auditor` (read-only; the D-054 checklist on changed files), `docs-keeper` (ROADMAP, DECISIONS, DATABASE only). Each has only the tools it needs; Bash in the read-only agents is limited to reading git and routes by their instructions.
 - **Reason:** Repeatable checks that follow this project's rules without re-explaining them.
+
+### D-056 · Trust a local tunnel's forwarded headers
+- **Date:** 2026-11-28 · **Source:** Owner, testing the PWA on a phone
+- **Decision:** `bootstrap/app.php` trusts `X-Forwarded-*` headers only from `127.0.0.1` / `::1`. A tunnel on the same computer (`cloudflared tunnel --url http://localhost:8000` or ngrok) then gets https links and assets. Phone testing uses built assets (`npm run build` + `php artisan serve` + `php artisan queue:work`), not the Vite dev server, which the phone can't reach.
+- **Reason:** Installing and push need https; without this, Laravel builds `http://` links that the phone blocks on an https page.
+- **Rejected:** Trusting all proxies (`*`): anyone could fake the host and scheme.
