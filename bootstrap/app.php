@@ -20,9 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['onboarded' => EnsureOnboarded::class]);
 
         // A tunnel on this computer (cloudflared/ngrok, for phone testing) serves the app over
-        // https and passes the original scheme/host in X-Forwarded-* headers. Trust those
-        // headers only from this machine, never from anyone else.
-        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+        // https. Trust its forwarded client address and scheme, only from this machine.
+        // Never X-Forwarded-Host: a visitor can send their own, and it would end up in
+        // password-reset links (D-057). The tunnel's real address arrives in the Host header.
+        $middleware->trustProxies(
+            at: ['127.0.0.1', '::1'],
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
