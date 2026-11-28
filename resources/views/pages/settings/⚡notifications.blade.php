@@ -110,7 +110,7 @@ new #[Title('Notifications')] class extends Component {
                             this.state = 'off';
                         },
                     }"
-                    class="space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700"
+                    class="space-y-3 ink-card p-4"
                     data-test="this-device"
                 >
                     <flux:heading size="sm">{{ __('This device') }}</flux:heading>

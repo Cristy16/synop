@@ -10,10 +10,10 @@
                 <div class="h-40 bg-ink pt-[env(safe-area-inset-top)] sm:h-48"></div>
                 <x-ink-drip class="h-10!" />
             </div>
-            <svg class="pointer-events-none absolute -bottom-24 -start-24 size-80 fill-companion opacity-50" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+            <svg class="pointer-events-none absolute -bottom-24 -start-24 size-80 fill-companion opacity-50 dark:opacity-15" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
                 <path d="M44 32 C78 4 140 12 170 48 C198 82 190 140 154 168 C118 196 58 192 28 158 C-2 124 10 60 44 32 Z" />
             </svg>
-            <svg class="pointer-events-none absolute -end-16 top-56 size-48 fill-accent-soft" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+            <svg class="pointer-events-none absolute -end-16 top-56 size-48 fill-accent-soft dark:opacity-40" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
                 <path d="M60 20 C100 0 170 20 184 70 C198 120 160 184 104 186 C48 188 6 140 12 90 C16 54 30 34 60 20 Z" />
             </svg>
 

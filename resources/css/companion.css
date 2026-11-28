@@ -200,3 +200,16 @@ dialog[data-modal]:not(.bg-transparent):not([data-flux-flyout]),
 .ink-sidebar [data-flux-sidebar-profile] [data-flux-avatar] * {
     color: var(--c-ink);
 }
+
+/* Settings menu (Flux navlist): pills, with the accent pill on the current page. */
+[data-flux-navlist-item] {
+    border-radius: 9999px;
+}
+
+[data-flux-navlist-item][data-current] {
+    background: var(--c-accent);
+    color: var(--c-ink);
+    border-color: transparent;
+    box-shadow: none;
+    font-weight: 800;
+}
