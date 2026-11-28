@@ -289,7 +289,7 @@ new #[Title('Personal Care')] class extends Component {
     <flux:switch wire:model.live="showAll" :label="__('Show finished & discarded')" align="left" />
 
     {{-- List --}}
-    <ul class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+    <ul class="ink-card divide-y divide-line overflow-hidden">
         @forelse ($this->products as $product)
             @php $expiry = $expiryLabel($product); @endphp
             <li wire:key="product-{{ $product->id }}">
@@ -297,9 +297,9 @@ new #[Title('Personal Care')] class extends Component {
                     <div class="min-w-0 flex-1">
                         <span @class([
                             'block break-words text-sm font-medium',
-                            'text-zinc-400 dark:text-zinc-500' => ! $product->status->isActive(),
+                            'text-muted' => ! $product->status->isActive(),
                         ])>{{ $product->displayName() }}</span>
-                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                             <span>{{ __($product->type->label()) }}@if ($product->category) · {{ $product->category }}@endif</span>
                             @if ($product->quantity > 1)<span>× {{ $product->quantity }}</span>@endif
                             @if ($expiry && $product->status->isActive())
@@ -313,8 +313,8 @@ new #[Title('Personal Care')] class extends Component {
                 </button>
             </li>
         @empty
-            <li class="px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400" data-test="empty-state">
-                {{ __('No products yet. Add your skincare, makeup and vitamins.') }}
+            <li class="pt-6" data-test="empty-state">
+                <x-empty-state :message="__('No products yet. Add your skincare, makeup and vitamins.')" />
             </li>
         @endforelse
     </ul>
@@ -371,7 +371,7 @@ new #[Title('Personal Care')] class extends Component {
             <flux:textarea wire:model="notes" :label="__('Notes')" rows="2" />
 
             {{-- Record as expense (D-045) --}}
-            <div class="space-y-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+            <div class="space-y-4 rounded-2xl border-2 border-line p-4">
                 <flux:switch wire:model.live="record_expense" :label="__('Record as an expense in Finance')" align="left" data-test="record-expense" />
                 @if ($record_expense)
                     @if ($this->accounts->isEmpty())

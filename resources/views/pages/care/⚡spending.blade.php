@@ -27,7 +27,7 @@ new #[Title('Personal care spending')] class extends Component {
 <div class="mx-auto w-full max-w-3xl space-y-6">
     <x-care.tabs current="care.spending" />
 
-    <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700" data-test="this-month">
+    <div class="ink-card p-4" data-test="this-month">
         <flux:text class="text-sm">{{ __('This month') }}</flux:text>
         <div class="mt-1 text-xl font-semibold tabular-nums">{{ money($thisMonth['total']) }}</div>
         <flux:text class="mt-1 text-xs">
@@ -37,9 +37,9 @@ new #[Title('Personal care spending')] class extends Component {
         </flux:text>
     </div>
 
-    <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+    <div class="ink-card overflow-x-auto">
         <table class="w-full text-sm">
-            <thead class="border-b border-zinc-200 text-start text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+            <thead class="border-b border-line text-start text-xs text-muted">
                 <tr>
                     <th class="px-4 py-2 text-start font-medium">{{ __('Month') }}</th>
                     @foreach (ProductType::cases() as $type)
@@ -48,12 +48,12 @@ new #[Title('Personal care spending')] class extends Component {
                     <th class="px-4 py-2 text-end font-medium">{{ __('Total') }}</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            <tbody class="divide-y divide-line">
                 @foreach ($months as $row)
                     <tr wire:key="month-{{ $row['month'] }}">
                         <td class="whitespace-nowrap px-4 py-2">{{ \Carbon\CarbonImmutable::createFromFormat('!Y-m', $row['month'])->format('M Y') }}</td>
                         @foreach (ProductType::cases() as $type)
-                            <td class="px-4 py-2 text-end tabular-nums text-zinc-600 dark:text-zinc-300">{{ money($row['types'][$type->value]) }}</td>
+                            <td class="px-4 py-2 text-end tabular-nums text-muted">{{ money($row['types'][$type->value]) }}</td>
                         @endforeach
                         <td class="px-4 py-2 text-end font-medium tabular-nums">{{ money($row['total']) }}</td>
                     </tr>

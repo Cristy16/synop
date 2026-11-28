@@ -130,23 +130,23 @@ new #[Title('Conflict rules')] class extends Component {
     <x-care.tabs current="care.conflicts" />
 
     {{-- Rules --}}
-    <section class="rounded-xl border border-zinc-200 dark:border-zinc-700">
-        <header class="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
+    <section class="ink-card overflow-hidden">
+        <header class="flex items-center gap-2 border-b border-line px-4 py-3">
             <flux:heading level="2" class="flex-1">{{ __('My rules') }}</flux:heading>
             <flux:button size="sm" variant="primary" icon="plus" wire:click="createRule" data-test="add-rule-button">{{ __('Add rule') }}</flux:button>
         </header>
-        <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+        <ul class="divide-y divide-line">
             @forelse ($this->rules as $rule)
                 <li wire:key="rule-{{ $rule->id }}" class="flex items-start gap-3 px-4 py-3">
                     <div class="min-w-0 flex-1 text-sm">
                         <span class="font-medium">{{ $rule->tagA->name }} ✕ {{ $rule->tagB->name }}</span>
-                        <span class="text-zinc-500 dark:text-zinc-400">· {{ __($rule->scope->label()) }}</span>
-                        @if ($rule->note)<span class="block text-xs italic text-zinc-500 dark:text-zinc-400">“{{ $rule->note }}”</span>@endif
+                        <span class="text-muted">· {{ __($rule->scope->label()) }}</span>
+                        @if ($rule->note)<span class="block text-xs italic text-muted">“{{ $rule->note }}”</span>@endif
                     </div>
                     <flux:button size="xs" variant="ghost" icon="trash" wire:click="deleteRule({{ $rule->id }})" wire:confirm="{{ __('Delete this rule?') }}" :aria-label="__('Delete rule')" />
                 </li>
             @empty
-                <li class="px-4 py-6 text-sm text-zinc-500 dark:text-zinc-400">
+                <li class="px-4 py-6 text-sm text-muted">
                     {{ __('No rules yet. Write your own, e.g. "AHA ✕ Retinoid · in the same routine". Synop only warns you; it doesn\'t give skincare advice.') }}
                 </li>
             @endforelse
@@ -154,24 +154,24 @@ new #[Title('Conflict rules')] class extends Component {
     </section>
 
     {{-- Ingredient groups --}}
-    <section class="rounded-xl border border-zinc-200 dark:border-zinc-700">
-        <header class="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
+    <section class="ink-card overflow-hidden">
+        <header class="flex items-center gap-2 border-b border-line px-4 py-3">
             <flux:heading level="2" class="flex-1">{{ __('Ingredient groups') }}</flux:heading>
             <flux:button size="sm" variant="ghost" icon="plus" wire:click="createTag" data-test="add-tag-button">{{ __('Add group') }}</flux:button>
         </header>
-        <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+        <ul class="divide-y divide-line">
             @forelse ($this->tags as $tag)
                 <li wire:key="tag-{{ $tag->id }}">
                     <button type="button" wire:click="editTag({{ $tag->id }})" class="block w-full px-4 py-3 text-start">
                         <span class="flex items-center justify-between gap-3 text-sm font-medium">
                             {{ $tag->name }}
-                            <span class="text-xs font-normal text-zinc-500 dark:text-zinc-400">{{ trans_choice(':count product|:count products', $tag->products_count) }}</span>
+                            <span class="text-xs font-normal text-muted">{{ trans_choice(':count product|:count products', $tag->products_count) }}</span>
                         </span>
-                        <span class="mt-1 block break-words text-xs text-zinc-500 dark:text-zinc-400">{{ implode(', ', $tag->keywords) }}</span>
+                        <span class="mt-1 block break-words text-xs text-muted">{{ implode(', ', $tag->keywords) }}</span>
                     </button>
                 </li>
             @empty
-                <li class="px-4 py-6 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('No groups yet.') }}</li>
+                <li class="px-4 py-6 text-center text-sm text-muted">{{ __('No groups yet.') }}</li>
             @endforelse
         </ul>
     </section>

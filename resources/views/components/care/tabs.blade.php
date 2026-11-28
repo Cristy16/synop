@@ -17,7 +17,7 @@
 <div class="space-y-4">
     <flux:heading size="xl" level="1">{{ __('Personal Care') }}</flux:heading>
 
-    <nav class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" aria-label="{{ __('Personal Care sections') }}">
+    <nav class="ink-tabs -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="{{ __('Personal Care sections') }}">
         @foreach ($tabs as $route => $label)
             <flux:button
                 size="sm"

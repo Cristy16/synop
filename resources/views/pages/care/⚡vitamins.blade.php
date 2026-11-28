@@ -173,8 +173,8 @@ new #[Title('Vitamins')] class extends Component {
 
     @forelse ($this->vitamins as $vitamin)
         @php $low = LowStockReminder::isProductLow($vitamin); @endphp
-        <section wire:key="vitamin-{{ $vitamin->id }}" class="rounded-xl border border-zinc-200 dark:border-zinc-700" data-test="vitamin">
-            <header class="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
+        <section wire:key="vitamin-{{ $vitamin->id }}" class="ink-card overflow-hidden" data-test="vitamin">
+            <header class="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
                 <div class="min-w-0 flex-1">
                     <flux:heading level="2" class="truncate">{{ $vitamin->displayName() }}</flux:heading>
                     <flux:text class="text-xs" data-test="units-left">
@@ -192,7 +192,7 @@ new #[Title('Vitamins')] class extends Component {
                 <flux:button size="sm" variant="ghost" icon="plus" wire:click="restock({{ $vitamin->id }})" data-test="restock-{{ $vitamin->id }}">{{ __('Add tablets') }}</flux:button>
             </header>
 
-            <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            <ul class="divide-y divide-line">
                 @foreach ($vitamin->doses as $dose)
                     @php $rule = $this->schedules->get($dose->id); @endphp
                     <li wire:key="dose-{{ $dose->id }}" class="flex items-start gap-3 px-4 py-3">
@@ -200,7 +200,7 @@ new #[Title('Vitamins')] class extends Component {
                             <span class="block text-sm font-medium">
                                 {{ $dose->timeLabel() }} · {{ trans_choice(':count tablet|:count tablets', $dose->units) }}
                             </span>
-                            <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                            <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
                                 <span>↻ {{ $rule?->summary() ?? __('Not scheduled') }}</span>
                                 @if ($dose->meal_note)<span>· {{ $dose->meal_note }}</span>@endif
                             </span>
@@ -214,9 +214,10 @@ new #[Title('Vitamins')] class extends Component {
             </ul>
         </section>
     @empty
-        <div class="rounded-xl border border-zinc-200 px-4 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-            {{ __('No vitamins yet. Add one on the Products tab (type: Vitamins).') }}
-            <div class="mt-3"><flux:button size="sm" :href="route('care.products')" wire:navigate>{{ __('Go to Products') }}</flux:button></div>
+        <div class="ink-card pt-6">
+            <x-empty-state :message="__('No vitamins yet. Add one on the Products tab (type: Vitamins).')">
+                <div class="mt-1"><flux:button size="sm" :href="route('care.products')" wire:navigate>{{ __('Go to Products') }}</flux:button></div>
+            </x-empty-state>
         </div>
     @endforelse
 

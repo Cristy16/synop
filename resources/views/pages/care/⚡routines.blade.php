@@ -218,23 +218,23 @@ new #[Title('Routines')] class extends Component {
 
     <div class="grid gap-4 lg:grid-cols-2">
         @foreach ($this->routines as $routine)
-            <section wire:key="routine-{{ $routine->id }}" class="rounded-xl border border-zinc-200 dark:border-zinc-700" data-test="routine-{{ $routine->period->value }}">
-                <header class="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
-                    <flux:icon :name="$routine->period->value === 'am' ? 'sun' : 'moon'" variant="mini" class="text-zinc-500" />
+            <section wire:key="routine-{{ $routine->id }}" class="ink-card overflow-hidden" data-test="routine-{{ $routine->period->value }}">
+                <header class="flex items-center gap-2 border-b border-line px-4 py-3">
+                    <flux:icon :name="$routine->period->value === 'am' ? 'sun' : 'moon'" variant="mini" class="text-muted" />
                     <flux:heading level="2" class="flex-1">{{ $routine->name }}</flux:heading>
                     <flux:button size="sm" variant="ghost" icon="plus" wire:click="addStep({{ $routine->id }})" data-test="add-step-{{ $routine->period->value }}">
                         {{ __('Add step') }}
                     </flux:button>
                 </header>
 
-                <ol class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <ol class="divide-y divide-line">
                     @forelse ($routine->steps as $step)
                         @php $rule = $this->schedules->get($step->id); @endphp
                         <li wire:key="step-{{ $step->id }}" class="flex items-start gap-3 px-4 py-3">
-                            <span class="mt-0.5 w-5 text-sm tabular-nums text-zinc-400">{{ $loop->iteration }}</span>
+                            <span class="mt-0.5 w-5 text-sm tabular-nums text-muted">{{ $loop->iteration }}</span>
                             <button type="button" wire:click="editStep({{ $step->id }})" class="min-w-0 flex-1 text-start">
                                 <span class="block break-words text-sm font-medium">{{ $step->product?->displayName() }}</span>
-                                <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
                                     <span>↻ {{ $rule?->summary() ?? __('Not scheduled') }}@if ($rule?->isPaused()) · {{ __('Paused') }}@endif</span>
                                     @if ($step->note)<span>· {{ $step->note }}</span>@endif
                                 </span>
@@ -246,7 +246,7 @@ new #[Title('Routines')] class extends Component {
                             </div>
                         </li>
                     @empty
-                        <li class="px-4 py-6 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('No steps yet.') }}</li>
+                        <li class="px-4 py-6 text-center text-sm text-muted">{{ __('No steps yet.') }}</li>
                     @endforelse
                 </ol>
             </section>
