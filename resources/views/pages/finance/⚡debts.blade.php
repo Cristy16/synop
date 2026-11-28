@@ -372,8 +372,8 @@ new #[Title('Debts')] class extends Component {
 
     @forelse ($this->groups as $group)
         @php $contact = $group['contact']; $net = $group['net']; @endphp
-        <section wire:key="contact-{{ $contact->id }}" class="rounded-xl border border-zinc-200 dark:border-zinc-700" data-test="contact-group">
-            <header class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
+        <section wire:key="contact-{{ $contact->id }}" class="ink-card overflow-hidden" data-test="contact-group">
+            <header class="flex items-center gap-3 border-b border-line px-4 py-3">
                 <button type="button" wire:click="editContact({{ $contact->id }})" class="min-w-0 flex-1 text-start">
                     <flux:heading level="2" class="truncate">{{ $contact->name }}</flux:heading>
                     <flux:text class="text-xs" data-test="contact-net">
@@ -392,7 +392,7 @@ new #[Title('Debts')] class extends Component {
             @if ($group['debts']->isEmpty())
                 <flux:text class="px-4 py-4 text-sm">{{ $showSettled ? __('No debts.') : __('No open debts.') }}</flux:text>
             @else
-                <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <ul class="divide-y divide-line">
                     @foreach ($group['debts'] as $debt)
                         @php
                             $settled = $debt->status === DebtStatus::Settled;
@@ -405,14 +405,14 @@ new #[Title('Debts')] class extends Component {
                                         <flux:badge size="sm" :color="$debt->direction === DebtDirection::OwedToMe ? 'green' : 'amber'">
                                             {{ __($debt->direction->label()) }}
                                         </flux:badge>
-                                        <span @class(['text-sm font-medium tabular-nums', 'text-zinc-400 line-through dark:text-zinc-500' => $settled])>
+                                        <span @class(['text-sm font-medium tabular-nums', 'text-muted line-through' => $settled])>
                                             {{ __(':remaining of :principal', ['remaining' => money($debt->remaining()), 'principal' => money($debt->principal_cents)]) }}
                                         </span>
                                         @if ($settled)
-                                            <flux:badge size="sm" color="zinc">{{ __('Settled') }}</flux:badge>
+                                            <span class="ink-chip">{{ __('Settled') }}</span>
                                         @endif
                                     </span>
-                                    <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                    <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
                                         @if ($debt->description)<span class="break-words">{{ $debt->description }}</span>@endif
                                         @if ($debt->installment_cents !== null && ! $settled)
                                             @php
@@ -447,18 +447,18 @@ new #[Title('Debts')] class extends Component {
                             </div>
 
                             @if ($showPaymentsFor === $debt->id)
-                                <ul class="mt-3 space-y-2 rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900" data-test="payments-list">
+                                <ul class="mt-3 space-y-2 rounded-2xl bg-accent-soft/50 p-3 text-sm" data-test="payments-list">
                                     @forelse ($this->payments as $payment)
                                         <li wire:key="payment-{{ $payment->id }}" class="flex items-center gap-2">
                                             <span class="flex-1">
                                                 {{ $payment->paid_on->format('M j, Y') }} · {{ $payment->account->name }}
-                                                @if ($payment->note)<span class="text-zinc-500"> · {{ $payment->note }}</span>@endif
+                                                @if ($payment->note)<span class="text-muted"> · {{ $payment->note }}</span>@endif
                                             </span>
                                             <span class="tabular-nums">{{ money($payment->amount_cents) }}</span>
                                             <flux:button size="xs" variant="ghost" icon="trash" wire:click="deletePayment({{ $payment->id }})" wire:confirm="{{ __('Delete this payment? Its money movement is removed too.') }}" :aria-label="__('Delete payment')" />
                                         </li>
                                     @empty
-                                        <li class="text-zinc-500">{{ __('No payments yet.') }}</li>
+                                        <li class="text-muted">{{ __('No payments yet.') }}</li>
                                     @endforelse
                                 </ul>
                             @endif
@@ -468,8 +468,8 @@ new #[Title('Debts')] class extends Component {
             @endif
         </section>
     @empty
-        <div class="rounded-xl border border-zinc-200 px-4 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-            {{ __('No contacts yet. Add the people you lend to or borrow from.') }}
+        <div class="ink-card pt-6">
+            <x-empty-state :message="__('No contacts yet. Add the people you lend to or borrow from.')" />
         </div>
     @endforelse
 
@@ -552,7 +552,7 @@ new #[Title('Debts')] class extends Component {
                 </flux:radio.group>
 
                 @if ($plan === 'installments')
-                    <div class="space-y-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700" data-test="plan-section">
+                    <div class="space-y-4 rounded-2xl border-2 border-line p-4" data-test="plan-section">
                         <flux:input wire:model.live.blur="installment" :label="__('Each payment')" inputmode="decimal" placeholder="0.00" />
 
                         <flux:select wire:model.live="plan_frequency" :label="__('How often')">

@@ -121,14 +121,14 @@ new #[Title('Accounts')] class extends Component {
         <flux:button variant="primary" icon="plus" wire:click="create" data-test="add-account-button">{{ __('Add account') }}</flux:button>
     </div>
 
-    <ul class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+    <ul class="ink-card divide-y divide-line overflow-hidden">
         @forelse ($this->accounts as $account)
             @php $balance = $this->balances[$account->id] ?? Money::zero(); @endphp
             <li wire:key="account-{{ $account->id }}">
                 <button type="button" wire:click="edit({{ $account->id }})" class="flex w-full items-center gap-3 px-4 py-3 text-start">
                     <div class="min-w-0 flex-1">
                         <span class="block truncate text-sm font-medium">{{ $account->name }}</span>
-                        <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ __($account->type->label()) }}</span>
+                        <span class="text-xs text-muted">{{ __($account->type->label()) }}</span>
                     </div>
                     <span @class(['tabular-nums text-sm font-medium', 'text-red-600 dark:text-red-400' => $balance->isNegative()])>
                         {{ money($balance) }}
@@ -136,8 +136,8 @@ new #[Title('Accounts')] class extends Component {
                 </button>
             </li>
         @empty
-            <li class="px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
-                {{ __('No accounts yet. Add your wallet, e-wallet or bank account to start.') }}
+            <li class="pt-6">
+                <x-empty-state :message="__('No accounts yet. Add your wallet, e-wallet or bank account to start.')" />
             </li>
         @endforelse
     </ul>

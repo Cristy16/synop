@@ -83,7 +83,7 @@ new #[Title('Finance')] class extends Component {
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach ($cards as $card)
-            <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700" data-test="figure-{{ $card['test'] }}">
+            <div class="ink-card p-4" data-test="figure-{{ $card['test'] }}">
                 <flux:text class="text-sm">{{ $card['label'] }}</flux:text>
                 <div @class([
                     'mt-1 text-lg font-semibold tabular-nums sm:text-xl',
@@ -97,7 +97,7 @@ new #[Title('Finance')] class extends Component {
     <div class="grid gap-4 lg:grid-cols-2">
         <x-today.section :title="__('Accounts')" icon="wallet" :empty="__('No accounts yet.')" :link="route('finance.accounts')" :link-label="__('Manage accounts')">
             @if ($this->accounts->isNotEmpty())
-                <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <ul class="divide-y divide-line">
                     @foreach ($this->accounts as $account)
                         @php $balance = $this->balances[$account->id] ?? Money::zero(); @endphp
                         <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">

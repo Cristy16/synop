@@ -227,7 +227,7 @@ new #[Title('Transactions')] class extends Component {
     </div>
 
     {{-- List --}}
-    <ul class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+    <ul class="ink-card divide-y divide-line overflow-hidden">
         @forelse ($this->transactions as $transaction)
             @php
                 $in = in_array($transaction->type, [TransactionType::Income, TransactionType::DebtIn], true)
@@ -244,7 +244,7 @@ new #[Title('Transactions')] class extends Component {
                                 {{ $transaction->category?->name ?? __($transaction->type->label()) }}
                             @endif
                         </span>
-                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                             <span>{{ $transaction->occurred_on->format('D, M j') }}</span>
                             @if ($transaction->type !== TransactionType::Transfer)
                                 <span>· {{ $transaction->account->name }}</span>
@@ -264,8 +264,8 @@ new #[Title('Transactions')] class extends Component {
                 </button>
             </li>
         @empty
-            <li class="px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400" data-test="empty-state">
-                {{ __('No transactions for these filters.') }}
+            <li class="pt-6" data-test="empty-state">
+                <x-empty-state :message="__('No transactions for these filters.')" />
             </li>
         @endforelse
     </ul>
