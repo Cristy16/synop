@@ -1,6 +1,6 @@
 # Synop — Roadmap
 
-**Last updated:** 2026-11-18
+**Last updated:** 2026-11-28
 **Sources:** [PRD.md](PRD.md), [DATABASE.md](DATABASE.md), [ARCHITECTURE.md](ARCHITECTURE.md). Build prompts: [BUILD-PROMPTS.md](BUILD-PROMPTS.md).
 
 Tick items when they are finished **and tested**. Every phase that adds user-owned data ends with a passing cross-user isolation test for each new model.
@@ -116,6 +116,20 @@ Tick items when they are finished **and tested**. Every phase that adds user-own
 - [x] Audit (stop gate): cross-user access on every model, route and Livewire action; mass assignment; validation; XSS; CSRF; rate limits on auth and AI; secrets; SSRF in the link fetcher
 - [x] Findings fixed after approval
 - [x] Every user-owned model confirmed to have `BelongsToUser`, a Policy and an isolation test
+
+## Phase 10 — Companion themes (UI redesign)
+
+Done 2026-11-28 (D-058 to D-063).
+
+- [x] Step 0: design preview approved (private preview page)
+- [x] Step 1: theme foundation: `Companion` enum + palettes, new `users` columns, `data-companion` + CSS variables on `<html>`, dynamic `theme-color`, Nunito font, the Appearance setting works (no forced dark)
+- [x] Step 2: `<x-companion>` (6 original SVG characters; moods idle / happy / cheer / sleepy; blink, breathe, bob, the ghost floats; all off under reduced motion; `companion-react` browser event) and `<x-ink-header>`
+- [x] Step 3: companion setup after sign-up (meet → pick with a live preview → name; Skip = cat), `EnsureOnboarded` middleware on the app routes only, Settings → Companion
+- [x] Step 4: ink shell (sidebar, phone bar, bottom nav with an accent pill), blob background on login/register, Today ink header "Good morning, {companion name}", reactions (happy on a tick, cheer when Today is done, sleepy 22:00–05:59 local), landing page and offline page restyled, starter-kit links removed
+- [x] Step 5: every module (Tasks, Finance, Personal Care, School, Wants, Settings) in the card / chip / pill pattern with semantic colours; checked in light and dark at phone and desktop width
+- [x] Review: code-reviewer + security-auditor run; fixes applied (D-057, D-060 to D-062)
+
+Known leftovers: a few raw `zinc` classes remain in login, register and forgot-password, and two unused starter layouts are still in the code.
 
 ## Later (after MVP)
 

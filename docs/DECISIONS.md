@@ -384,3 +384,57 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Decision:** `bootstrap/app.php` trusts `X-Forwarded-*` headers only from `127.0.0.1` / `::1`. A tunnel on the same computer (`cloudflared tunnel --url http://localhost:8000` or ngrok) then gets https links and assets. Phone testing uses built assets (`npm run build` + `php artisan serve` + `php artisan queue:work`), not the Vite dev server, which the phone can't reach.
 - **Reason:** Installing and push need https; without this, Laravel builds `http://` links that the phone blocks on an https page.
 - **Rejected:** Trusting all proxies (`*`): anyone could fake the host and scheme.
+- **Note:** D-057 narrows this: `X-Forwarded-Host` is no longer trusted.
+
+### D-057 · Never trust X-Forwarded-Host from the tunnel
+- **Date:** 2026-11-28 · **Source:** security-auditor (Phase 10 review); narrows D-056
+- **Decision:** `trustProxies` from `127.0.0.1` / `::1` now trusts only `X-Forwarded-For` and `X-Forwarded-Proto`. The tunnel's real address arrives in the normal `Host` header (Cloudflare and ngrok route by it, so a visitor can't change it).
+- **Reason:** A visitor could send their own `X-Forwarded-Host` through the tunnel and get a real password-reset email whose link points to their own site (account takeover).
+- **Rejected:** An allow-list of the tunnel domain (anyone can get a free `*.trycloudflare.com` address, and Laravel's `TrustHosts` is off in the local environment anyway); always building links from `APP_URL` (reset and verify links in emails would then point at localhost during phone testing).
+- **Note:** If links on the phone ever show localhost, the tunnel isn't passing the real `Host`. Then switch to an exact `TUNNEL_HOST` in `.env`.
+
+### D-058 · Companion themes: six original companions set the palette
+- **Date:** 2026-11-28 · **Source:** Owner choices for Phase 10 (UI redesign, approved design preview)
+- **Decision:** Each user picks one of 6 **original** companions: black cat, floppy-ear dog, bunny, frog, forest spirit (an original seedling sprite) and little ghost. No Totoro or other copyrighted characters. The companion sets the app's palette (ink / paper / accent):
+
+  | Companion | Ink | Paper | Accent |
+  |---|---|---|---|
+  | cat | `#1B1A33` | `#FFFFFF` | `#F9B98A` |
+  | dog | `#3A2A22` | `#FFF8EE` | `#F2B84B` |
+  | bunny | `#3B2340` | `#FFF4F7` | `#F4A6C0` |
+  | frog | `#1F3A2B` | `#F7FBEF` | `#B6E07A` |
+  | spirit | `#2E3436` | `#F5F7F2` | `#8FC79A` |
+  | ghost | `#172447` | `#FFFFFF` | `#9CC7F4` |
+
+  One source of truth: `App\Enums\Companion::palette()`. The layout writes `--c-ink`, `--c-paper` and `--c-accent` on `<html data-companion="…">`; `app.css` works out everything else from those three (surface, card, line, muted, accent-soft, the tinted zinc scale and Flux's accent). The accent is only used for fills, because it's too light for small text on white. Dark mode uses a background made from the ink colour and the same accent. The look is the same in a normal browser (desktop and phone) as in the installed PWA. Guests (login, landing page, offline page) see the cat.
+- **Reason:** A friendly character makes the app feel personal, and one small palette per companion keeps every screen consistent.
+- **Rejected:** Totoro or other well-known characters (copyright).
+
+### D-059 · Nunito font and a working Appearance setting
+- **Date:** 2026-11-28 · **Source:** Phase 10, step 1
+- **Decision:** The starter kit's font is replaced by **Nunito** (rounder, matches the soft shapes). The hardcoded `dark` class on `<html>` is removed, so Settings → Appearance (Light / Dark / System) really works. The service worker cache is bumped to `synop-v3`, so installed phones get the new offline page.
+- **Reason:** The app was always dark no matter what the user chose; the font should match the new look.
+- **Rejected:** Keeping the app dark-only.
+
+### D-060 · Companion setup after sign-up (`EnsureOnboarded`)
+- **Date:** 2026-11-28 · **Source:** Phase 10, step 3; owner choice; Phase 10 review fix
+- **Decision:** After sign-up, the `EnsureOnboarded` middleware (alias `onboarded`) sends anyone with `users.onboarded_at` = null to `/welcome/companion` (meet → pick with a live preview → name). It sits only on the app routes; setup, settings, logout, email verification and password confirmation are never blocked. **Skip** = cat with no name. Skip does nothing once setup is done, so an old open tab can't undo a pick. Existing accounts (null after the migration) see the setup once on their next visit; the owner chose this on purpose, so no backfill. The companion can be changed later in Settings → Companion.
+- **Reason:** Picking a companion is the first thing that makes the app feel like yours; blocking settings or logout would trap people.
+- **Rejected:** Backfilling `onboarded_at` for existing accounts; putting the middleware on every route (setup would loop).
+
+### D-061 · Companion name and safe storage of the choice
+- **Date:** 2026-11-28 · **Source:** Phase 10, step 3; Phase 10 review fixes; CLAUDE.md rule 14
+- **Decision:** The companion name is optional, at most 30 characters, trimmed; blank is stored as null and the companion's suggested name shows instead (Mochi, Biscuit, Puff, Pickle, Moss, Boo). Control and invisible characters are refused (the zero-width joiner is allowed, for emoji). The name is only shown to its owner and always escaped. The companion is stored as `VARCHAR(20)` with the backed enum `App\Enums\Companion`, but read through a **model accessor** instead of a plain enum cast, so an unknown stored value falls back to the cat instead of crashing every page.
+- **Reason:** The companion is read on every page (palette), so a bad value must never break the app; invisible characters could hide a misleading name.
+- **Rejected:** A plain enum cast (an unknown value throws an error).
+
+### D-062 · Companion moods and reactions
+- **Date:** 2026-11-28 · **Source:** Phase 10, step 4; Phase 10 review fix; CLAUDE.md rules 4 and 9
+- **Decision:** The companion is **sleepy** from 22:00 to 05:59 in the user's timezone (`App\Services\CompanionMood`). It's **happy** when any task is ticked, and **cheers** when that tick or skip finishes Today's list. Today's counts come from `TaskList::todayCounts()`, shared by the Today header and the cheer; a tick counts once and passes the numbers to the header. These are UI events only (`companion-react` in the browser); the Actions are unchanged. Small decorative companions (empty states) don't react.
+- **Reason:** A small reward for finishing things, without mixing UI into business logic.
+- **Rejected:** Counting Today twice per tick.
+
+### D-063 · Shared card / chip / pill pattern
+- **Date:** 2026-11-28 · **Source:** Phase 10, step 5
+- **Decision:** `resources/css/companion.css` holds the shared pieces: `ink-card` (outlined rounded card), `ink-chip` (small pill for counts and tags) and `ink-tabs` (round pill tabs). `<x-empty-state>` shows the companion in a paper-coloured circle so it stays visible on dark cards. Flux buttons and badges are pills and dialogs are rounded. Flux styles that can't take classes are overridden with plain CSS: the sidebar's only inside the ink shell, and buttons, badges, dialogs and the settings menu everywhere. Every module uses this pattern with semantic colours.
+- **Reason:** One set of building blocks keeps all six modules looking the same and makes later screens quicker to build.

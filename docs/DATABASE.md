@@ -1,6 +1,6 @@
 # Synop — Database Design
 
-**Status:** Approved · **Last updated:** 2026-11-16
+**Status:** Approved · **Last updated:** 2026-11-28
 **Source:** [PRD.md](PRD.md)
 
 ---
@@ -137,6 +137,9 @@ Column notes: **FK** = foreign key, **N** = nullable. `user_id` (FK → users, c
 | safety_buffer_cents | BIGINT | Default 0. Used by safe-to-spend. |
 | morning_summary_time | TIME, N | Local time for the web-push summary (Phase 8). |
 | payments_due_days | TINYINT unsigned | Default 7. Today's "Payments due" shows debts due within this many days, plus overdue. |
+| companion | VARCHAR(20) | Default `cat`. One of `cat`, `dog`, `bunny`, `frog`, `spirit`, `ghost` (`App\Enums\Companion`). Sets the app's colours. Read through a model accessor, so an unknown value falls back to the cat (Phase 10, D-058, D-061). |
+| companion_name | VARCHAR(30), N | The user's name for their companion. Null = show the suggested name (e.g. Mochi). Trimmed; blank is saved as null (D-061). |
+| onboarded_at | TIMESTAMP, N | UTC instant (rule 9). When the user finished or skipped the companion setup. Null = setup not done yet, so `EnsureOnboarded` shows it (D-060). |
 
 **On registration** the Action that creates a user also creates: default `transaction_categories`, one AM and one PM `routine`, and the starter `ingredient_tags` (AHA, BHA, Retinoid, Vitamin C, Niacinamide, Benzoyl peroxide — editable). No conflict rules are pre-made; users write their own (PRD §6).
 
