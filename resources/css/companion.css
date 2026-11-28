@@ -1,0 +1,88 @@
+/*
+ * Companion characters + ink header (Phase 10).
+ * Colours come only from the companion variables (--c-ink, --c-paper, --c-accent).
+ * <x-companion> draws all four mood faces; data-mood on the wrapper picks one.
+ */
+
+.companion svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Paint */
+.companion .c-k { fill: var(--c-ink); }
+.companion .c-p { fill: var(--c-paper); }
+.companion .c-a { fill: var(--c-accent); }
+.companion .c-ks { stroke: var(--c-ink); }
+.companion .c-ps { stroke: var(--c-paper); }
+.companion .c-as { stroke: var(--c-accent); }
+.companion .c-ln { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.companion .c-thin { stroke-width: 2.6; }
+.companion .c-zz { font: 900 14px var(--font-sans); fill: var(--c-accent); }
+.companion .c-zz-2 { font-size: 10px; }
+
+/* Show only the current mood's face and extras */
+.companion .c-face,
+.companion .c-extra { display: none; }
+.companion[data-mood='idle'] .c-face-idle,
+.companion[data-mood='happy'] .c-face-happy,
+.companion[data-mood='happy'] .c-extra-happy,
+.companion[data-mood='cheer'] .c-face-cheer,
+.companion[data-mood='cheer'] .c-extra-cheer,
+.companion[data-mood='sleepy'] .c-face-sleepy,
+.companion[data-mood='sleepy'] .c-extra-sleepy { display: inline; }
+
+/* Idle motion: bob, breathe, blink, plus a few character touches */
+.companion .c-bob { animation: c-bob 3.2s ease-in-out infinite; }
+.companion .c-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: c-breathe 3.6s ease-in-out infinite; }
+.companion .c-eye { transform-box: fill-box; transform-origin: center; animation: c-blink 5.2s infinite; }
+.companion .c-sprout { transform-box: fill-box; transform-origin: 50% 100%; animation: c-sway 3s ease-in-out infinite; }
+.companion .c-ear-l { transform-box: fill-box; transform-origin: 50% 100%; animation: c-ear-l 4.5s ease-in-out infinite; }
+.companion .c-ear-r { transform-box: fill-box; transform-origin: 50% 100%; animation: c-ear-r 4.5s ease-in-out infinite; }
+.companion[data-companion-type='ghost'] .c-bob { animation: c-float 3s ease-in-out infinite; }
+
+/* Moods (after the ghost rule so a reaction wins over floating) */
+.companion[data-mood='happy'] .c-bob { animation: c-hop 0.55s ease-out 3; }
+.companion[data-mood='cheer'] .c-bob { animation: c-jump 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) infinite; }
+.companion[data-mood='sleepy'] .c-bob { animation: c-bob 6s ease-in-out infinite; }
+.companion[data-mood='sleepy'] .c-breathe { animation-duration: 5.5s; }
+.companion .c-zz { animation: c-zz 3s ease-in-out infinite; }
+.companion .c-zz-2 { animation-delay: 1.2s; }
+.companion .c-spark { transform-box: fill-box; transform-origin: center; animation: c-spark 1s ease-in-out infinite; }
+.companion .c-spark-2 { animation-delay: 0.3s; }
+.companion .c-spark-3 { animation-delay: 0.6s; }
+
+@keyframes c-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes c-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes c-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.975); } }
+@keyframes c-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+@keyframes c-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes c-ear-l { 0%, 80%, 100% { transform: rotate(-8deg); } 88% { transform: rotate(-18deg); } }
+@keyframes c-ear-r { 0%, 84%, 100% { transform: rotate(8deg); } 92% { transform: rotate(16deg); } }
+@keyframes c-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } }
+@keyframes c-jump { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-16px) rotate(-5deg); } 60% { transform: translateY(0) scale(1.06, 0.94); } }
+@keyframes c-zz { 0% { opacity: 0; transform: translate(0, 4px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -8px); } }
+@keyframes c-spark { 0%, 100% { transform: scale(0.6); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
+
+/* Ink header: the drip edge hangs under the band and stretches slowly */
+.ink-drip {
+    display: block;
+    width: 100%;
+    height: 2rem;
+    margin-top: -1px;
+    fill: var(--c-ink);
+    transform-origin: top;
+    animation: ink-wobble 6s ease-in-out infinite;
+}
+
+@keyframes ink-wobble { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.12); } }
+
+/* Reduced motion: everything holds still (moods still change the face). */
+@media (prefers-reduced-motion: reduce) {
+    .companion *,
+    .ink-drip {
+        animation: none !important;
+    }
+}
