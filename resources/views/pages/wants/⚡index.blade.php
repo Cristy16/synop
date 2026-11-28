@@ -357,7 +357,7 @@ new #[Title('Wants')] class extends Component {
 
     {{-- Safe to spend (computed in PHP, never by the AI — D-027) --}}
     @php $safe = $this->safe; @endphp
-    <section class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700" data-test="safe-to-spend">
+    <section class="ink-card p-4" data-test="safe-to-spend">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <flux:text class="text-sm">{{ __('Safe to spend until :date', ['date' => \Carbon\CarbonImmutable::parse($safe->until)->format('D, M j')]) }}</flux:text>
@@ -370,17 +370,17 @@ new #[Title('Wants')] class extends Component {
             </div>
         </div>
         <details class="mt-3 text-sm">
-            <summary class="cursor-pointer text-zinc-500 dark:text-zinc-400">{{ __('How it\'s worked out') }}</summary>
+            <summary class="cursor-pointer text-muted">{{ __('How it\'s worked out') }}</summary>
             <dl class="mt-2 space-y-1 tabular-nums">
                 <div class="flex justify-between"><dt>{{ __('All your accounts') }}</dt><dd>{{ money($safe->balance) }}</dd></div>
                 @foreach ($safe->owed as $line)
-                    <div class="flex justify-between text-zinc-600 dark:text-zinc-300">
+                    <div class="flex justify-between text-muted">
                         <dt>− {{ __('Owe :name, due :date', ['name' => $line['debt']->contact?->name, 'date' => \Carbon\CarbonImmutable::parse($line['due_on'])->format('M j')]) }}</dt>
                         <dd>{{ money($line['amount']) }}</dd>
                     </div>
                 @endforeach
-                <div class="flex justify-between text-zinc-600 dark:text-zinc-300"><dt>− {{ __('Safety buffer') }}</dt><dd>{{ money($safe->buffer) }}</dd></div>
-                <div class="flex justify-between border-t border-zinc-200 pt-1 font-medium dark:border-zinc-700"><dt>{{ __('Safe to spend') }}</dt><dd>{{ money($safe->safe) }}</dd></div>
+                <div class="flex justify-between text-muted"><dt>− {{ __('Safety buffer') }}</dt><dd>{{ money($safe->buffer) }}</dd></div>
+                <div class="flex justify-between border-t border-line pt-1 font-medium"><dt>{{ __('Safe to spend') }}</dt><dd>{{ money($safe->safe) }}</dd></div>
             </dl>
             <flux:text class="mt-2 text-xs">
                 {{ __('Paydays and the safety buffer are in Settings → Preferences.') }}
@@ -388,27 +388,27 @@ new #[Title('Wants')] class extends Component {
         </details>
     </section>
 
-    <nav class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" aria-label="{{ __('Filter wants') }}">
+    <nav class="ink-tabs -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="{{ __('Filter wants') }}">
         @foreach (WantStatus::cases() as $tab)
-            <flux:button size="sm" :variant="$tab === $current ? 'primary' : 'ghost'" wire:click="$set('status', '{{ $tab->value }}')" class="shrink-0" data-test="tab-{{ $tab->value }}">
+            <flux:button size="sm" :variant="$tab === $current ? 'primary' : 'ghost'" wire:click="$set('status', '{{ $tab->value }}')" class="shrink-0" :aria-current="$tab === $current ? 'page' : null" data-test="tab-{{ $tab->value }}">
                 {{ __($tab->label()) }}
                 @if (($this->counts[$tab->value] ?? 0) > 0)<span class="ms-1 tabular-nums">{{ $this->counts[$tab->value] }}</span>@endif
             </flux:button>
         @endforeach
     </nav>
 
-    <ul class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+    <ul class="ink-card divide-y divide-line overflow-hidden">
         @forelse ($this->wants as $want)
             <li wire:key="want-{{ $want->id }}" class="flex items-start gap-3 px-4 py-3">
                 @if ($want->image_url)
-                    <img src="{{ $want->image_url }}" alt="" referrerpolicy="no-referrer" loading="lazy" class="size-14 shrink-0 rounded-lg bg-zinc-100 object-cover dark:bg-zinc-800">
+                    <img src="{{ $want->image_url }}" alt="" referrerpolicy="no-referrer" loading="lazy" class="size-14 shrink-0 rounded-2xl bg-accent-soft object-cover">
                 @else
-                    <div class="flex size-14 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800"><flux:icon name="gift" class="text-zinc-400" /></div>
+                    <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft"><flux:icon name="gift" class="text-muted" /></div>
                 @endif
                 <button type="button" wire:click="edit({{ $want->id }})" class="min-w-0 flex-1 text-start">
                     <span class="block break-words text-sm font-medium">{{ $want->title }}</span>
-                    <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        @if ($want->price_cents)<span class="font-medium text-zinc-700 dark:text-zinc-200">{{ money($want->price_cents) }}</span>@endif
+                    <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                        @if ($want->price_cents)<span class="font-medium text-ink dark:text-paper">{{ money($want->price_cents) }}</span>@endif
                         @if ($want->price_cents && $want->status === WantStatus::Wanted)
                             @if ($want->price_cents->cents() <= $safe->safe->cents())
                                 <flux:badge size="sm" color="green" data-test="fits">{{ __('Fits') }}</flux:badge>
@@ -431,12 +431,12 @@ new #[Title('Wants')] class extends Component {
                 </div>
             </li>
         @empty
-            <li class="px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400" data-test="empty-state">
-                {{ match ($current) {
+            <li class="pt-6" data-test="empty-state">
+                <x-empty-state :message="match ($current) {
                     WantStatus::Wanted => __('Nothing on your list. Paste a link from Shopee, Lazada or any shop.'),
                     WantStatus::Bought => __('Nothing bought yet.'),
                     WantStatus::Dropped => __('Nothing dropped.'),
-                } }}
+                }" />
             </li>
         @endforelse
     </ul>
@@ -448,7 +448,7 @@ new #[Title('Wants')] class extends Component {
 
             <div>
                 <flux:input wire:model.live.blur="url" type="url" :label="__('Link')" :placeholder="__('Paste a product link (optional)')" data-test="want-url" />
-                <div wire:loading wire:target="url" class="mt-1 text-xs text-zinc-500">{{ __('Reading the page…') }}</div>
+                <div wire:loading wire:target="url" class="mt-1 text-xs text-muted">{{ __('Reading the page…') }}</div>
                 @if ($fetchNotice === 'limited')
                     <flux:text class="mt-1 text-xs text-amber-700 dark:text-amber-400" data-test="fetch-limited">
                         {{ __('Too many links at once. Fill in the details yourself, or try again in a minute.') }}
@@ -501,7 +501,7 @@ new #[Title('Wants')] class extends Component {
             @if ($editingId !== null && $this->wants->firstWhere('id', $editingId)?->status === WantStatus::Wanted)
                 {{-- Should I buy it? (PHP works out every figure; the AI only explains — D-027, D-051) --}}
                 @php $analysis = $this->analysis; @endphp
-                <section class="space-y-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700" data-test="advisor">
+                <section class="space-y-2 rounded-2xl border-2 border-line p-3" data-test="advisor">
                     <div class="flex items-center justify-between gap-2">
                         <flux:heading size="sm">{{ __('Should I buy it?') }}</flux:heading>
                         <flux:button size="sm" icon="sparkles" wire:click="analyze" data-test="analyze-button">{{ $analysis ? __('Check again') : __('Check') }}</flux:button>
