@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\DuePreset;
 use App\Enums\TaskFilter;
 use App\Enums\TaskPriority;
 use App\Models\Task;
@@ -100,11 +101,41 @@ test('only the user\'s own tasks are listed and counted', function () {
         ->and($this->list->counts($this->user)['today'])->toBe(1);
 });
 
-test('quick-add uses today only on the Today tab', function () {
-    expect(TaskFilter::Today->quickAddDueOn('2026-11-19'))->toBe('2026-11-19');
+test('each tab picks its own quick-add chip (D-064)', function () {
+    expect(TaskFilter::Today->quickAddDefault())->toBe(DuePreset::Today)
+        ->and(TaskFilter::Upcoming->quickAddDefault())->toBe(DuePreset::Tomorrow);
 
-    foreach ([TaskFilter::Upcoming, TaskFilter::Overdue, TaskFilter::NoDate, TaskFilter::Done] as $filter) {
-        expect($filter->quickAddDueOn('2026-11-19'))->toBeNull()
-            ->and($filter->quickAddTarget())->toBe(TaskFilter::NoDate);
+    foreach ([TaskFilter::Overdue, TaskFilter::NoDate, TaskFilter::Done] as $filter) {
+        expect($filter->quickAddDefault())->toBe(DuePreset::None);
     }
+});
+
+test('a due date maps to the tab it lands in', function () {
+    expect(TaskFilter::forDueOn(null, '2026-11-19'))->toBe(TaskFilter::NoDate)
+        ->and(TaskFilter::forDueOn('2026-11-19', '2026-11-19'))->toBe(TaskFilter::Today)
+        ->and(TaskFilter::forDueOn('2026-11-20', '2026-11-19'))->toBe(TaskFilter::Upcoming)
+        ->and(TaskFilter::forDueOn('2026-11-18', '2026-11-19'))->toBe(TaskFilter::Overdue);
+});
+
+test('due presets work out dates from the user\'s today', function () {
+    expect(DuePreset::Today->dueOn('2026-11-30'))->toBe('2026-11-30')
+        ->and(DuePreset::Tomorrow->dueOn('2026-11-30'))->toBe('2026-12-01')
+        ->and(DuePreset::NextWeek->dueOn('2026-12-28'))->toBe('2027-01-04')
+        ->and(DuePreset::Pick->dueOn('2026-11-30', '2026-12-25'))->toBe('2026-12-25')
+        ->and(DuePreset::Pick->dueOn('2026-11-30'))->toBeNull()
+        ->and(DuePreset::None->dueOn('2026-11-30'))->toBeNull();
+});
+
+test('the Today tab keeps tasks ticked today, crossed out and last, but does not count them', function () {
+    Task::factory()->dueOn('2026-11-19')->create(['title' => 'open']);
+    Task::factory()->dueOn('2026-11-19')->create(['title' => 'ticked today', 'completed_at' => now()->subHour()]);
+    // 8:00 am Manila on Nov 18 = ticked yesterday.
+    Task::factory()->dueOn('2026-11-19')->create(['title' => 'ticked yesterday', 'completed_at' => CarbonImmutable::parse('2026-11-18 08:00', 'Asia/Manila')->utc()]);
+    Task::factory()->dueOn('2026-11-18')->create(['title' => 'overdue ticked today', 'completed_at' => now()->subHour()]);
+
+    $rows = $this->list->rows($this->user, TaskFilter::Today);
+
+    expect(array_map(fn ($row) => $row->task->title, $rows))->toBe(['open', 'ticked today'])
+        ->and($rows[1]->isDone())->toBeTrue()
+        ->and($this->list->counts($this->user)['today'])->toBe(1);
 });

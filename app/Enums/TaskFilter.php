@@ -36,19 +36,30 @@ enum TaskFilter: string
     }
 
     /**
-     * The due date a quick-added task gets on this tab (D-037): today on the
-     * Today tab, no date everywhere else.
+     * The quick-add chip picked when this tab opens (D-064): Today on Today,
+     * Tomorrow on Upcoming, No date everywhere else.
      */
-    public function quickAddDueOn(string $today): ?string
+    public function quickAddDefault(): DuePreset
     {
-        return $this === self::Today ? $today : null;
+        return match ($this) {
+            self::Today => DuePreset::Today,
+            self::Upcoming => DuePreset::Tomorrow,
+            default => DuePreset::None,
+        };
     }
 
     /**
-     * The tab a quick-added task lands in.
+     * The tab an open one-off task with this due date lands in.
+     *
+     * @param  string  $today  the user's today, Y-m-d
      */
-    public function quickAddTarget(): self
+    public static function forDueOn(?string $dueOn, string $today): self
     {
-        return $this === self::Today ? self::Today : self::NoDate;
+        return match (true) {
+            $dueOn === null => self::NoDate,
+            $dueOn === $today => self::Today,
+            $dueOn > $today => self::Upcoming,
+            default => self::Overdue,
+        };
     }
 }

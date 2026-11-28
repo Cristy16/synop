@@ -78,4 +78,6 @@ new #[Title('Today')] class extends Component {
     </div>
 
     <livewire:finance.record-payment />
+
+    <x-undo-toast />
 </div>

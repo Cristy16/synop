@@ -56,7 +56,7 @@ class TaskList
         $rows = $this->for($user, $filter)->map(fn (Task $task) => new TaskRow($task, date: $task->due_on?->toDateString()))->all();
 
         return match ($filter) {
-            TaskFilter::Today => $this->sortByTime([...$rows, ...$this->repeatingToday($user)]),
+            TaskFilter::Today => $this->finishedLast($this->sortByTime([...$rows, ...$this->doneToday($user), ...$this->repeatingToday($user)])),
             TaskFilter::Upcoming => $this->sortByDate([...$rows, ...$this->repeatingNext($user)]),
             default => array_values($rows),
         };
@@ -188,6 +188,41 @@ class TaskList
         }
 
         return $rows;
+    }
+
+    /**
+     * One-off tasks due today that were ticked today. The Today tab keeps them,
+     * crossed out, until tomorrow, like the Today page (D-038). Not counted.
+     *
+     * @return list<TaskRow>
+     */
+    private function doneToday(User $user): array
+    {
+        // Start of the user's day, as a UTC instant to compare with completed_at (rule 9).
+        $startOfToday = now($user->timezone)->startOfDay()->utc();
+
+        return array_values($this->oneOff(Task::forUser($user), $user)
+            ->whereDate('due_on', '=', $this->today($user))
+            ->where('completed_at', '>=', $startOfToday)
+            ->get()
+            ->map(fn (Task $task) => new TaskRow($task, date: $task->due_on?->toDateString()))
+            ->all());
+    }
+
+    /**
+     * Open rows first, then done or skipped ones, each keeping its order.
+     *
+     * @param  list<TaskRow>  $rows
+     * @return list<TaskRow>
+     */
+    private function finishedLast(array $rows): array
+    {
+        $finished = fn (TaskRow $row) => $row->isDone() || $row->isSkipped();
+
+        return [
+            ...array_values(array_filter($rows, fn (TaskRow $row) => ! $finished($row))),
+            ...array_values(array_filter($rows, $finished)),
+        ];
     }
 
     /**

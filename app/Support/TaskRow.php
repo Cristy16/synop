@@ -42,6 +42,22 @@ final readonly class TaskRow
     }
 
     /**
+     * Where a task made by another module came from, for the "From debt" link.
+     * Null for the user's own tasks or an unknown source.
+     *
+     * @return array{label: string, url: string}|null
+     */
+    public function sourceLink(): ?array
+    {
+        return match ($this->task->source_type) {
+            'debt' => ['label' => 'debt', 'url' => route('finance.debts')],
+            'activity' => ['label' => 'activity', 'url' => route('school.activities')],
+            'product' => ['label' => 'product', 'url' => route('care.products')],
+            default => null,
+        };
+    }
+
+    /**
      * A key that stays unique when a task appears once per occurrence.
      */
     public function key(): string

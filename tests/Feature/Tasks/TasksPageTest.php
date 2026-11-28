@@ -55,15 +55,120 @@ test('quick-add on the Today tab makes a task due today', function () {
         ->and($task->due_on?->toDateString())->toBe('2026-11-19');
 });
 
-test('quick-add on other tabs makes a task with no date', function (string $tab) {
+test('quick-add follows the open tab\'s default chip (D-064)', function (string $tab, ?string $dueOn) {
     Livewire::test('pages::tasks.index')
         ->set('filter', $tab)
         ->set('quickTitle', 'Someday thing')
         ->call('add')
         ->assertHasNoErrors();
 
-    expect(Task::sole()->due_on)->toBeNull();
-})->with(['upcoming', 'overdue', 'no-date', 'done']);
+    expect(Task::sole()->due_on?->toDateString())->toBe($dueOn);
+})->with([
+    ['upcoming', '2026-11-20'],
+    ['overdue', null],
+    ['no-date', null],
+    ['done', null],
+]);
+
+test('a tapped chip and the High toggle set the date and priority', function (string $chip, ?string $dueOn) {
+    Livewire::test('pages::tasks.index')
+        ->set('quickTitle', 'Pay rent')
+        ->set('quickDue', $chip)
+        ->set('quickDate', '2026-12-01')
+        ->set('quickHigh', true)
+        ->call('add')
+        ->assertHasNoErrors()
+        ->assertSet('quickDue', '')
+        ->assertSet('quickHigh', false);
+
+    $task = Task::sole();
+    expect($task->due_on?->toDateString())->toBe($dueOn)
+        ->and($task->priority)->toBe(TaskPriority::High);
+})->with([
+    ['today', '2026-11-19'],
+    ['tomorrow', '2026-11-20'],
+    ['pick', '2026-12-01'],
+    ['none', null],
+]);
+
+test('the toast names the tab the new task landed in', function () {
+    Livewire::test('pages::tasks.index')
+        ->set('quickTitle', 'Later thing')
+        ->set('quickDue', 'tomorrow')
+        ->call('add')
+        ->assertDispatched('toast-show', fn (string $name, array $params) => ($params['slots']['text'] ?? null) === 'Added to Upcoming.');
+});
+
+test('"Pick date" without a date shows an error and adds nothing', function () {
+    Livewire::test('pages::tasks.index')
+        ->set('quickTitle', 'Pay rent')
+        ->set('quickDue', 'pick')
+        ->call('add')
+        ->assertHasErrors('quickDate');
+
+    expect(Task::count())->toBe(0);
+});
+
+test('a picked date that isn\'t a date shows an error on the date field', function () {
+    Livewire::test('pages::tasks.index')
+        ->set('quickTitle', 'Pay rent')
+        ->set('quickDue', 'pick')
+        ->set('quickDate', 'soon')
+        ->call('add')
+        ->assertHasErrors('quickDate');
+
+    expect(Task::count())->toBe(0);
+});
+
+test('changing tab goes back to that tab\'s default chip', function () {
+    Livewire::test('pages::tasks.index')
+        ->set('quickDue', 'pick')
+        ->set('quickDate', '2026-12-01')
+        ->set('filter', 'upcoming')
+        ->assertSet('quickDue', '')
+        ->assertSet('quickDate', '');
+});
+
+test('the edit window\'s date shortcuts fill the due date', function (string $preset, string $dueOn) {
+    $task = Task::factory()->create();
+
+    Livewire::test('pages::tasks.index')
+        ->call('edit', $task->id)
+        ->call('setDue', $preset)
+        ->assertSet('due_on', $dueOn);
+})->with([
+    ['today', '2026-11-19'],
+    ['tomorrow', '2026-11-20'],
+    ['next-week', '2026-11-26'],
+    ['none', ''],
+]);
+
+test('an unknown date shortcut changes nothing', function () {
+    $task = Task::factory()->dueOn('2026-11-19')->create();
+
+    Livewire::test('pages::tasks.index')
+        ->call('edit', $task->id)
+        ->call('setDue', 'pick')
+        ->call('setDue', 'nonsense')
+        ->assertSet('due_on', '2026-11-19');
+});
+
+test('upcoming is split under headings', function () {
+    Task::factory()->dueOn('2026-11-20')->create(['title' => 'Tomorrow one']);
+    Task::factory()->dueOn('2026-12-15')->create(['title' => 'Far one']);
+
+    Livewire::test('pages::tasks.index')
+        ->set('filter', 'upcoming')
+        ->assertSeeInOrder(['Tomorrow', 'Tomorrow one', 'Later', 'Far one']);
+});
+
+test('a task from a debt links back to the debts page', function () {
+    Task::factory()->dueOn('2026-11-19')->create(['source_type' => 'debt', 'source_id' => 1, 'title' => 'Pay Ana']);
+
+    Livewire::test('pages::tasks.index')
+        ->assertSeeHtml('data-test="source-link"')
+        ->assertSeeHtml('href="'.route('finance.debts').'"');
+});
 
 test('quick-add with an empty title shows an error', function () {
     Livewire::test('pages::tasks.index')
@@ -148,6 +253,7 @@ test('a task from a debt or activity shows a message instead of Delete, and refu
     Livewire::test('pages::tasks.index')
         ->call('edit', $task->id)
         ->assertSee('delete the debt instead')
+        ->assertSeeHtml('data-test="protected-source-link"')
         ->assertDontSee('Delete this task?')
         ->call('delete')
         ->assertForbidden();
@@ -170,6 +276,35 @@ test('another user\'s task id returns 404 from every page action', function (str
     $this->actingAs($other);
     expect(Task::findOrFail($theirs->id)->getAttributes())->toEqual($snapshot);
 })->with(['toggle', 'edit']);
+
+test('another user\'s task ticked today stays off my Today tab', function () {
+    $other = User::factory()->create();
+    $this->actingAs($other);
+    Task::factory()->dueOn('2026-11-19')->create(['title' => 'Their ticked one', 'completed_at' => now()->subHour()]);
+
+    $this->actingAs($this->user);
+
+    Livewire::test('pages::tasks.index')->assertDontSee('Their ticked one');
+});
+
+test('the delete confirm window shows for a deletable task, and the browser popup is gone', function () {
+    $task = Task::factory()->create();
+
+    Livewire::test('pages::tasks.index')
+        ->call('edit', $task->id)
+        ->assertSeeHtml('data-modal="confirm-delete-task"')
+        ->assertSeeHtml('data-test="confirm-delete-button"')
+        ->assertDontSeeHtml('wire:confirm');
+});
+
+test('a task from a debt has no delete confirm window', function () {
+    $task = Task::factory()->create(['source_type' => 'debt', 'source_id' => 1]);
+
+    Livewire::test('pages::tasks.index')
+        ->call('edit', $task->id)
+        ->assertDontSeeHtml('data-test="confirm-delete-button"')
+        ->assertDontSeeHtml('data-test="delete-task-button"');
+});
 
 test('another user\'s tasks are not shown', function () {
     $other = User::factory()->create();

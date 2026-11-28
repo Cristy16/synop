@@ -12,6 +12,7 @@ use App\Models\ScheduleRule;
 use App\Models\Task;
 use App\Services\TaskList;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 
 /**
  * The checkbox and Skip button on task lists (Tasks page, Today), shared so they
@@ -19,7 +20,8 @@ use Illuminate\Support\Facades\Auth;
  *
  * - a debt's task opens "Record payment" (D-041);
  * - a repeating task ticks, skips or un-ticks today's occurrence (D-043);
- * - a one-off task completes or reopens.
+ * - a one-off task completes or reopens;
+ * - the Undo snackbar takes back the last tick or skip (D-065).
  *
  * After a change it tells the page (UI events only, rule 4):
  * - "companion-react": happy for any tick; cheer when that tick or skip finishes
@@ -56,6 +58,7 @@ trait TicksTasks
                 : app(UnmarkOccurrence::class)->handle($user, $rule, $today);
 
             $this->tasksChanged($task, $ticked);
+            $this->offerUndo($task, $ticked, 'done');
 
             return;
         }
@@ -67,6 +70,40 @@ trait TicksTasks
             : app(ReopenTask::class)->handle($user, $task);
 
         $this->tasksChanged($task, $ticked);
+        $this->offerUndo($task, $ticked, 'done');
+    }
+
+    /**
+     * The Undo button on the snackbar (D-065): opens today's occurrence of a
+     * repeating task again, or reopens a ticked one-off task. Does nothing when
+     * there is nothing to undo, so a second click is harmless. Debt tasks are
+     * left alone (a payment is undone on the Debts page).
+     */
+    #[On('undo-tick')]
+    public function undoTick(int $id): void
+    {
+        $task = Task::findOrFail($id);
+        $user = Auth::user();
+
+        if ($task->source_type === 'debt') {
+            return;
+        }
+
+        $rule = $task->currentRule();
+
+        if ($rule !== null) {
+            if ($this->todayStatus($rule, now($user->timezone)->toDateString()) === null) {
+                return;
+            }
+
+            app(UnmarkOccurrence::class)->handle($user, $rule, now($user->timezone)->toDateString());
+        } elseif ($task->isCompleted()) {
+            app(ReopenTask::class)->handle($user, $task);
+        } else {
+            return;
+        }
+
+        $this->tasksChanged($task, ticked: false);
     }
 
     /**
@@ -81,6 +118,7 @@ trait TicksTasks
         if ($rule !== null) {
             app(MarkOccurrence::class)->handle($user, $rule, now($user->timezone)->toDateString(), ScheduleLogStatus::Skipped);
             $this->tasksChanged($task, ticked: false, mayFinishToday: true);
+            $this->offerUndo($task, true, 'skipped');
         }
     }
 
@@ -117,6 +155,18 @@ trait TicksTasks
 
         if ($ticked || $allDone) {
             $this->dispatch('companion-react', mood: $allDone ? 'cheer' : 'happy');
+        }
+    }
+
+    /**
+     * Tell the page's Undo snackbar (<x-undo-toast>) what just happened. UI only.
+     *
+     * @param  'done'|'skipped'  $kind
+     */
+    private function offerUndo(Task $task, bool $happened, string $kind): void
+    {
+        if ($happened) {
+            $this->dispatch('task-undoable', id: $task->id, title: $task->title, kind: $kind);
         }
     }
 

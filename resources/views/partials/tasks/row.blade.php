@@ -79,7 +79,13 @@
             @endif
 
             @if ($task->source_type && $mode === 'page')
-                <flux:badge size="sm" color="blue">{{ __('From :source', ['source' => $task->source_type]) }}</flux:badge>
+                @if ($source = $row->sourceLink())
+                    <a href="{{ $source['url'] }}" wire:navigate class="rounded-full" data-test="source-link">
+                        <flux:badge size="sm" color="blue" icon:trailing="arrow-up-right">{{ __('From :source', ['source' => __($source['label'])]) }}</flux:badge>
+                    </a>
+                @else
+                    <flux:badge size="sm" color="blue">{{ __('From :source', ['source' => $task->source_type]) }}</flux:badge>
+                @endif
             @endif
         </span>
     </div>
