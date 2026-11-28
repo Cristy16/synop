@@ -131,6 +131,16 @@ Done 2026-11-28 (D-058 to D-063).
 
 Known leftovers: a few raw `zinc` classes remain in login, register and forgot-password, and two unused starter layouts are still in the code.
 
+## Phase 11 — Tasks UX
+
+Done 2026-11-28 (D-064 to D-066).
+
+- [x] Lists: Upcoming and Done under headings; the Today tab keeps tasks ticked today, crossed out, until tomorrow
+- [x] Faster adding: date chips (Today, Tomorrow, Date, No date) and a High priority toggle under quick-add; the default chip follows the tab
+- [x] Editing: date shortcuts, Mon–Sun pills, a styled delete confirm, a link back to the debt / activity / product a task came from
+- [x] Undo bar after ticking or skipping a task, on the Tasks page and Today
+- [x] Checked in light and dark at phone and desktop width; code-reviewer run
+
 ## Later (after MVP)
 
 - [ ] Currency conversion when a user changes currency (exchange rate + convert every money column). Today changing currency only swaps the symbol (D-035).

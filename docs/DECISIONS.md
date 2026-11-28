@@ -241,7 +241,7 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Reason:** Ownership and the delete rule live in one place and hold for every caller.
 - **Rejected:** Checking only in Livewire components (easy to forget in a new caller); 403 for other users' tasks (reveals the record exists).
 
-### D-037 · Tasks page: a 5th "No date" tab; quick-add follows the open tab
+### D-037 · Tasks page: a 5th "No date" tab; quick-add follows the open tab (quick-add part replaced by D-064)
 - **Date:** 2026-11-18 · **Source:** Owner choices for BUILD-PROMPTS Prompt 3.2 (Tasks UI)
 - **Decision:** The Tasks page has five tabs: Today, Upcoming, Overdue, **No date**, Done (adds one to the four filters in PRD §2.1), so undated tasks have a home. Quick-add takes a title only; on the Today tab the task is due today, on every other tab it has no date, and the toast says which tab it went to. Tab contents and order come from the read-only `TaskList` Service (`app/Services/TaskList.php`), with "today" in the user's timezone; the page only calls it and the Task Actions (D-031, not `TaskService`). The open tab is kept in the URL (`?filter=`). Done shows the latest 100.
 - **Reason:** Every task is always visible in exactly one tab; quick-add does the obvious thing on Today without surprising dates elsewhere.
@@ -438,3 +438,22 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Date:** 2026-11-28 · **Source:** Phase 10, step 5
 - **Decision:** `resources/css/companion.css` holds the shared pieces: `ink-card` (outlined rounded card), `ink-chip` (small pill for counts and tags) and `ink-tabs` (round pill tabs). `<x-empty-state>` shows the companion in a paper-coloured circle so it stays visible on dark cards. Flux buttons and badges are pills and dialogs are rounded. Flux styles that can't take classes are overridden with plain CSS: the sidebar's only inside the ink shell, and buttons, badges, dialogs and the settings menu everywhere. Every module uses this pattern with semantic colours.
 - **Reason:** One set of building blocks keeps all six modules looking the same and makes later screens quicker to build.
+
+### D-064 · Tasks page: quick-add chips, grouped lists, ticked tasks stay on the Today tab
+- **Date:** 2026-11-28 · **Source:** Phase 11 (Tasks UX); owner choices
+- **Decision:** Under the quick-add box, a row of chips sets the due date (**Today · Tomorrow · Date · No date**, `App\Enums\DuePreset`), plus a **High priority** toggle (on phones only the flag shows, so the row fits on one line). The chip picked when a tab opens is Today on Today, Tomorrow on Upcoming and No date elsewhere (`TaskFilter::quickAddDefault()`); the toast names the tab the task landed in (`TaskFilter::forDueOn()`). The edit window gets the same shortcuts (Today, Tomorrow, Next week, Clear), Mon–Sun pills for weekly repeats (Flux `pills` variant) and a link back to the debt, activity or product that made the task. Upcoming and Done are split under headings by `App\Support\TaskGroups` (Upcoming: Tomorrow / Next 7 days / Later / Paused; Done: Today / Yesterday / Earlier this week / Older, by when it was ticked in the user's timezone, weeks from Monday). The Today tab keeps one-off tasks ticked today, crossed out and listed last, until tomorrow, like the Today page (D-038); tab counts still count open tasks only.
+- **Reason:** On Upcoming, a quick-added task used to go to No date and seemed to vanish; long flat lists were hard to scan; the Today tab and the Today page behaved differently.
+- **Replaces:** the quick-add part of D-037 (title only, due date from the tab), including its rejection of a date picker in the quick-add row.
+- **Rejected:** Typing dates into the title ("tomorrow 3pm"), which is harder to get right and to explain.
+
+### D-065 · Undo for ticks and skips; delete keeps a confirm
+- **Date:** 2026-11-28 · **Source:** Phase 11 (Tasks UX); owner choice
+- **Decision:** After a task is ticked or a repeating task is skipped (on the Tasks page or Today), a bar shows "Done: *title* · Undo" for 5 seconds (`<x-undo-toast>`). Undo calls `TicksTasks::undoTick()`, which reopens a one-off task (`ReopenTask`) or clears today's done/skip log of a repeating task (`UnmarkOccurrence`). It does nothing when there's nothing to undo, ignores debt tasks (a payment is undone on the Debts page), and another user's id is a 404. Delete stays a hard delete (DATABASE §1.4), now behind a styled "Delete this task?" window instead of the browser's popup. The bar is our own Alpine component because Flux's toast action button isn't documented in our version.
+- **Reason:** A wrong tap is easy to fix without changing the database.
+- **Rejected:** Soft-deleting tasks so delete can be undone (needs a migration, a clean-up job and a DATABASE.md change); re-creating a deleted task on Undo (new id, and a repeating task's history would be lost).
+
+### D-066 · Tests get 512 MB of memory
+- **Date:** 2026-11-28 · **Source:** Phase 11; owner choice
+- **Decision:** `phpunit.xml` sets `memory_limit` to 512M for test runs only. With about 1130 tests, the suite went just past PHP's default 128M and stopped at random places.
+- **Reason:** Many tests render full pages, so memory builds up over the run; this leaves room for later phases.
+- **Rejected:** Merging tests to squeeze under 128M (the next phase would hit the same limit).
