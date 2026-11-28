@@ -191,3 +191,40 @@ test('another user\'s task id still 404s and never makes the companion react', f
     $this->actingAs($other);
     expect($theirs->fresh()->isCompleted())->toBeFalse();
 });
+
+test('ticking a task that is not on Today is happy but never cheers, and leaves the header alone', function () {
+    Task::factory()->dueOn('2026-11-19')->create(['completed_at' => now()]); // Today is all done
+    $later = Task::factory()->dueOn('2026-11-26')->create(['title' => 'Next week']);
+
+    Livewire::test('pages::tasks.index')
+        ->call('toggle', $later->id)
+        ->assertDispatched('companion-react', mood: 'happy')
+        ->assertNotDispatched('companion-react', mood: 'cheer')
+        ->assertNotDispatched('tasks-changed');
+});
+
+test('ticking a Today task sends the new counts to the header', function () {
+    $task = Task::factory()->dueOn('2026-11-19')->create();
+    Task::factory()->dueOn('2026-11-19')->create();
+
+    Livewire::test('today.tasks')
+        ->call('toggle', $task->id)
+        ->assertDispatched('tasks-changed', left: 1, total: 2);
+});
+
+test('the header shows the counts it is sent', function () {
+    Task::factory()->dueOn('2026-11-19')->create();
+
+    Livewire::test('pages::today.index')
+        ->assertSee('1 task left today')
+        ->dispatch('tasks-changed', left: 0, total: 1)
+        ->assertSee('All done for today!');
+});
+
+test('the header and the cheer use the same count', function () {
+    $list = app(TaskList::class);
+    Task::factory()->dueOn('2026-11-19')->create(['completed_at' => now()]);
+
+    expect($list->todayCounts($this->user))->toBe(['left' => 0, 'total' => 1])
+        ->and($list->allDoneToday($this->user))->toBeTrue();
+});

@@ -4,6 +4,7 @@ use App\Actions\Settings\SkipOnboarding;
 use App\Actions\Settings\UpdateCompanion;
 use App\Enums\Companion;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
@@ -121,4 +122,69 @@ test('user A\'s change never affects user B', function () {
     $this->actingAs($userB)->get(route('today'))
         ->assertSee('data-companion="bunny"', false)
         ->assertDontSee('data-companion="ghost"', false);
+});
+
+test('a companion named "0" keeps its name', function () {
+    $user = User::factory()->create();
+
+    app(UpdateCompanion::class)->handle($user, ['companion' => 'cat', 'companion_name' => '0']);
+
+    expect($user->refresh()->companion_name)->toBe('0');
+});
+
+test('invisible and control characters are refused in the name', function (string $name) {
+    $user = User::factory()->create(['companion_name' => 'Mochi']);
+
+    expect(fn () => app(UpdateCompanion::class)->handle($user, ['companion' => 'cat', 'companion_name' => $name]))
+        ->toThrow(ValidationException::class);
+
+    expect($user->refresh()->companion_name)->toBe('Mochi');
+})->with([
+    'zero-width space' => "Mo\u{200B}chi",
+    'right-to-left override' => "\u{202E}ihcoM",
+    'new line' => "Mo\nchi",
+    'tab' => "Mo\tchi",
+]);
+
+test('accents and emoji are fine in the name', function (string $name) {
+    $user = User::factory()->create();
+
+    app(UpdateCompanion::class)->handle($user, ['companion' => 'frog', 'companion_name' => $name]);
+
+    expect($user->refresh()->companion_name)->toBe($name);
+})->with(['Niño', '🐸 Pickle', 'Mochi 👩‍💻', 'こねこ']);
+
+test('the settings page shows the name rule as a field error', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::settings.companion')
+        ->set('companion_name', "Mo\u{200B}chi")
+        ->call('save')
+        ->assertHasErrors(['companion_name' => 'regex']);
+});
+
+test('an unknown stored companion falls back to the cat instead of crashing', function () {
+    $user = User::factory()->create();
+    DB::table('users')->where('id', $user->id)->update(['companion' => 'dragon']);
+    $this->actingAs($user->fresh());
+
+    expect($user->fresh()->companion)->toBe(Companion::Cat);
+
+    $this->get(route('today'))->assertOk()->assertSee('data-companion="cat"', false);
+    $this->get(route('companion.edit'))->assertOk();
+
+    Livewire::test('pages::settings.companion')->call('pick', 'ghost')->call('save')->assertHasNoErrors();
+
+    expect(DB::table('users')->where('id', $user->id)->value('companion'))->toBe('ghost');
+});
+
+test('picking another companion redraws the old and new choice so the smile moves', function () {
+    $this->actingAs(User::factory()->create(['companion' => Companion::Cat]));
+
+    Livewire::test('pages::settings.companion')
+        ->assertSeeHtml('wire:key="pick-cat-on"')
+        ->assertSeeHtml('wire:key="pick-frog-off"')
+        ->call('pick', 'frog')
+        ->assertSeeHtml('wire:key="pick-cat-off"')
+        ->assertSeeHtml('wire:key="pick-frog-on"');
 });

@@ -145,3 +145,22 @@ test('one user\'s setup never changes another user', function () {
         ->and($other->companion_name)->toBeNull()
         ->and($other->onboarded_at)->toBeNull();
 });
+
+test('a stale tab\'s skip never undoes a finished setup', function () {
+    $user = User::factory()->notOnboarded()->create();
+    $this->actingAs($user);
+
+    $staleTab = Livewire::test('pages::onboarding.companion');
+
+    Livewire::test('pages::onboarding.companion')
+        ->call('pick', 'frog')
+        ->set('companion_name', 'Pickle')
+        ->call('finish');
+
+    $staleTab->call('skip');
+
+    $user->refresh();
+
+    expect($user->companion)->toBe(Companion::Frog)
+        ->and($user->companion_name)->toBe('Pickle');
+});

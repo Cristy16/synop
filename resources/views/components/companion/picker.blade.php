@@ -11,7 +11,9 @@
         <button
             type="button"
             wire:click="pick('{{ $option->value }}')"
-            wire:key="pick-{{ $option->value }}"
+            {{-- The key changes with the selection so Livewire redraws the button: the companion's
+                 mood lives in Alpine and wouldn't update in place. --}}
+            wire:key="pick-{{ $option->value }}-{{ $option === $selected ? 'on' : 'off' }}"
             data-companion="{{ $option->value }}"
             style="{{ $option->cssVariables() }}"
             aria-pressed="{{ $option === $selected ? 'true' : 'false' }}"

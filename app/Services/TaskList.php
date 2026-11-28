@@ -77,20 +77,48 @@ class TaskList
     }
 
     /**
-     * True when Today has at least one task and every one is done (skipped ones
-     * don't count either way). Used for the companion's "cheer".
+     * How many of Today's tasks are left out of how many. Skipped ones don't
+     * count either way. The Today header and the companion's "cheer" both use
+     * this, so they always agree.
+     *
+     * @return array{left: int, total: int}
      */
-    public function allDoneToday(User $user): bool
+    public function todayCounts(User $user): array
     {
         $counted = array_filter($this->todayRows($user), fn (TaskRow $row) => ! $row->isSkipped());
 
-        foreach ($counted as $row) {
-            if (! $row->isDone()) {
-                return false;
-            }
+        return [
+            'left' => count(array_filter($counted, fn (TaskRow $row) => ! $row->isDone())),
+            'total' => count($counted),
+        ];
+    }
+
+    /**
+     * True when Today has at least one task and every one is done.
+     *
+     * @param  array{left: int, total: int}|null  $counts  from todayCounts(), to avoid counting twice
+     */
+    public function allDoneToday(User $user, ?array $counts = null): bool
+    {
+        $counts ??= $this->todayCounts($user);
+
+        return $counts['total'] > 0 && $counts['left'] === 0;
+    }
+
+    /**
+     * Whether a task is on Today's list: any repeating task with a rule (ticking it
+     * always marks today's occurrence), or a one-off due today or overdue, that
+     * isn't a debt's task (those show under Payments Due). Matches dueByToday().
+     */
+    public function isOnToday(User $user, Task $task): bool
+    {
+        if ($task->currentRule() !== null) {
+            return true;
         }
 
-        return $counted !== [];
+        return $task->source_type !== 'debt'
+            && $task->due_on !== null
+            && $task->due_on->toDateString() <= $this->today($user);
     }
 
     /**

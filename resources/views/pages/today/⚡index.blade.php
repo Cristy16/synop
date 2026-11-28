@@ -2,8 +2,8 @@
 
 use App\Services\CompanionMood;
 use App\Services\TaskList;
-use App\Support\TaskRow;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -14,37 +14,37 @@ use Livewire\Component;
  * filled by its module.
  */
 new #[Title('Today')] class extends Component {
-    /**
-     * A task was ticked, skipped or reopened: re-render so the header recounts.
-     * The sections are their own components and don't re-render with this one.
-     */
-    #[On('tasks-changed')]
-    public function refreshHeader(): void
+    /** Today's tasks left / total, for the header (counted by TaskList). */
+    #[Locked]
+    public int $tasksLeft = 0;
+
+    #[Locked]
+    public int $tasksTotal = 0;
+
+    public function mount(TaskList $taskList): void
     {
-        //
+        ['left' => $this->tasksLeft, 'total' => $this->tasksTotal] = $taskList->todayCounts(Auth::user());
     }
 
     /**
-     * @return array{left: int, total: int}
+     * A Today task was ticked, skipped or reopened. The section already counted
+     * (TicksTasks), so take its numbers instead of counting again. The sections
+     * are their own components and don't re-render with this one.
      */
-    public function taskCounts(): array
+    #[On('tasks-changed')]
+    public function refreshHeader(int $left, int $total): void
     {
-        $counted = array_filter(app(TaskList::class)->todayRows(Auth::user()), fn (TaskRow $row) => ! $row->isSkipped());
-
-        return [
-            'left' => count(array_filter($counted, fn (TaskRow $row) => ! $row->isDone())),
-            'total' => count($counted),
-        ];
+        $this->tasksLeft = $left;
+        $this->tasksTotal = $total;
     }
 }; ?>
 
 @php
     $user = auth()->user();
-    $counts = $this->taskCounts();
     $summary = match (true) {
-        $counts['total'] === 0 => __('Nothing due today.'),
-        $counts['left'] === 0 => __('All done for today!'),
-        default => trans_choice(':count task left today|:count tasks left today', $counts['left']),
+        $tasksTotal === 0 => __('Nothing due today.'),
+        $tasksLeft === 0 => __('All done for today!'),
+        default => trans_choice(':count task left today|:count tasks left today', $tasksLeft),
     };
 @endphp
 

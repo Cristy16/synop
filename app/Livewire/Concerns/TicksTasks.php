@@ -21,8 +21,11 @@ use Illuminate\Support\Facades\Auth;
  * - a repeating task ticks, skips or un-ticks today's occurrence (D-043);
  * - a one-off task completes or reopens.
  *
- * After a change it tells the page: "tasks-changed" (Today's header recounts) and,
- * when a task was ticked, "companion-react" (happy, or cheer once all of Today is done).
+ * After a change it tells the page (UI events only, rule 4):
+ * - "companion-react": happy for any tick; cheer when that tick or skip finishes
+ *   Today's list (only a task that is on Today can finish it);
+ * - "tasks-changed" with Today's new counts, only when a Today task changed, so
+ *   the Today header updates without counting again.
  *
  * Another user's id isn't found: 404 (rule 11).
  */
@@ -52,7 +55,7 @@ trait TicksTasks
                 ? app(MarkOccurrence::class)->handle($user, $rule, $today, ScheduleLogStatus::Done)
                 : app(UnmarkOccurrence::class)->handle($user, $rule, $today);
 
-            $this->tasksChanged($ticked);
+            $this->tasksChanged($task, $ticked);
 
             return;
         }
@@ -63,7 +66,7 @@ trait TicksTasks
             ? app(CompleteTask::class)->handle($user, $task)
             : app(ReopenTask::class)->handle($user, $task);
 
-        $this->tasksChanged($ticked);
+        $this->tasksChanged($task, $ticked);
     }
 
     /**
@@ -71,12 +74,13 @@ trait TicksTasks
      */
     public function skip(int $id): void
     {
-        $rule = Task::findOrFail($id)->currentRule();
+        $task = Task::findOrFail($id);
+        $rule = $task->currentRule();
         $user = Auth::user();
 
         if ($rule !== null) {
             app(MarkOccurrence::class)->handle($user, $rule, now($user->timezone)->toDateString(), ScheduleLogStatus::Skipped);
-            $this->tasksChanged(false, cheerIfAllDone: true);
+            $this->tasksChanged($task, ticked: false, mayFinishToday: true);
         }
     }
 
@@ -85,27 +89,31 @@ trait TicksTasks
      */
     public function unskip(int $id): void
     {
-        $rule = Task::findOrFail($id)->currentRule();
+        $task = Task::findOrFail($id);
+        $rule = $task->currentRule();
         $user = Auth::user();
 
         if ($rule !== null) {
             app(UnmarkOccurrence::class)->handle($user, $rule, now($user->timezone)->toDateString());
-            $this->tasksChanged(false);
+            $this->tasksChanged($task, ticked: false);
         }
     }
 
     /**
-     * UI events only; the Actions above did the work (rule 4).
+     * UI events only; the Actions above did the work (rule 4). Today's list is
+     * counted once, and only when the task is on it.
      */
-    private function tasksChanged(bool $ticked, bool $cheerIfAllDone = false): void
+    private function tasksChanged(Task $task, bool $ticked, bool $mayFinishToday = false): void
     {
-        $this->dispatch('tasks-changed');
+        $list = app(TaskList::class);
+        $user = Auth::user();
+        $counts = $list->isOnToday($user, $task) ? $list->todayCounts($user) : null;
 
-        if (! $ticked && ! $cheerIfAllDone) {
-            return;
+        if ($counts !== null) {
+            $this->dispatch('tasks-changed', left: $counts['left'], total: $counts['total']);
         }
 
-        $allDone = app(TaskList::class)->allDoneToday(Auth::user());
+        $allDone = $counts !== null && ($ticked || $mayFinishToday) && $list->allDoneToday($user, $counts);
 
         if ($ticked || $allDone) {
             $this->dispatch('companion-react', mood: $allDone ? 'cheer' : 'happy');

@@ -215,7 +215,7 @@ new #[Title('School')] class extends Component {
     @if ($this->current === null)
         <div class="ink-card pt-6">
             <x-empty-state :message="__('Add your semester first.')">
-            <div class="mt-1"><flux:button size="sm" :href="route('school.semesters')" wire:navigate>{{ __('Go to Semesters') }}</flux:button></div>
+                <div class="mt-1"><flux:button size="sm" :href="route('school.semesters')" wire:navigate>{{ __('Go to Semesters') }}</flux:button></div>
             </x-empty-state>
         </div>
     @else

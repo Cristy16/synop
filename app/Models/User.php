@@ -11,6 +11,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -79,9 +80,23 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'payments_due_days' => 'integer',
             'paydays' => 'array',
             'morning_summary_sent_on' => 'immutable_date',
-            'companion' => Companion::class,
             'onboarded_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The companion (VARCHAR + backed enum, rule 14). An unknown stored value
+     * (a removed companion, a manual edit) reads as the cat instead of crashing
+     * every page, so the user can still open Settings and pick again.
+     *
+     * @return Attribute<Companion, Companion|string>
+     */
+    protected function companion(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => Companion::tryFrom((string) $value) ?? Companion::Cat,
+            set: fn (Companion|string $value) => $value instanceof Companion ? $value->value : Companion::from($value)->value,
+        );
     }
 
     /**
