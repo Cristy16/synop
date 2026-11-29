@@ -1,16 +1,20 @@
 {{--
-    The tab bar shared by the School pages (D-048), with the semester picker.
+    The section cards (D-074) shared by the School pages (D-048), with the semester picker.
     Pages pass their own route name and the semester shown; the picker sets the
     page's `semester` property (kept in the address bar).
 --}}
 @props(['current', 'semester' => null, 'semesters' => collect(), 'picker' => true])
 
 @php
-    $tabs = [
-        'school.courses' => __('Courses'),
-        'school.activities' => __('Activities'),
-        'school.semesters' => __('Semesters'),
-    ];
+    // Section cards (D-074): route => [label, icon]. Links keep the semester shown.
+    $sections = collect([
+        'school.courses' => [__('Courses'), 'book-open'],
+        'school.activities' => [__('Activities'), 'clipboard-document-check'],
+        'school.semesters' => [__('Semesters'), 'calendar-days'],
+    ])->map(fn (array $tab, string $route) => [
+        'route' => $route, 'label' => $tab[0], 'icon' => $tab[1],
+        'href' => route($route, $semester ? ['semester' => $semester->id] : []),
+    ])->values()->all();
 @endphp
 
 <div class="space-y-4">
@@ -29,19 +33,5 @@
         @endif
     </div>
 
-    <nav class="ink-tabs -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="{{ __('School sections') }}">
-        @foreach ($tabs as $route => $label)
-            <flux:button
-                size="sm"
-                :variant="$route === $current ? 'primary' : 'ghost'"
-                :href="route($route, $semester ? ['semester' => $semester->id] : [])"
-                wire:navigate
-                class="shrink-0"
-                :aria-current="$route === $current ? 'page' : null"
-                data-test="tab-{{ $route }}"
-            >
-                {{ $label }}
-            </flux:button>
-        @endforeach
-    </nav>
+    <x-section-cards :items="$sections" :current="$current" :label="__('School sections')" />
 </div>

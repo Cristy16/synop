@@ -500,3 +500,9 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Decision:** One CSS rule on `select[data-flux-select-native]` (app.css) styles every `<flux:select>`: rounded 1rem, 2px line border, card background, bold text, a grey chevron SVG, companion focus ring, red when invalid, muted placeholder, and option colours that stay readable on Windows and in dark mode. The opened list stays the phone's/browser's own, so it's accessible and works the same everywhere.
 - **Reason:** The owner chose to restyle the field only.
 - **Rejected:** Chips plus a custom pop-up list; a custom pop-up everywhere (more code, keyboard and screen-reader work for little gain).
+
+### D-074 · Module sections as icon cards
+- **Date:** 2026-11-29 · **Source:** Phase 13; owner choices
+- **Decision:** Personal Care (5), Finance (4) and School (3) show their sections as one row of icon cards (`<x-section-cards>`) instead of a sideways-scrolling row of pills: every section is visible at once on a phone, and the open one is filled with the companion colour. Each tile is a link keeping `data-test="tab-{route}"` and `aria-current`; School links keep the semester shown. The Wants filter keeps its pills.
+- **Reason:** The last pill ("Spending") was cut off on phones and easy to miss; the owner wanted cards.
+- **Rejected:** Tiles with live counts (busier); Personal Care only.

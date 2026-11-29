@@ -165,6 +165,7 @@ Done 2026-11-29 (D-072, D-073). Branch `feat/phase-13-care-ux`.
 - [x] Shorter product form: status chips; dates, details and Finance expense folded, opening when they hold data or an error
 - [x] Routines as Morning / Night tabs with numbered step cards; vitamins tablets bar; styled confirms instead of browser popups
 - [x] Spending: this month by type and the last 6 months as bars
+- [x] Section cards instead of pill tabs in Personal Care, Finance and School (D-074)
 - [ ] Checked by the owner in a real browser (especially the opened dropdown list on her phone)
 
 ## Later (after MVP)

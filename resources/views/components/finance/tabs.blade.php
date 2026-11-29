@@ -1,5 +1,5 @@
 {{--
-    The heading and tab bar shared by every Finance page (D-041).
+    The heading and section cards (D-074) shared by every Finance page (D-041).
     Pages pass their own route name: the current request is Livewire's own
     URL after the first click, so it can't be read from request().
 
@@ -9,12 +9,13 @@
 @props(['current'])
 
 @php
-    $tabs = [
-        'finance.overview' => __('Overview'),
-        'finance.accounts' => __('Accounts'),
-        'finance.transactions' => __('Transactions'),
-        'finance.debts' => __('Debts'),
-    ];
+    // Section cards (D-074): route => [label, icon].
+    $sections = collect([
+        'finance.overview' => [__('Overview'), 'home'],
+        'finance.accounts' => [__('Accounts'), 'wallet'],
+        'finance.transactions' => [__('Transactions'), 'arrows-right-left'],
+        'finance.debts' => [__('Debts'), 'users'],
+    ])->map(fn (array $tab, string $route) => ['route' => $route, 'label' => $tab[0], 'icon' => $tab[1], 'href' => route($route)])->values()->all();
 @endphp
 
 <div class="space-y-4">
@@ -48,21 +49,7 @@
         </div>
     </div>
 
-    <nav class="ink-tabs -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="{{ __('Finance sections') }}">
-        @foreach ($tabs as $route => $label)
-            <flux:button
-                size="sm"
-                :variant="$route === $current ? 'primary' : 'ghost'"
-                :href="route($route)"
-                wire:navigate
-                class="shrink-0"
-                :aria-current="$route === $current ? 'page' : null"
-                data-test="tab-{{ $route }}"
-            >
-                {{ $label }}
-            </flux:button>
-        @endforeach
-    </nav>
+    <x-section-cards :items="$sections" :current="$current" :label="__('Finance sections')" />
 
     <livewire:finance.fresh-start />
 </div>
