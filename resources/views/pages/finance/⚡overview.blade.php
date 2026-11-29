@@ -2,8 +2,10 @@
 
 use App\Enums\DebtDirection;
 use App\Models\Account;
+use App\Models\Transaction;
 use App\Services\AccountBalances;
 use App\Services\DebtSummary;
+use App\Services\MonthSummary;
 use App\Support\DueDebt;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Collection;
@@ -60,6 +62,32 @@ new #[Title('Finance')] class extends Component {
         return app(DebtSummary::class)->dueSoon(Auth::user());
     }
 
+    /**
+     * This month's in, out and top spending categories (D-069).
+     *
+     * @return array{month: string, in: Money, out: Money, net: Money, top: list<array{name: string, amount: Money}>}
+     */
+    #[Computed]
+    public function month(): array
+    {
+        return app(MonthSummary::class)->for(Auth::user());
+    }
+
+    /**
+     * The last few transactions, newest first.
+     *
+     * @return Collection<int, Transaction>
+     */
+    #[Computed]
+    public function recent(): Collection
+    {
+        return Transaction::with(['account', 'toAccount', 'category'])
+            ->latest('occurred_on')
+            ->latest('id')
+            ->limit(5)
+            ->get();
+    }
+
     #[On('debt-paid')]
     #[On('transaction-saved')]
     public function refreshAfterPayment(): void
@@ -93,6 +121,61 @@ new #[Title('Finance')] class extends Component {
                 <flux:text class="mt-1 text-xs">{{ $card['hint'] }}</flux:text>
             </div>
         @endforeach
+    </div>
+
+    {{-- This month: in, out, and where it went --}}
+    @php $m = $this->month; $topMax = max(1, ...array_map(fn ($c) => $c['amount']->cents(), $m['top'] ?: [['amount' => Money::zero()]])); @endphp
+    <div class="grid gap-4 lg:grid-cols-2">
+        <section class="ink-card space-y-4 p-4" data-test="this-month">
+            <div class="flex items-baseline justify-between gap-3">
+                <flux:heading level="2">{{ __('This month') }}</flux:heading>
+                <flux:text class="text-xs">{{ \Carbon\CarbonImmutable::createFromFormat('!Y-m', $m['month'])->format('F Y') }}</flux:text>
+            </div>
+
+            <dl class="grid grid-cols-3 gap-2 text-center">
+                <div>
+                    <dt class="text-xs text-muted">{{ __('In') }}</dt>
+                    <dd class="font-semibold tabular-nums text-green-600 dark:text-green-400" data-test="month-in">{{ money($m['in']) }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-muted">{{ __('Out') }}</dt>
+                    <dd class="font-semibold tabular-nums" data-test="month-out">{{ money($m['out']) }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-muted">{{ __('Net') }}</dt>
+                    <dd @class(['font-semibold tabular-nums', 'text-red-600 dark:text-red-400' => $m['net']->isNegative()]) data-test="month-net">{{ money($m['net']) }}</dd>
+                </div>
+            </dl>
+
+            @if ($m['top'] !== [])
+                <div class="space-y-2" data-test="top-categories">
+                    <flux:text class="text-xs font-bold uppercase tracking-wide">{{ __('Top spending') }}</flux:text>
+                    @foreach ($m['top'] as $category)
+                        <div class="space-y-1">
+                            <div class="flex justify-between gap-3 text-sm">
+                                <span class="min-w-0 truncate">{{ $category['name'] }}</span>
+                                <span class="tabular-nums">{{ money($category['amount']) }}</span>
+                            </div>
+                            <div class="h-2 overflow-hidden rounded-full bg-accent-soft" aria-hidden="true">
+                                <div class="h-full rounded-full bg-companion" style="width: {{ max(4, (int) round($category['amount']->cents() * 100 / $topMax)) }}%"></div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <flux:text class="text-sm">{{ __('No spending recorded this month.') }}</flux:text>
+            @endif
+        </section>
+
+        <x-today.section :title="__('Recent')" icon="clock" :empty="__('Nothing recorded yet. Tap + to record.')" :link="route('finance.transactions')" :link-label="__('All transactions')">
+            @if ($this->recent->isNotEmpty())
+                <ul class="divide-y divide-line" data-test="recent">
+                    @foreach ($this->recent as $transaction)
+                        @include('partials.finance.transaction-row', ['transaction' => $transaction])
+                    @endforeach
+                </ul>
+            @endif
+        </x-today.section>
     </div>
 
     <div class="grid gap-4 lg:grid-cols-2">
