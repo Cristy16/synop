@@ -2,7 +2,7 @@
 // Static assets are cached; pages and data always come from the network. When a
 // page can't load (offline), the offline page is shown instead. No offline editing.
 
-const VERSION = 'synop-v3';
+const VERSION = 'synop-v4';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/favicon.svg'];
 
@@ -49,7 +49,8 @@ self.addEventListener('fetch', (event) => {
     // Everything else (Livewire requests, data): straight to the network, never cached.
 });
 
-// Morning summary push (D-053).
+// Pushes: the morning summary (D-053) and Personal Care reminders (D-075).
+// Reminders stay on screen, vibrate and, on Android, show Done / Snooze buttons.
 self.addEventListener('push', (event) => {
     let data = {};
     try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: 'Synop', body: event.data?.text() }; }
@@ -59,18 +60,40 @@ self.addEventListener('push', (event) => {
         icon: data.icon || '/icons/icon-192.png',
         badge: data.badge || '/icons/icon-192.png',
         tag: data.tag,
+        renotify: Boolean(data.tag && data.renotify),
+        requireInteraction: Boolean(data.requireInteraction),
+        vibrate: Array.isArray(data.vibrate) ? data.vibrate : undefined,
+        actions: Array.isArray(data.actions) ? data.actions.slice(0, 2) : [],
         data: data.data || { url: '/today' },
     }));
 });
 
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
-    // Only open pages of this app.
-    const path = String(event.notification.data?.url || '/today');
-    const url = new URL(path.startsWith('/') ? path : '/today', self.location.origin).href;
+// Only paths on this app, never another site.
+const sameOrigin = (path, fallback) => {
+    const value = String(path || fallback);
+    return new URL(value.startsWith('/') ? value : fallback, self.location.origin);
+};
 
-    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+const openApp = (path) => {
+    const url = sameOrigin(path, '/today').href;
+    return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
         const open = windows.find((w) => w.url.startsWith(self.location.origin));
         return open ? open.navigate(url).then((w) => (w || open).focus()) : self.clients.openWindow(url);
-    }));
+    });
+};
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const data = event.notification.data || {};
+    const link = event.action === 'done' ? data.done_url : (event.action === 'snooze' ? data.snooze_url : null);
+
+    if (link && String(link).startsWith('/')) {
+        // Done / Snooze: tell the app; if that fails, open Today so it can be done there.
+        event.waitUntil(fetch(sameOrigin(link, '/today').href, { method: 'POST', credentials: 'same-origin' })
+            .then((response) => (response.ok ? null : openApp(data.url)))
+            .catch(() => openApp(data.url)));
+        return;
+    }
+
+    event.waitUntil(openApp(data.url));
 });

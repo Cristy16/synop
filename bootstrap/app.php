@@ -19,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // App pages wait until the user has set up (or skipped) a companion (Phase 10).
         $middleware->alias(['onboarded' => EnsureOnboarded::class]);
 
+        // Reminder Done / Snooze links come from the service worker with no CSRF token;
+        // they're signed instead (D-075). Nothing else is exempt.
+        $middleware->validateCsrfTokens(except: ['reminders/*']);
+
         // A tunnel on this computer (cloudflared/ngrok, for phone testing) serves the app over
         // https. Trust its forwarded client address and scheme, only from this machine.
         // Never X-Forwarded-Host: a visitor can send their own, and it would end up in

@@ -15,8 +15,8 @@ use Illuminate\Validation\ValidationException;
 class VitaminDoseInput
 {
     /**
-     * @param  array<string, mixed>  $input  product_id, dose_time (H:i), units, meal_note
-     * @return array{product_id: int, dose_time: string, units: int, meal_note: string|null}
+     * @param  array<string, mixed>  $input  product_id, dose_time (H:i), units, meal_note, remind (bool, default on, D-075)
+     * @return array{product_id: int, dose_time: string, units: int, meal_note: string|null, remind: bool}
      *
      * @throws ValidationException
      */
@@ -31,6 +31,7 @@ class VitaminDoseInput
             'dose_time' => ['required', 'date_format:H:i'],
             'units' => ['nullable', 'integer', 'between:1,20'],
             'meal_note' => ['nullable', 'string', 'max:100'],
+            'remind' => ['sometimes', 'boolean'],
         ], [
             'product_id.exists' => __('Choose one of your vitamins.'),
         ])->validate();
@@ -40,6 +41,7 @@ class VitaminDoseInput
             'dose_time' => $validated['dose_time'],
             'units' => isset($validated['units']) ? (int) $validated['units'] : 1,
             'meal_note' => isset($validated['meal_note']) && trim($validated['meal_note']) !== '' ? trim($validated['meal_note']) : null,
+            'remind' => (bool) ($validated['remind'] ?? true),
         ];
     }
 }

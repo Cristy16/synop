@@ -35,6 +35,8 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  * @property list<int>|null $paydays
  * @property string|null $morning_summary_time
  * @property CarbonImmutable|null $morning_summary_sent_on
+ * @property bool $care_reminders dose and routine pushes (D-075)
+ * @property bool $care_alerts the daily low-stock / expiring push (D-075)
  * @property Companion $companion
  * @property string|null $companion_name
  * @property CarbonImmutable|null $onboarded_at
@@ -63,6 +65,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'safety_buffer_cents' => 0,
         'payments_due_days' => 7,
         'companion' => 'cat',
+        'care_reminders' => true,
+        'care_alerts' => true,
     ];
 
     /**
@@ -80,6 +84,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'payments_due_days' => 'integer',
             'paydays' => 'array',
             'morning_summary_sent_on' => 'immutable_date',
+            'care_reminders' => 'boolean',
+            'care_alerts' => 'boolean',
             'onboarded_at' => 'datetime',
         ];
     }

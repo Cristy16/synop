@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Morning summary push (D-053): each user's chosen local time, checked every five minutes.
 Schedule::command('synop:morning-summaries')->everyFiveMinutes()->withoutOverlapping();
+
+// Personal Care reminders (D-075): vitamin doses, routines, low stock / expiring.
+Schedule::command('synop:care-reminders')->everyMinute()->withoutOverlapping();

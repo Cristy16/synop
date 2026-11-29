@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $user_id
  * @property RoutinePeriod $period
  * @property string $name
+ * @property string|null $remind_at local time of its reminder (D-075), e.g. "07:00:00"
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */

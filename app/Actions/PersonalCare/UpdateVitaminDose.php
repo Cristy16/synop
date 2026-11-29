@@ -35,6 +35,7 @@ class UpdateVitaminDose
             $dose->dose_time = $values['dose_time'];
             $dose->units = $values['units'];
             $dose->meal_note = $values['meal_note'];
+            $dose->remind = $values['remind'];
             $dose->save();
 
             $rule = $dose->currentRule();

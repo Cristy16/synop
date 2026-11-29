@@ -1,8 +1,16 @@
 <?php
 
+use App\Http\Controllers\ReminderActionController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+
+// Done / Snooze on a reminder push (D-075). Called by the service worker without a
+// login session: the signed link says which reminder. No CSRF token (bootstrap/app.php).
+Route::middleware(['signed:relative', 'throttle:30,1'])->group(function () {
+    Route::post('reminders/{log}/done', [ReminderActionController::class, 'done'])->whereNumber('log')->name('reminders.done');
+    Route::post('reminders/{log}/snooze', [ReminderActionController::class, 'snooze'])->whereNumber('log')->name('reminders.snooze');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Companion setup after sign-up (Phase 10). Not behind 'onboarded', or it would loop.

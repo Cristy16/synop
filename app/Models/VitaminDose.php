@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $dose_time
  * @property int $units
  * @property string|null $meal_note
+ * @property bool $remind push a reminder at dose_time (D-075)
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
@@ -34,6 +35,7 @@ class VitaminDose extends Model
      */
     protected $attributes = [
         'units' => 1,
+        'remind' => true,
     ];
 
     /**
@@ -44,6 +46,7 @@ class VitaminDose extends Model
         return [
             'units' => 'integer',
             'product_id' => 'integer',
+            'remind' => 'boolean',
         ];
     }
 
