@@ -323,10 +323,10 @@ new #[Title('Routines')] class extends Component {
     @if ($routine = $this->routine)
         <section wire:key="routine-{{ $routine->id }}" class="space-y-3" data-test="routine-{{ $routine->period->value }}">
             {{-- Reminder (D-075), picked like an alarm clock (D-076) --}}
-            <div class="ink-card space-y-2 p-4" data-test="routine-reminder">
-                <x-time-picker wire:model.live="reminderTime" wire:key="reminder-{{ $routine->id }}" clearable
-                    :label="__(':name reminder', ['name' => $routine->name])"
-                    :placeholder="__('Off · tap to set a time')" />
+            <div class="ink-card space-y-1 px-4 py-2.5" data-test="routine-reminder">
+                <x-time-picker wire:model.live="reminderTime" wire:key="reminder-{{ $routine->id }}" clearable compact
+                    :label="__('Remind me')"
+                    :placeholder="__('Off')" />
                 @if ($reminderTime !== '' && ! $this->hasPushDevice)
                     <flux:text class="text-xs" data-test="no-push-device">
                         {{ __('Notifications are off on this device.') }}

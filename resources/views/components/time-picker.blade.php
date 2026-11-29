@@ -5,12 +5,14 @@
     it opens a window with hour, minute and AM/PM wheels (scroll or tap; arrow keys
     move a focused wheel) and quick picks. The value is "HH:MM" in 24-hour time, as
     the Actions expect; '' when not set (only if `clearable`).
+    `compact`: one row, the label on the left and a small time button on the right.
 --}}
 @props([
     'label' => null,
     'description' => null,
     'placeholder' => null,
     'clearable' => false,
+    'compact' => false,
     'quick' => ['06:00', '07:00', '08:00', '12:00', '18:00', '21:00', '22:00'],
 ])
 
@@ -67,9 +69,32 @@
     }"
     x-modelable="value"
     {{ $attributes->whereStartsWith('wire:model') }}
-    {{ $attributes->whereDoesntStartWith('wire:model')->class('space-y-2') }}
+    {{ $attributes->whereDoesntStartWith('wire:model')->class($compact ? '' : 'space-y-2') }}
     data-time-picker
 >
+    @if ($compact)
+        <div class="flex items-center justify-between gap-3">
+            @if ($label)
+                <span class="flex min-w-0 items-center gap-2 text-sm font-bold">
+                    <flux:icon name="bell" variant="mini" class="shrink-0 text-muted" />
+                    <span class="truncate">{{ $label }}</span>
+                </span>
+            @endif
+            <button
+                type="button"
+                x-on:click="show()"
+                @class([
+                    'flex shrink-0 items-center gap-1.5 rounded-full border-2 bg-card px-3 py-1 text-sm font-bold tabular-nums transition hover:border-zinc-400 focus:border-companion focus:outline-none',
+                    'border-red-500' => $hasError,
+                    'border-line' => ! $hasError,
+                ])
+                data-test="time-picker-button"
+            >
+                <flux:icon name="clock" variant="micro" class="text-muted" />
+                <span x-text="label(value) || @js($placeholder ?? __('Set a time'))" x-bind:class="value ? '' : 'text-muted'"></span>
+            </button>
+        </div>
+    @else
     @if ($label)
         <flux:label>{{ $label }}</flux:label>
     @endif
@@ -89,6 +114,7 @@
             x-bind:class="value ? '' : 'text-base font-semibold text-muted'"></span>
         <flux:icon name="chevron-down" variant="micro" class="text-muted" />
     </button>
+    @endif
 
     @if ($description)
         <flux:text class="text-xs">{{ $description }}</flux:text>
