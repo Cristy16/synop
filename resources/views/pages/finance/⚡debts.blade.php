@@ -466,7 +466,7 @@ new #[Title('Debts')] class extends Component {
         <section wire:key="contact-{{ $contact->id }}" class="ink-card overflow-hidden" data-test="contact-group">
             <header class="flex items-center gap-3 border-b border-line px-4 py-3">
                 <button type="button" wire:click="editContact({{ $contact->id }})" class="min-w-0 flex-1 text-start">
-                    <flux:heading level="2" class="truncate">{{ $contact->name }}</flux:heading>
+                    <flux:heading level="2" size="lg" class="truncate">{{ $contact->name }}</flux:heading>
                     <flux:text class="text-xs" data-test="contact-net">
                         @if ($net->isZero())
                             {{ __('All square') }}
@@ -577,7 +577,7 @@ new #[Title('Debts')] class extends Component {
             <button type="button" wire:click="$toggle('showPaid')" aria-expanded="{{ $showPaid ? 'true' : 'false' }}"
                 class="flex w-full items-center gap-2 px-4 py-3 text-start" data-test="toggle-paid">
                 <flux:icon :name="$showPaid ? 'chevron-down' : 'chevron-right'" variant="micro" />
-                <flux:heading level="2" class="flex-1">{{ __('Paid off') }}</flux:heading>
+                <flux:heading level="2" size="lg" class="flex-1">{{ __('Paid off') }}</flux:heading>
                 <span class="text-sm font-bold tabular-nums text-muted">{{ $this->paidOff->count() }}</span>
             </button>
 

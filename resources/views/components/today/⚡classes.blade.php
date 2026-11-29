@@ -44,7 +44,7 @@ new class extends Component {
                 <li wire:key="class-{{ $session->id }}" @class(['flex items-start gap-3 px-4 py-3', 'bg-accent-soft' => $isNow])>
                     <span class="w-28 shrink-0 text-xs font-medium tabular-nums text-muted">{{ $session->timeRange() }}</span>
                     <div class="min-w-0 flex-1">
-                        <span class="block break-words text-sm font-medium">{{ $course?->displayName() }}</span>
+                        <span class="block break-words text-sm font-bold">{{ $course?->displayName() }}</span>
                         <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
                             @if ($room)<span>{{ __('Rm :room', ['room' => $room]) }}</span>@endif
                             @if ($session->label)<span>· {{ $session->label }}</span>@endif

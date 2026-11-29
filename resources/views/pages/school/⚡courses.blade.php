@@ -231,7 +231,7 @@ new #[Title('School')] class extends Component {
             <section wire:key="course-{{ $course->id }}" class="ink-card overflow-hidden" data-test="course">
                 <header class="border-b border-line px-4 py-3">
                     <button type="button" wire:click="editCourse({{ $course->id }})" class="block w-full text-start">
-                        <flux:heading level="2">{{ $course->displayName() }}</flux:heading>
+                        <flux:heading level="2" size="lg">{{ $course->displayName() }}</flux:heading>
                         <flux:text class="text-xs">
                             {{ collect([$course->instructor, $course->room ? __('Rm :room', ['room' => $course->room]) : null])->filter()->implode(' · ') ?: __('No instructor or room yet') }}
                         </flux:text>

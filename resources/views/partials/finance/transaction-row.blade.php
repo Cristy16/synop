@@ -21,7 +21,7 @@
     <button type="button" wire:click="$dispatch('edit-transaction', { id: {{ $transaction->id }} })" class="flex w-full items-start gap-3 px-4 py-3 text-start">
     @endif
         <div class="min-w-0 flex-1">
-            <span class="block break-words text-sm font-medium">
+            <span class="block break-words text-sm font-bold">
                 @if ($transaction->type === TransactionType::Transfer)
                     {{ $transaction->account->name }} → {{ $transaction->toAccount?->name }}
                 @else

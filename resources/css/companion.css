@@ -170,6 +170,27 @@
     font-weight: 700;
 }
 
+/*
+ * Labels above lists (D-077): ink-section names a part of a page (Overdue, Debts);
+ * ink-eyebrow is the smaller, muted group label under it (a day, "Top spending").
+ */
+@utility ink-section {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+@utility ink-eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    color: var(--c-muted);
+}
+
 /* The tab row still scrolls sideways on narrow phones, but without a scrollbar
    line under the pills; a little room top and bottom keeps their borders whole. */
 .ink-tabs {
@@ -187,6 +208,20 @@
 
 .ink-tabs [data-flux-button][aria-current] {
     font-weight: 800;
+}
+
+/*
+ * Type roles (D-077). Every title is heavy, like Today: page, card and pop-up
+ * titles all use Flux headings. Buttons and field labels are bold, like chips.
+ * (Unlayered, so they win over Flux's own font-medium class.)
+ */
+[data-flux-heading] {
+    font-weight: 800;
+}
+
+[data-flux-button],
+[data-flux-label] {
+    font-weight: 700;
 }
 
 /* Flux pieces in the companion look: pill buttons and badges, rounded dialogs. */

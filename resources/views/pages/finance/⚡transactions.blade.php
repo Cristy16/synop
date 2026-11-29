@@ -139,7 +139,7 @@ new #[Title('Transactions')] class extends Component {
     <div class="ink-card space-y-3 p-4">
         <div class="flex items-center justify-between gap-2">
             <flux:button variant="ghost" size="sm" icon="chevron-left" wire:click="shiftMonth(-1)" :aria-label="__('Previous month')" data-test="prev-month" />
-            <flux:heading level="2" data-test="month-label">{{ $monthStart->format('F Y') }}</flux:heading>
+            <flux:heading level="2" size="lg" data-test="month-label">{{ $monthStart->format('F Y') }}</flux:heading>
             <flux:button variant="ghost" size="sm" icon="chevron-right" wire:click="shiftMonth(1)" :aria-label="__('Next month')" :disabled="$isThisMonth" data-test="next-month" />
         </div>
         <dl class="grid grid-cols-2 gap-2 text-center">
@@ -173,7 +173,7 @@ new #[Title('Transactions')] class extends Component {
     <div class="space-y-4">
         @forelse ($days as $day)
             <div class="space-y-1.5" wire:key="day-{{ $day['date'] }}" data-test="day-group">
-                <h3 class="flex justify-between px-3 text-xs font-bold uppercase tracking-wide text-muted">
+                <h3 class="flex justify-between px-3 ink-eyebrow">
                     <span>{{ $day['label'] }}</span>
                     @unless ($day['net']->isZero())
                         <span @class(['tabular-nums', 'text-green-600 dark:text-green-400' => ! $day['net']->isNegative()])>

@@ -300,8 +300,8 @@ new #[Title('Tasks')] class extends Component {
         @php $filter = $section['filter']; $count = $this->counts[$filter->value]; @endphp
         <div class="space-y-2" wire:key="section-{{ $filter->value }}" data-test="section-{{ $filter->value }}">
             <h2 @class([
-                'px-3 text-sm font-black uppercase tracking-wide',
-                'text-red-600 dark:text-red-400' => $filter === TaskFilter::Overdue,
+                'px-3 ink-section',
+                'text-red-600! dark:text-red-400!' => $filter === TaskFilter::Overdue,
             ])>
                 {{ __($filter->label()) }}
                 @if ($count > 0)<span class="ms-1 font-bold tabular-nums text-muted">{{ $count }}</span>@endif
@@ -310,7 +310,7 @@ new #[Title('Tasks')] class extends Component {
             @foreach ($section['groups'] as $group)
                 <div class="space-y-1.5" wire:key="group-{{ $filter->value }}-{{ $group['label'] ?? 'all' }}">
                     @if ($group['label'])
-                        <h3 class="px-3 text-xs font-bold text-muted" data-test="group-heading">{{ __($group['label']) }}</h3>
+                        <h3 class="px-3 ink-eyebrow" data-test="group-heading">{{ __($group['label']) }}</h3>
                     @endif
                     <ul class="ink-card divide-y divide-line overflow-hidden">
                         @foreach ($group['rows'] as $row)
@@ -332,7 +332,7 @@ new #[Title('Tasks')] class extends Component {
                 type="button"
                 wire:click="$toggle('showDone')"
                 aria-expanded="{{ $showDone ? 'true' : 'false' }}"
-                class="flex items-center gap-1 px-3 text-sm font-black uppercase tracking-wide text-muted hover:text-zinc-800 dark:hover:text-white"
+                class="flex items-center gap-1 px-3 ink-section text-muted hover:text-zinc-800 dark:hover:text-white"
                 data-test="toggle-done"
             >
                 <flux:icon :name="$showDone ? 'chevron-down' : 'chevron-right'" variant="micro" />
@@ -343,7 +343,7 @@ new #[Title('Tasks')] class extends Component {
             @foreach ($this->doneGroups as $group)
                 <div class="space-y-1.5" wire:key="group-done-{{ $group['label'] ?? 'all' }}">
                     @if ($group['label'])
-                        <h3 class="px-3 text-xs font-bold text-muted" data-test="group-heading">{{ __($group['label']) }}</h3>
+                        <h3 class="px-3 ink-eyebrow" data-test="group-heading">{{ __($group['label']) }}</h3>
                     @endif
                     <ul class="ink-card divide-y divide-line overflow-hidden">
                         @foreach ($group['rows'] as $row)

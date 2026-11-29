@@ -150,14 +150,14 @@ new #[Title('Conflict rules')] class extends Component {
     {{-- Rules --}}
     <section class="ink-card overflow-hidden">
         <header class="flex items-center gap-2 border-b border-line px-4 py-3">
-            <flux:heading level="2" class="flex-1">{{ __('My rules') }}</flux:heading>
+            <flux:heading level="2" size="lg" class="flex-1">{{ __('My rules') }}</flux:heading>
             <flux:button size="sm" variant="primary" icon="plus" wire:click="createRule" data-test="add-rule-button">{{ __('Add rule') }}</flux:button>
         </header>
         <ul class="divide-y divide-line">
             @forelse ($this->rules as $rule)
                 <li wire:key="rule-{{ $rule->id }}" class="flex items-start gap-3 px-4 py-3">
                     <div class="min-w-0 flex-1 text-sm">
-                        <span class="font-medium">{{ $rule->tagA->name }} ✕ {{ $rule->tagB->name }}</span>
+                        <span class="font-bold">{{ $rule->tagA->name }} ✕ {{ $rule->tagB->name }}</span>
                         <span class="text-muted">· {{ __($rule->scope->label()) }}</span>
                         @if ($rule->note)<span class="block text-xs italic text-muted">“{{ $rule->note }}”</span>@endif
                     </div>
@@ -174,14 +174,14 @@ new #[Title('Conflict rules')] class extends Component {
     {{-- Ingredient groups --}}
     <section class="ink-card overflow-hidden">
         <header class="flex items-center gap-2 border-b border-line px-4 py-3">
-            <flux:heading level="2" class="flex-1">{{ __('Ingredient groups') }}</flux:heading>
+            <flux:heading level="2" size="lg" class="flex-1">{{ __('Ingredient groups') }}</flux:heading>
             <flux:button size="sm" variant="ghost" icon="plus" wire:click="createTag" data-test="add-tag-button">{{ __('Add group') }}</flux:button>
         </header>
         <ul class="divide-y divide-line">
             @forelse ($this->tags as $tag)
                 <li wire:key="tag-{{ $tag->id }}">
                     <button type="button" wire:click="editTag({{ $tag->id }})" class="block w-full px-4 py-3 text-start">
-                        <span class="flex items-center justify-between gap-3 text-sm font-medium">
+                        <span class="flex items-center justify-between gap-3 text-sm font-bold">
                             {{ $tag->name }}
                             <span class="text-xs font-normal text-muted">{{ trans_choice(':count product|:count products', $tag->products_count) }}</span>
                         </span>

@@ -361,7 +361,7 @@ new #[Title('Wants')] class extends Component {
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <flux:text class="text-sm">{{ __('Safe to spend until :date', ['date' => \Carbon\CarbonImmutable::parse($safe->until)->format('D, M j')]) }}</flux:text>
-                <div @class(['mt-1 text-2xl font-semibold tabular-nums', 'text-red-600 dark:text-red-400' => $safe->safe->isNegative()]) data-test="safe-amount">
+                <div @class(['mt-1 text-4xl font-black tabular-nums', 'text-red-600 dark:text-red-400' => $safe->safe->isNegative()]) data-test="safe-amount">
                     {{ money($safe->safe) }}
                 </div>
             </div>
@@ -406,7 +406,7 @@ new #[Title('Wants')] class extends Component {
                     <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft"><flux:icon name="gift" class="text-muted" /></div>
                 @endif
                 <button type="button" wire:click="edit({{ $want->id }})" class="min-w-0 flex-1 text-start">
-                    <span class="block break-words text-sm font-medium">{{ $want->title }}</span>
+                    <span class="block break-words text-sm font-bold">{{ $want->title }}</span>
                     <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                         @if ($want->price_cents)<span class="font-medium text-ink dark:text-paper">{{ money($want->price_cents) }}</span>@endif
                         @if ($want->price_cents && $want->status === WantStatus::Wanted)

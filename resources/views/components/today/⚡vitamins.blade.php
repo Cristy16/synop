@@ -92,7 +92,7 @@ new class extends Component {
                     </div>
                     <div class="min-w-0 flex-1">
                         <span @class([
-                            'block break-words text-sm font-medium',
+                            'block break-words text-sm font-bold',
                             'text-muted line-through' => $isDone,
                             'text-muted' => $isSkipped,
                         ])>{{ $product?->displayName() }}</span>

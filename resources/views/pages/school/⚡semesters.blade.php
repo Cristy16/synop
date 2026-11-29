@@ -130,7 +130,7 @@ new #[Title('Semesters')] class extends Component {
         @forelse ($this->semesters as $item)
             <li wire:key="semester-{{ $item->id }}" class="flex flex-wrap items-center gap-3 px-4 py-3">
                 <button type="button" wire:click="edit({{ $item->id }})" class="min-w-0 flex-1 text-start">
-                    <span @class(['block text-sm font-medium', 'text-muted' => $item->isArchived()])>{{ $item->name }}</span>
+                    <span @class(['block text-sm font-bold', 'text-muted' => $item->isArchived()])>{{ $item->name }}</span>
                     <span class="text-xs text-muted">
                         {{ $item->starts_on->format('M j, Y') }} – {{ $item->ends_on->format('M j, Y') }}
                         · {{ trans_choice(':count course|:count courses', $item->courses_count) }}

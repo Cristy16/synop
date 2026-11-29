@@ -176,7 +176,7 @@ new #[Title('Archive')] class extends Component {
         @php $snap = $selected->snapshot; @endphp
         <section class="ink-card space-y-3 p-4" data-test="archive-summary">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <flux:heading level="3">{{ __('Fresh start on :date', ['date' => $selected->started_on->format('M j, Y')]) }}</flux:heading>
+                <flux:heading level="3" size="lg">{{ __('Fresh start on :date', ['date' => $selected->started_on->format('M j, Y')]) }}</flux:heading>
                 <flux:text class="text-xs">
                     {{ trans_choice(':count transaction|:count transactions', $snap['counts']['transactions']) }} ·
                     {{ trans_choice(':count debt|:count debts', $snap['counts']['debts']) }}
@@ -214,7 +214,7 @@ new #[Title('Archive')] class extends Component {
         <div class="ink-card space-y-3 p-4">
             <div class="flex items-center justify-between gap-2">
                 <flux:button variant="ghost" size="sm" icon="chevron-left" wire:click="shiftMonth(-1)" :aria-label="__('Previous month')" />
-                <flux:heading level="3" data-test="month-label">{{ CarbonImmutable::createFromFormat('!Y-m', $s['month'])->format('F Y') }}</flux:heading>
+                <flux:heading level="3" size="lg" data-test="month-label">{{ CarbonImmutable::createFromFormat('!Y-m', $s['month'])->format('F Y') }}</flux:heading>
                 <flux:button variant="ghost" size="sm" icon="chevron-right" wire:click="shiftMonth(1)" :aria-label="__('Next month')" />
             </div>
             <dl class="grid grid-cols-2 gap-2 text-center">
@@ -226,7 +226,7 @@ new #[Title('Archive')] class extends Component {
         <div class="space-y-4">
             @forelse ($days as $day)
                 <div class="space-y-1.5" wire:key="archive-day-{{ $day['date'] }}">
-                    <h3 class="px-3 text-xs font-bold uppercase tracking-wide text-muted">{{ $day['label'] }}</h3>
+                    <h3 class="px-3 ink-eyebrow">{{ $day['label'] }}</h3>
                     <ul class="ink-card divide-y divide-line overflow-hidden">
                         @foreach ($day['rows'] as $transaction)
                             @include('partials.finance.transaction-row', ['transaction' => $transaction, 'showDate' => false, 'readonly' => true])
@@ -245,12 +245,12 @@ new #[Title('Archive')] class extends Component {
         {{-- Archived debts --}}
         @if ($this->debts->isNotEmpty())
             <section class="space-y-2" data-test="archived-debts">
-                <h3 class="px-3 text-sm font-black uppercase tracking-wide">{{ __('Debts') }}</h3>
+                <h3 class="px-3 ink-section">{{ __('Debts') }}</h3>
                 <ul class="ink-card divide-y divide-line overflow-hidden">
                     @foreach ($this->debts as $debt)
                         <li class="flex items-start justify-between gap-3 px-4 py-3 text-sm" wire:key="archived-debt-{{ $debt->id }}">
                             <div class="min-w-0">
-                                <span class="block font-medium">
+                                <span class="block font-bold">
                                     {{ $debt->direction === DebtDirection::OwedToMe
                                         ? __(':name owed you', ['name' => $debt->contact->name])
                                         : __('You owed :name', ['name' => $debt->contact->name]) }}

@@ -208,7 +208,7 @@ new #[Title('Activities')] class extends Component {
                         <flux:checkbox :checked="$isDone" wire:click="toggle({{ $activity->id }})" :aria-label="__('Done: :title', ['title' => $activity->title])" />
                     </div>
                     <button type="button" wire:click="edit({{ $activity->id }})" class="min-w-0 flex-1 text-start">
-                        <span @class(['block break-words text-sm font-medium', 'text-muted line-through' => $isDone])>{{ $activity->title }}</span>
+                        <span @class(['block break-words text-sm font-bold', 'text-muted line-through' => $isDone])>{{ $activity->title }}</span>
                         <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                             <flux:badge size="sm" :color="$activity->type === ActivityType::Exam ? 'red' : 'zinc'">{{ __($activity->type->label()) }}</flux:badge>
                             <span>{{ $activity->course?->shortName() }}</span>

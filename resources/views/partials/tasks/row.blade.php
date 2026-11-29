@@ -33,7 +33,7 @@
             <button type="button" wire:click="edit({{ $task->id }})" class="block w-full text-start">
         @endif
         <span @class([
-            'block break-words text-sm font-medium',
+            'block break-words text-sm font-bold',
             'text-muted line-through' => $done,
             'text-muted' => $skipped,
         ])>{{ $task->title }}</span>

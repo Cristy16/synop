@@ -134,7 +134,7 @@ new class extends Component {
 
         @foreach ($this->groups as $period => $items)
             @if ($items !== [])
-                <div class="px-4 pt-3 pb-1 text-xs font-extrabold uppercase tracking-wide text-muted">
+                <div class="px-4 pt-3 pb-1 ink-eyebrow">
                     {{ RoutinePeriod::from($period)->label() }}
                 </div>
                 <ul class="divide-y divide-line border-t border-line">
@@ -151,7 +151,7 @@ new class extends Component {
                             </div>
                             <div class="min-w-0 flex-1">
                                 <span @class([
-                                    'block break-words text-sm font-medium',
+                                    'block break-words text-sm font-bold',
                                     'text-muted line-through' => $isDone,
                                     'text-muted' => $isSkipped,
                                 ])>{{ $step->product?->displayName() }}</span>

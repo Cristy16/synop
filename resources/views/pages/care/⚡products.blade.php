@@ -333,7 +333,7 @@ new #[Title('Personal Care')] class extends Component {
     {{-- Expiring soon --}}
     @if ($this->expiringSoon->isNotEmpty())
         <section class="ink-card border-amber-400! bg-amber-50! p-4 dark:border-amber-700/70! dark:bg-amber-950/30!" data-test="expiring-soon">
-            <flux:heading level="2" class="flex items-center gap-2">
+            <flux:heading level="2" size="lg" class="flex items-center gap-2">
                 <flux:icon name="exclamation-triangle" variant="mini" class="text-amber-600 dark:text-amber-400" />
                 {{ __('Expiring soon') }}
             </flux:heading>
@@ -421,7 +421,7 @@ new #[Title('Personal Care')] class extends Component {
             <button type="button" wire:click="$toggle('showUsed')" aria-expanded="{{ $showUsed ? 'true' : 'false' }}"
                 class="flex w-full items-center gap-2 px-4 py-3 text-start" data-test="toggle-used">
                 <flux:icon :name="$showUsed ? 'chevron-down' : 'chevron-right'" variant="micro" />
-                <flux:heading level="2" class="flex-1">{{ __('Used up') }}</flux:heading>
+                <flux:heading level="2" size="lg" class="flex-1">{{ __('Used up') }}</flux:heading>
                 <span class="text-sm font-bold tabular-nums text-muted">{{ $this->usedUp->count() }}</span>
             </button>
             @if ($showUsed)

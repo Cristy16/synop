@@ -18,7 +18,7 @@
         <span class="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-ink dark:text-paper">
             <flux:icon :name="$icon" variant="mini" />
         </span>
-        <flux:heading level="2" class="flex-1 text-base! font-black!">{{ $title }}</flux:heading>
+        <flux:heading level="2" size="lg" class="flex-1">{{ $title }}</flux:heading>
         @if ($summary)
             <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-bold tabular-nums" data-test="section-summary">{{ $summary }}</span>
         @endif

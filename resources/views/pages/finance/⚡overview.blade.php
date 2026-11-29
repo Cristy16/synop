@@ -141,7 +141,7 @@ new #[Title('Finance')] class extends Component {
     <div class="grid gap-4 lg:grid-cols-2">
         <section class="ink-card space-y-4 p-4" data-test="this-month">
             <div class="flex items-baseline justify-between gap-3">
-                <flux:heading level="2">{{ __('This month') }}</flux:heading>
+                <flux:heading level="2" size="lg">{{ __('This month') }}</flux:heading>
                 <flux:text class="text-xs">{{ \Carbon\CarbonImmutable::createFromFormat('!Y-m', $m['month'])->format('F Y') }}</flux:text>
             </div>
 
@@ -162,7 +162,7 @@ new #[Title('Finance')] class extends Component {
 
             @if ($m['top'] !== [])
                 <div class="space-y-2" data-test="top-categories">
-                    <flux:text class="text-xs font-bold uppercase tracking-wide">{{ __('Top spending') }}</flux:text>
+                    <flux:text class="ink-eyebrow">{{ __('Top spending') }}</flux:text>
                     @foreach ($m['top'] as $category)
                         <div class="space-y-1">
                             <div class="flex justify-between gap-3 text-sm">

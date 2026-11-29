@@ -124,7 +124,7 @@ new #[Title('Accounts')] class extends Component {
     <div class="flex items-center justify-between gap-3">
         <div>
             <flux:text class="text-sm">{{ __('Total') }}</flux:text>
-            <div class="text-lg font-semibold tabular-nums" data-test="accounts-total">
+            <div class="mt-1 text-4xl font-black tabular-nums" data-test="accounts-total">
                 {{ money(array_reduce($this->balances, fn ($sum, $b) => $sum->add($b), Money::zero())) }}
             </div>
         </div>

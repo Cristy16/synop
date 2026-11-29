@@ -14,7 +14,7 @@
         @endphp
         <li wire:key="due-{{ $debt->id }}" class="flex items-center gap-3 px-4 py-3">
             <div class="min-w-0 flex-1">
-                <span class="block break-words text-sm font-medium">{{ $label }}</span>
+                <span class="block break-words text-sm font-bold">{{ $label }}</span>
                 <span @class([
                     'text-xs',
                     'font-medium text-red-600 dark:text-red-400' => $overdue,

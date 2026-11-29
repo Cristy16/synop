@@ -38,7 +38,7 @@
 >
     <img src="/icons/icon-192.png" alt="" class="size-10 shrink-0 rounded-lg">
     <div class="min-w-0 flex-1">
-        <div class="font-medium">{{ __('Add Synop to your home screen') }}</div>
+        <div class="font-bold">{{ __('Add Synop to your home screen') }}</div>
         <p x-show="ios" class="mt-1 text-muted">
             {{ __('In Safari, tap Share') }}
             <svg class="inline size-4 align-text-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>

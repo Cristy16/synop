@@ -56,7 +56,7 @@ new #[Title('Personal care spending')] class extends Component {
 
     {{-- The last months as bars, this month highlighted --}}
     <section class="ink-card space-y-4 p-5" data-test="months">
-        <flux:heading level="2">{{ __('Last :count months', ['count' => count($months)]) }}</flux:heading>
+        <flux:heading level="2" size="lg">{{ __('Last :count months', ['count' => count($months)]) }}</flux:heading>
         <ul class="space-y-3">
             @foreach ($months as $row)
                 @php $current = $loop->first; @endphp

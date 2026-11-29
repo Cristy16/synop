@@ -197,7 +197,7 @@ new #[Title('Vitamins')] class extends Component {
         <section wire:key="vitamin-{{ $vitamin->id }}" class="ink-card overflow-hidden" data-test="vitamin">
             <header class="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
                 <div class="min-w-0 flex-1 max-sm:basis-full">
-                    <flux:heading level="2" class="break-words">{{ $vitamin->displayName() }}</flux:heading>
+                    <flux:heading level="2" size="lg" class="break-words">{{ $vitamin->displayName() }}</flux:heading>
                     <flux:text class="text-xs" data-test="units-left">
                         @if ($vitamin->units_left === null)
                             {{ __('Tablets not counted. Set "Tablets left" on the product to track them.') }}
@@ -228,7 +228,7 @@ new #[Title('Vitamins')] class extends Component {
                     @php $rule = $this->schedules->get($dose->id); @endphp
                     <li wire:key="dose-{{ $dose->id }}" class="flex items-start gap-3 px-4 py-3">
                         <button type="button" wire:click="editDose({{ $dose->id }})" class="min-w-0 flex-1 text-start">
-                            <span class="block text-sm font-medium">
+                            <span class="block text-sm font-bold">
                                 {{ $dose->timeLabel() }} · {{ trans_choice(':count tablet|:count tablets', $dose->units) }}
                             </span>
                             <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
