@@ -33,6 +33,14 @@ new #[Title('Debts')] class extends Component {
     #[Url(as: 'settled')]
     public bool $showSettled = false;
 
+    /** The direction chips (D-069): '' = all, or a DebtDirection value. */
+    #[Url(as: 'who')]
+    public string $side = '';
+
+    /** The payment in the delete confirm window. Locked: set only by askDeletePayment(). */
+    #[Locked]
+    public ?int $confirmPaymentId = null;
+
     /** The debt whose payments are listed under it. */
     public ?int $showPaymentsFor = null;
 
@@ -74,7 +82,23 @@ new #[Title('Debts')] class extends Component {
     #[Computed]
     public function groups(): array
     {
-        return app(DebtSummary::class)->byContact(Auth::user(), $this->showSettled);
+        $groups = app(DebtSummary::class)->byContact(Auth::user(), $this->showSettled);
+        $side = DebtDirection::tryFrom($this->side);
+
+        if ($side === null) {
+            return $groups;
+        }
+
+        // Only this direction's debts; contacts with none are hidden while filtering.
+        $filtered = [];
+        foreach ($groups as $group) {
+            $group['debts'] = $group['debts']->filter(fn (Debt $debt) => $debt->direction === $side)->values();
+            if ($group['debts']->isNotEmpty()) {
+                $filtered[] = $group;
+            }
+        }
+
+        return $filtered;
     }
 
     /**
@@ -279,6 +303,7 @@ new #[Title('Debts')] class extends Component {
 
     public function deleteDebt(DeleteDebt $deleteDebt): void
     {
+        Flux::modal('confirm-delete-debt')->close();
         $deleteDebt->handle(Auth::user(), Debt::findOrFail($this->editingDebtId));
 
         Flux::modal('debt-form')->close();
@@ -293,9 +318,22 @@ new #[Title('Debts')] class extends Component {
         $this->showPaymentsFor = $this->showPaymentsFor === $debtId ? null : Debt::withTrashed()->findOrFail($debtId)->id;
     }
 
+    /**
+     * Open the styled delete confirm for one payment. Another user's payment is a 404 (rule 11).
+     */
+    public function askDeletePayment(int $id): void
+    {
+        $this->confirmPaymentId = DebtPayment::findOrFail($id)->id;
+
+        Flux::modal('confirm-delete-payment')->show();
+    }
+
     public function deletePayment(int $id, DeleteDebtPayment $deleteDebtPayment): void
     {
         $deleteDebtPayment->handle(Auth::user(), DebtPayment::findOrFail($id));
+
+        Flux::modal('confirm-delete-payment')->close();
+        $this->confirmPaymentId = null;
 
         Flux::toast(text: __('Payment deleted.'));
     }
@@ -368,6 +406,18 @@ new #[Title('Debts')] class extends Component {
             <flux:button icon="user-plus" wire:click="createContact" data-test="add-contact-button">{{ __('Add contact') }}</flux:button>
             <flux:button variant="primary" icon="plus" wire:click="createDebt" data-test="add-debt-button">{{ __('Add debt') }}</flux:button>
         </div>
+    </div>
+
+    @php
+        $chip = 'inline-flex min-h-9 items-center rounded-full border-2 px-3 text-sm font-bold transition';
+        $sides = ['' => __('All'), DebtDirection::OwedToMe->value => __('Owed to me'), DebtDirection::IOwe->value => __('I owe')];
+    @endphp
+    <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Show') }}">
+        @foreach ($sides as $value => $label)
+            <button type="button" wire:click="$set('side', '{{ $value }}')" aria-pressed="{{ $side === $value ? 'true' : 'false' }}"
+                @class([$chip, 'border-companion bg-companion text-ink' => $side === $value, 'border-line text-muted hover:text-zinc-800 dark:hover:text-white' => $side !== $value])
+                data-test="side-{{ $value === '' ? 'all' : $value }}">{{ $label }}</button>
+        @endforeach
     </div>
 
     @forelse ($this->groups as $group)
@@ -455,7 +505,7 @@ new #[Title('Debts')] class extends Component {
                                                 @if ($payment->note)<span class="text-muted"> · {{ $payment->note }}</span>@endif
                                             </span>
                                             <span class="tabular-nums">{{ money($payment->amount_cents) }}</span>
-                                            <flux:button size="xs" variant="ghost" icon="trash" wire:click="deletePayment({{ $payment->id }})" wire:confirm="{{ __('Delete this payment? Its money movement is removed too.') }}" :aria-label="__('Delete payment')" />
+                                            <flux:button size="xs" variant="ghost" icon="trash" wire:click="askDeletePayment({{ $payment->id }})" :aria-label="__('Delete payment')" />
                                         </li>
                                     @empty
                                         <li class="text-muted">{{ __('No payments yet.') }}</li>
@@ -590,7 +640,7 @@ new #[Title('Debts')] class extends Component {
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                 @if ($editingDebtId !== null)
-                    <flux:button variant="danger" wire:click="deleteDebt" wire:confirm="{{ __('Delete this debt? Its payments and money movements are removed too.') }}" data-test="delete-debt-button">
+                    <flux:button variant="danger" x-on:click="$flux.modal(\'confirm-delete-debt\').show()" data-test="delete-debt-button">
                         {{ __('Delete') }}
                     </flux:button>
                 @endif
@@ -602,6 +652,35 @@ new #[Title('Debts')] class extends Component {
                 </div>
             </div>
         </form>
+    </flux:modal>
+
+    {{-- Styled delete confirms, not the browser's popup (D-069) --}}
+    <flux:modal name="confirm-delete-debt" class="w-full max-w-sm">
+        <div class="space-y-5">
+            <div class="space-y-2">
+                <flux:heading size="lg">{{ __('Delete this debt?') }}</flux:heading>
+                <flux:text>{{ __('Its payments and money movements are removed too.') }}</flux:text>
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
+                <flux:button variant="danger" wire:click="deleteDebt" data-test="confirm-delete-debt">{{ __('Delete') }}</flux:button>
+            </div>
+        </div>
+    </flux:modal>
+
+    <flux:modal name="confirm-delete-payment" class="w-full max-w-sm">
+        <div class="space-y-5">
+            <div class="space-y-2">
+                <flux:heading size="lg">{{ __('Delete this payment?') }}</flux:heading>
+                <flux:text>{{ __('Its money movement is removed too, and the debt goes back up.') }}</flux:text>
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
+                @if ($confirmPaymentId)
+                    <flux:button variant="danger" wire:click="deletePayment({{ $confirmPaymentId }})" data-test="confirm-delete-payment">{{ __('Delete') }}</flux:button>
+                @endif
+            </div>
+        </div>
     </flux:modal>
 
     <livewire:finance.record-payment />

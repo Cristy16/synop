@@ -87,6 +87,9 @@ new #[Title('Accounts')] class extends Component {
 
     public function delete(DeleteAccount $deleteAccount): void
     {
+        // Errors ("move the money first") show in the account window underneath.
+        Flux::modal('confirm-delete-account')->close();
+
         // Clear errors from an earlier try: the Actions validate, not this page.
         $this->resetValidation();
 
@@ -173,7 +176,7 @@ new #[Title('Accounts')] class extends Component {
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                 @if ($editingId !== null)
-                    <flux:button variant="danger" wire:click="delete" wire:confirm="{{ __('Delete this account?') }}" data-test="delete-account-button">
+                    <flux:button variant="danger" x-on:click="$flux.modal(\'confirm-delete-account\').show()" data-test="delete-account-button">
                         {{ __('Delete') }}
                     </flux:button>
                 @endif
@@ -186,6 +189,20 @@ new #[Title('Accounts')] class extends Component {
                 </div>
             </div>
         </form>
+    </flux:modal>
+
+    {{-- Styled delete confirm, not the browser's popup (D-069) --}}
+    <flux:modal name="confirm-delete-account" class="w-full max-w-sm">
+        <div class="space-y-5">
+            <div class="space-y-2">
+                <flux:heading size="lg">{{ __('Delete this account?') }}</flux:heading>
+                <flux:text>{{ __('Only an account with no money left in it can be deleted.') }}</flux:text>
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
+                <flux:button variant="danger" wire:click="delete" data-test="confirm-delete-account">{{ __('Delete') }}</flux:button>
+            </div>
+        </div>
     </flux:modal>
 
     <x-finance.record-button />
