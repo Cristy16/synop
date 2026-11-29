@@ -47,7 +47,7 @@ test('login and register show the cat for guests on the blob background', functi
         ->assertSee('ink-drip', false);
 })->with(['login', 'register']);
 
-test('the landing page has the ink look, the cat and sign-in links for guests', function () {
+test('the landing page shows the cat and sign-in links for guests', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('data-companion="cat"', false)

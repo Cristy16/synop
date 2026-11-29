@@ -457,3 +457,9 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Decision:** `phpunit.xml` sets `memory_limit` to 512M for test runs only. With about 1130 tests, the suite went just past PHP's default 128M and stopped at random places.
 - **Reason:** Many tests render full pages, so memory builds up over the run; this leaves room for later phases.
 - **Rejected:** Merging tests to squeeze under 128M (the next phase would hit the same limit).
+
+### D-067 · Landing page is one calm centered screen
+- **Date:** 2026-11-29 · **Source:** Phase 11; owner choice
+- **Decision:** `welcome.blade.php` drops the ink-blob header and the four module cards. It now shows the app name and Log in (or Open Synop) at the top, then a small companion, the headline, one line ("Tasks, routines, money and school, in one calm place.") and Sign up / Log in, with a short privacy line at the bottom.
+- **Reason:** The owner wanted the landing page simpler and minimalist.
+- **Rejected:** Keeping the ink header with a slim module list; plain text with no companion.
