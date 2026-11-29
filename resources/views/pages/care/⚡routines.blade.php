@@ -303,15 +303,11 @@ new #[Title('Routines')] class extends Component {
     @endif
 
     {{-- Morning / Night (D-072) --}}
-    <div class="grid grid-cols-2 gap-1 rounded-full border-2 border-line p-1" role="tablist" aria-label="{{ __('Routine') }}">
+    <div class="ink-segmented" role="tablist" aria-label="{{ __('Routine') }}">
         @foreach ($this->routines as $option)
             @php $on = $option->period->value === $period; @endphp
             <button type="button" role="tab" aria-selected="{{ $on ? 'true' : 'false' }}" wire:click="$set('period', '{{ $option->period->value }}')"
-                @class([
-                    'flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-extrabold transition',
-                    'bg-companion text-ink' => $on,
-                    'text-muted hover:text-zinc-800 dark:hover:text-white' => ! $on,
-                ])
+                class="ink-segment"
                 data-test="tab-{{ $option->period->value }}">
                 <flux:icon :name="$option->period->value === 'am' ? 'sun' : 'moon'" variant="mini" />
                 {{ $option->name }}
@@ -416,7 +412,7 @@ new #[Title('Routines')] class extends Component {
                 @if ($repeat === Frequency::EveryNDays)
                     <flux:input wire:model="interval" type="number" min="2" max="365" :label="__('Every how many days?')" />
                 @elseif ($repeat === Frequency::Weekly)
-                    <flux:checkbox.group wire:model="weekdays" :label="__('On')" class="flex flex-wrap gap-x-4 gap-y-2">
+                    <flux:checkbox.group wire:model="weekdays" :label="__('On')" variant="pills">
                         @foreach ([1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'] as $value => $name)
                             <flux:checkbox :value="(string) $value" :label="__($name)" />
                         @endforeach

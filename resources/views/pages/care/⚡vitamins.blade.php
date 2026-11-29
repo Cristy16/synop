@@ -274,7 +274,7 @@ new #[Title('Vitamins')] class extends Component {
             @if ($repeat === Frequency::EveryNDays)
                 <flux:input wire:model="interval" type="number" min="2" max="365" :label="__('Every how many days?')" />
             @elseif ($repeat === Frequency::Weekly)
-                <flux:checkbox.group wire:model="weekdays" :label="__('On')" class="flex flex-wrap gap-x-4 gap-y-2">
+                <flux:checkbox.group wire:model="weekdays" :label="__('On')" variant="pills">
                     @foreach ([1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'] as $value => $name)
                         <flux:checkbox :value="(string) $value" :label="__($name)" />
                     @endforeach

@@ -243,7 +243,7 @@ new #[Title('Activities')] class extends Component {
             <flux:input wire:model="title" :label="__('Title')" :placeholder="__('e.g. Chapter 3 quiz')" required />
             <div class="grid grid-cols-2 gap-3">
                 <flux:input wire:model="due_on" type="date" :label="__('Due')" required />
-                <flux:input wire:model="due_time" type="time" :label="__('Time')" />
+                <x-time-picker wire:model="due_time" :label="__('Time')" clearable :placeholder="__('No time')" />
             </div>
             <flux:textarea wire:model="notes" :label="__('Notes')" rows="2" />
             <div class="flex flex-wrap items-center justify-between gap-3">

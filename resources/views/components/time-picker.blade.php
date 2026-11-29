@@ -1,7 +1,7 @@
 {{--
     <x-time-picker wire:model="dose_time" :label="__('Time')" />
 
-    An alarm-clock style time picker (D-076). The field shows the time big; tapping
+    An alarm-clock style time picker (D-076). The field looks like any other input (D-077); tapping
     it opens a window with hour, minute and AM/PM wheels (scroll or tap; arrow keys
     move a focused wheel) and quick picks. The value is "HH:MM" in 24-hour time, as
     the Actions expect; '' when not set (only if `clearable`).
@@ -103,15 +103,15 @@
         type="button"
         x-on:click="show()"
         @class([
-            'flex w-full items-center gap-3 rounded-2xl border-2 bg-card px-4 py-2.5 text-start transition hover:border-zinc-400 focus:border-companion focus:outline-none',
+            'flex min-h-11 w-full items-center gap-2 rounded-2xl border-2 bg-card px-3.5 py-2 text-start transition-colors hover:border-zinc-400 focus:border-companion focus:outline-none',
             'border-red-500' => $hasError,
             'border-line' => ! $hasError,
         ])
         data-test="time-picker-button"
     >
         <flux:icon name="clock" variant="mini" class="text-muted" />
-        <span class="flex-1 text-xl font-black tabular-nums" x-text="label(value) || @js($placeholder ?? __('Set a time'))"
-            x-bind:class="value ? '' : 'text-base font-semibold text-muted'"></span>
+        <span class="flex-1 text-base font-semibold tabular-nums" x-text="label(value) || @js($placeholder ?? __('Set a time'))"
+            x-bind:class="value ? '' : 'font-medium text-muted'"></span>
         <flux:icon name="chevron-down" variant="micro" class="text-muted" />
     </button>
     @endif

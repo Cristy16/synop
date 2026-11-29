@@ -239,9 +239,6 @@ new class extends Component {
         default => 'pick',
     };
 
-    $chip = 'inline-flex min-h-9 items-center gap-1 rounded-full border-2 px-3 text-sm font-bold transition';
-    $chipOn = 'border-companion bg-companion text-ink';
-    $chipOff = 'border-line text-muted hover:text-zinc-800 dark:hover:text-white';
 @endphp
 
 <div>
@@ -258,17 +255,13 @@ new class extends Component {
                 </flux:callout>
             @else
                 {{-- Type: three big buttons --}}
-                <div class="grid grid-cols-3 gap-1 rounded-full border-2 border-line p-1" role="group" aria-label="{{ __('Type') }}">
+                <div class="ink-segmented" role="group" aria-label="{{ __('Type') }}">
                     @foreach (TransactionType::manual() as $option)
                         <button
                             type="button"
                             wire:click="setType('{{ $option->value }}')"
                             aria-pressed="{{ $option === $current ? 'true' : 'false' }}"
-                            @class([
-                                'min-h-10 rounded-full text-sm font-extrabold transition',
-                                'bg-companion text-ink' => $option === $current,
-                                'text-muted hover:text-zinc-800 dark:hover:text-white' => $option !== $current,
-                            ])
+                            class="ink-segment"
                             data-test="set-type-{{ $option->value }}"
                         >{{ __($option->label()) }}</button>
                     @endforeach
@@ -300,7 +293,7 @@ new class extends Component {
                             @forelse ($this->categories as $option)
                                 @php $on = $category_id === (string) $option->id; @endphp
                                 <button type="button" wire:click="$set('category_id', '{{ $option->id }}')" aria-pressed="{{ $on ? 'true' : 'false' }}"
-                                    @class([$chip, $chipOn => $on, $chipOff => ! $on]) data-test="category-{{ $option->id }}">{{ $option->name }}</button>
+                                    @class(['ink-choice', 'is-on' => $on]) data-test="category-{{ $option->id }}">{{ $option->name }}</button>
                             @empty
                                 <flux:text class="text-sm">{{ __('No categories of this kind yet.') }}</flux:text>
                             @endforelse
@@ -318,7 +311,7 @@ new class extends Component {
                                 @continue($field === 'to_account_id' && (string) $option->id === $account_id)
                                 @php $on = $this->{$field} === (string) $option->id; $balance = $this->balances[$option->id] ?? Money::zero(); @endphp
                                 <button type="button" wire:click="$set('{{ $field }}', '{{ $option->id }}')" aria-pressed="{{ $on ? 'true' : 'false' }}"
-                                    @class([$chip, $chipOn => $on, $chipOff => ! $on]) data-test="{{ $field }}-{{ $option->id }}">
+                                    @class(['ink-choice', 'is-on' => $on]) data-test="{{ $field }}-{{ $option->id }}">
                                     {{ $option->name }}
                                     <span @class(['font-medium tabular-nums opacity-75', 'text-red-600 dark:text-red-400' => $balance->isNegative() && ! $on])>{{ money($balance) }}</span>
                                 </button>
@@ -334,7 +327,7 @@ new class extends Component {
                     <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('When') }}">
                         @foreach (['today' => __('Today'), 'yesterday' => __('Yesterday'), 'pick' => __('Date')] as $value => $label)
                             <button type="button" wire:click="setDate('{{ $value }}')" aria-pressed="{{ $whenOn === $value ? 'true' : 'false' }}"
-                                @class([$chip, $chipOn => $whenOn === $value, $chipOff => $whenOn !== $value]) data-test="set-date-{{ $value }}">
+                                @class(['ink-choice', 'is-on' => $whenOn === $value]) data-test="set-date-{{ $value }}">
                                 @if ($value === 'pick')<flux:icon name="calendar" variant="micro" />@endif
                                 {{ $label }}
                             </button>

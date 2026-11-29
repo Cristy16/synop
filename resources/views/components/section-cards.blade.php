@@ -30,7 +30,7 @@
                  No tap highlight and no hover lift, so a tap doesn't flash. --}}
             @class([
                 'flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 text-center transition-colors duration-150 [-webkit-tap-highlight-color:transparent] sm:h-20 sm:gap-1.5',
-                'border-ink bg-companion text-ink dark:border-companion' => $on,
+                'border-companion bg-companion text-ink' => $on,
                 'border-line bg-card text-muted active:bg-line/40 hover:text-zinc-800 dark:hover:text-white' => ! $on,
             ])
             title="{{ $item['label'] }}"

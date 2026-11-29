@@ -325,9 +325,6 @@ new #[Title('Personal Care')] class extends Component {
     <x-care.tabs current="care.products" />
 
     @php
-        $chip = 'inline-flex min-h-9 items-center gap-1 rounded-full border-2 px-3 text-sm font-bold transition';
-        $chipOn = 'border-companion bg-companion text-ink';
-        $chipOff = 'border-line text-muted hover:text-zinc-800 dark:hover:text-white';
     @endphp
 
     {{-- Expiring soon --}}
@@ -354,10 +351,10 @@ new #[Title('Personal Care')] class extends Component {
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Show') }}">
             <button type="button" wire:click="$set('type', '')" aria-pressed="{{ $currentType === null ? 'true' : 'false' }}"
-                @class([$chip, $chipOn => $currentType === null, $chipOff => $currentType !== null]) data-test="filter-all">{{ __('All') }}</button>
+                @class(['ink-choice', 'is-on' => $currentType === null]) data-test="filter-all">{{ __('All') }}</button>
             @foreach (ProductType::cases() as $option)
                 <button type="button" wire:click="$set('type', '{{ $option->value }}')" aria-pressed="{{ $currentType === $option ? 'true' : 'false' }}"
-                    @class([$chip, $chipOn => $currentType === $option, $chipOff => $currentType !== $option]) data-test="filter-{{ $option->value }}">
+                    @class(['ink-choice', 'is-on' => $currentType === $option]) data-test="filter-{{ $option->value }}">
                     <flux:icon :name="$option->icon()" variant="micro" />
                     {{ __($option->label()) }}
                 </button>
@@ -473,7 +470,7 @@ new #[Title('Personal Care')] class extends Component {
                     @foreach (ProductStatus::cases() as $option)
                         @php $on = $status === $option->value; @endphp
                         <button type="button" wire:click="setStatus('{{ $option->value }}')" aria-pressed="{{ $on ? 'true' : 'false' }}"
-                            @class([$chip, $chipOn => $on, $chipOff => ! $on]) data-test="set-status-{{ $option->value }}">{{ __($option->label()) }}</button>
+                            @class(['ink-choice', 'is-on' => $on]) data-test="set-status-{{ $option->value }}">{{ __($option->label()) }}</button>
                     @endforeach
                 </div>
                 <flux:error name="status" />

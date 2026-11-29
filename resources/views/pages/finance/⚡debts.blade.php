@@ -444,7 +444,6 @@ new #[Title('Debts')] class extends Component {
 
     {{-- One row: who to show, and Add debt (D-071) --}}
     @php
-        $chip = 'inline-flex min-h-9 items-center rounded-full border-2 px-3 text-sm font-bold transition';
         $sides = ['' => __('All'), DebtDirection::OwedToMe->value => __('Owed to me'), DebtDirection::IOwe->value => __('I owe')];
         $withDebts = array_values(array_filter($this->groups, fn (array $group) => $group['debts']->isNotEmpty()));
         $allSquare = $side === '' ? array_values(array_filter($this->groups, fn (array $group) => $group['debts']->isEmpty())) : [];
@@ -453,7 +452,7 @@ new #[Title('Debts')] class extends Component {
         <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Show') }}">
             @foreach ($sides as $value => $label)
                 <button type="button" wire:click="$set('side', '{{ $value }}')" aria-pressed="{{ $side === $value ? 'true' : 'false' }}"
-                    @class([$chip, 'border-companion bg-companion text-ink' => $side === $value, 'border-line text-muted hover:text-zinc-800 dark:hover:text-white' => $side !== $value])
+                    @class(['ink-choice', 'is-on' => $side === $value])
                     data-test="side-{{ $value === '' ? 'all' : $value }}">{{ $label }}</button>
             @endforeach
         </div>
@@ -704,7 +703,7 @@ new #[Title('Debts')] class extends Component {
                         @if ($plan_frequency === 'every_n_days')
                             <flux:input wire:model.live.blur="plan_interval" type="number" min="2" max="365" :label="__('Every how many days?')" />
                         @elseif ($plan_frequency === 'weekly')
-                            <flux:checkbox.group wire:model.live="plan_weekdays" :label="__('On')" class="flex flex-wrap gap-x-4 gap-y-2">
+                            <flux:checkbox.group wire:model.live="plan_weekdays" :label="__('On')" variant="pills">
                                 @foreach ([1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'] as $value => $name)
                                     <flux:checkbox :value="(string) $value" :label="__($name)" />
                                 @endforeach

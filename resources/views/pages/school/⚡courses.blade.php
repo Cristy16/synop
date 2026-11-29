@@ -305,14 +305,14 @@ new #[Title('School')] class extends Component {
     <flux:modal name="session-form" class="w-full max-w-md">
         <form wire:submit="saveSession" class="space-y-5">
             <flux:heading size="lg">{{ $editingSessionId === null ? __('Add class time') : __('Edit class time') }}</flux:heading>
-            <flux:checkbox.group wire:model="weekdays" :label="__('Days')" class="flex flex-wrap gap-x-4 gap-y-2">
+            <flux:checkbox.group wire:model="weekdays" :label="__('Days')" variant="pills">
                 @foreach ([1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'] as $value => $name)
                     <flux:checkbox :value="(string) $value" :label="__($name)" />
                 @endforeach
             </flux:checkbox.group>
             <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="start_time" type="time" :label="__('From')" required />
-                <flux:input wire:model="end_time" type="time" :label="__('To')" required />
+                <x-time-picker wire:model="start_time" :label="__('From')" />
+                <x-time-picker wire:model="end_time" :label="__('To')" />
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <flux:input wire:model="session_room" :label="__('Room')" :placeholder="__('Course room if empty')" />

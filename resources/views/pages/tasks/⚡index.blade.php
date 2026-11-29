@@ -282,9 +282,6 @@ new #[Title('Tasks')] class extends Component {
     };
 
     // A round toggle; the picked one is the companion's accent fill.
-    $chip = 'inline-flex min-h-9 items-center gap-1 rounded-full border-2 px-3 text-sm font-bold transition';
-    $chipOn = 'border-companion bg-companion text-ink';
-    $chipOff = 'border-line text-muted hover:text-zinc-800 dark:hover:text-white';
 @endphp
 
 <section class="mx-auto w-full max-w-2xl space-y-6 pb-20">
@@ -388,7 +385,7 @@ new #[Title('Tasks')] class extends Component {
                                 type="button"
                                 wire:click="setDue('{{ $preset->value }}')"
                                 aria-pressed="{{ $preset === $whenOn ? 'true' : 'false' }}"
-                                @class([$chip, $chipOn => $preset === $whenOn, $chipOff => $preset !== $whenOn])
+                                @class(['ink-choice', 'is-on' => $preset === $whenOn])
                                 data-test="set-due-{{ $preset->value }}"
                             >
                                 @if ($preset === DuePreset::Pick)<flux:icon name="calendar" variant="micro" />@endif
@@ -406,7 +403,7 @@ new #[Title('Tasks')] class extends Component {
                 @endif
 
                 <div class="max-w-56 pt-1">
-                    <flux:input wire:model="due_time" type="time" :label="__('Time (optional)')" />
+                    <x-time-picker wire:model="due_time" :label="__('Time (optional)')" clearable :placeholder="__('No time')" />
                 </div>
             </div>
 
@@ -421,10 +418,9 @@ new #[Title('Tasks')] class extends Component {
                             wire:click="setPriority('{{ $option->value }}')"
                             aria-pressed="{{ $on ? 'true' : 'false' }}"
                             @class([
-                                $chip,
-                                'border-red-500 bg-red-500 text-white' => $on && $high,
-                                $chipOn => $on && ! $high,
-                                $chipOff => ! $on,
+                                'ink-choice',
+                                'is-on' => $on,
+                                'border-red-500! bg-red-500! text-white!' => $on && $high,
                             ])
                             data-test="set-priority-{{ $option->value }}"
                         >

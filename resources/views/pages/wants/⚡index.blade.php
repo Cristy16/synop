@@ -388,14 +388,15 @@ new #[Title('Wants')] class extends Component {
         </details>
     </section>
 
-    <nav class="ink-tabs -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="{{ __('Filter wants') }}">
+    <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Filter wants') }}">
         @foreach (WantStatus::cases() as $tab)
-            <flux:button size="sm" :variant="$tab === $current ? 'primary' : 'ghost'" wire:click="$set('status', '{{ $tab->value }}')" class="shrink-0" :aria-current="$tab === $current ? 'page' : null" data-test="tab-{{ $tab->value }}">
+            <button type="button" wire:click="$set('status', '{{ $tab->value }}')" aria-pressed="{{ $tab === $current ? 'true' : 'false' }}"
+                class="ink-choice" data-test="tab-{{ $tab->value }}">
                 {{ __($tab->label()) }}
-                @if (($this->counts[$tab->value] ?? 0) > 0)<span class="ms-1 tabular-nums">{{ $this->counts[$tab->value] }}</span>@endif
-            </flux:button>
+                @if (($this->counts[$tab->value] ?? 0) > 0)<span class="tabular-nums opacity-70">{{ $this->counts[$tab->value] }}</span>@endif
+            </button>
         @endforeach
-    </nav>
+    </div>
 
     <ul class="ink-card divide-y divide-line overflow-hidden">
         @forelse ($this->wants as $want)
