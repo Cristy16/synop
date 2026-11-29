@@ -84,3 +84,16 @@ test('another user\'s fresh start can\'t be undone', function () {
     $this->actingAs($other);
     expect(FinanceArchive::count())->toBe(1);
 });
+
+test('a second undo of the same fresh start changes nothing', function () {
+    $archive = ($this->fresh)(['amounts' => [$this->wallet->id => '900']]);
+    $stale = $archive->fresh();
+
+    ($this->undo)($archive);
+    $after = ($this->balance)();
+
+    // A double tap: the second call still holds the old archive object.
+    app(UndoFreshStart::class)->handle($this->user, $stale);
+
+    expect(($this->balance)())->toBe($after);
+});

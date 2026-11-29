@@ -32,6 +32,14 @@ class UndoFreshStart
         Gate::forUser($user)->authorize('delete', $archive);
 
         DB::transaction(function () use ($user, $archive) {
+            // Lock and check again: a double tap must not undo twice (it would
+            // shift every opening a second time).
+            $archive = FinanceArchive::forUser($user)->lockForUpdate()->find($archive->id);
+
+            if ($archive === null || ! $archive->isLatest()) {
+                return;
+            }
+
             foreach ($archive->snapshot['accounts'] as $row) {
                 // Deleted since? Its opening still comes back, for a later restore.
                 $account = Account::forUser($user)->withTrashed()->lockForUpdate()->find($row['id']);

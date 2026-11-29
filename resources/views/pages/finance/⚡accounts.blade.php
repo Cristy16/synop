@@ -118,7 +118,7 @@ new #[Title('Accounts')] class extends Component {
     }
 }; ?>
 
-<div class="mx-auto w-full max-w-3xl space-y-6">
+<div class="mx-auto w-full max-w-3xl space-y-6 pb-24">
     <x-finance.tabs current="finance.accounts" />
 
     <div class="flex items-center justify-between gap-3">

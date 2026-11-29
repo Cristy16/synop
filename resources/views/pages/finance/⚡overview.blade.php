@@ -107,7 +107,7 @@ new #[Title('Finance')] class extends Component {
     ];
 @endphp
 
-<div class="mx-auto w-full max-w-5xl space-y-6">
+<div class="mx-auto w-full max-w-5xl space-y-6 pb-24">
     <x-finance.tabs current="finance.overview" />
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">

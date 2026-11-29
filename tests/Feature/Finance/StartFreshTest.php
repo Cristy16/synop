@@ -190,3 +190,18 @@ test('another user\'s records are never archived', function () {
         ->and($theirs->fresh()->opening_balance_cents->cents())->toBe(10000)
         ->and(FinanceArchive::count())->toBe(0);
 });
+
+test('an amount that isn\'t text is a validation error, not a crash', function () {
+    expect(fn () => ($this->fresh)(['amounts' => [$this->wallet->id => ['5']]]))->toThrow(ValidationException::class);
+    expect(FinanceArchive::count())->toBe(0);
+});
+
+test('a deleted debt is archived too, so restoring it can\'t bring it back as current', function () {
+    $gone = ($this->debt)('Ben', 'owed_to_me');
+    $gone->delete();
+
+    $archive = ($this->fresh)();
+
+    expect(Debt::withArchived()->withTrashed()->find($gone->id)->finance_archive_id)->toBe($archive->id)
+        ->and($archive->snapshot['counts']['debts'])->toBe(0);
+});
