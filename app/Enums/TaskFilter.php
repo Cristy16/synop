@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * The tabs on the Tasks page. "Today" means today in the user's timezone (rule 9).
+ * The sections of the Tasks page (D-068). "Today" means today in the user's timezone (rule 9).
  */
 enum TaskFilter: string
 {
@@ -36,20 +36,7 @@ enum TaskFilter: string
     }
 
     /**
-     * The quick-add chip picked when this tab opens (D-064): Today on Today,
-     * Tomorrow on Upcoming, No date everywhere else.
-     */
-    public function quickAddDefault(): DuePreset
-    {
-        return match ($this) {
-            self::Today => DuePreset::Today,
-            self::Upcoming => DuePreset::Tomorrow,
-            default => DuePreset::None,
-        };
-    }
-
-    /**
-     * The tab an open one-off task with this due date lands in.
+     * The section an open one-off task with this due date lands in.
      *
      * @param  string  $today  the user's today, Y-m-d
      */

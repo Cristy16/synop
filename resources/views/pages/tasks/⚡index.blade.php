@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Tasks\CreateTask;
+use App\Actions\Tasks\AddTask;
 use App\Actions\Tasks\DeleteTask;
 use App\Actions\Tasks\SaveTaskRepeat;
 use App\Enums\DuePreset;
@@ -19,27 +19,15 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
-use Livewire\Attributes\Url;
 use Livewire\Component;
 
 new #[Title('Tasks')] class extends Component {
     use TicksTasks;
 
-    /** The open tab, kept in the address bar (?filter=overdue). */
-    #[Url]
-    public string $filter = 'today';
+    /** Whether the folded "Completed" section is open (D-068). */
+    public bool $showDone = false;
 
-    public string $quickTitle = '';
-
-    /** The quick-add date chip (a DuePreset value); '' = the open tab's default (D-064). */
-    public string $quickDue = '';
-
-    /** The date picked when the chip is "Pick date". */
-    public string $quickDate = '';
-
-    public bool $quickHigh = false;
-
-    /** The task in the edit window. Locked: the browser can't swap in another id. */
+    /** The task in the window; null = a new task. Locked: the browser can't swap in another id. */
     #[Locked]
     public ?int $editingId = null;
 
@@ -48,6 +36,9 @@ new #[Title('Tasks')] class extends Component {
     public string $due_on = '';
     public string $due_time = '';
     public string $priority = 'normal';
+
+    /** True after tapping the "Date" chip: shows the date field. */
+    public bool $pickDate = false;
 
     // Repeat (D-043). '' = doesn't repeat.
     public string $repeat_frequency = '';
@@ -58,52 +49,46 @@ new #[Title('Tasks')] class extends Component {
     public string $repeat_until = '';
     public bool $repeat_paused = false;
 
-    public function currentFilter(): TaskFilter
-    {
-        return TaskFilter::tryFrom($this->filter) ?? TaskFilter::Today;
-    }
-
     /**
-     * The chip in use: the one tapped, or the open tab's default.
-     */
-    public function quickPreset(): DuePreset
-    {
-        $picked = DuePreset::tryFrom($this->quickDue);
-
-        return $picked !== null && in_array($picked, DuePreset::quickAdd(), true)
-            ? $picked
-            : $this->currentFilter()->quickAddDefault();
-    }
-
-    /**
-     * A new tab: its own default chip again.
-     */
-    public function updatedFilter(): void
-    {
-        $this->reset('quickDue', 'quickDate');
-        $this->resetValidation('quickDate');
-    }
-
-    /**
-     * @return list<TaskRow>
+     * Every open section on one screen, in order; empty ones left out (D-068).
+     *
+     * @return list<array{filter: TaskFilter, groups: list<array{label: ?string, rows: list<TaskRow>}>}>
      */
     #[Computed]
-    public function rows(): array
+    public function sections(): array
     {
-        return app(TaskList::class)->rows(Auth::user(), $this->currentFilter());
+        $user = Auth::user();
+        $list = app(TaskList::class);
+        $today = $list->today($user);
+        $sections = [];
+
+        foreach ([TaskFilter::Overdue, TaskFilter::Today, TaskFilter::Upcoming, TaskFilter::NoDate] as $filter) {
+            $rows = $list->rows($user, $filter);
+
+            if ($rows !== []) {
+                $sections[] = ['filter' => $filter, 'groups' => TaskGroups::for($filter, $rows, $today, $user->timezone)];
+            }
+        }
+
+        return $sections;
     }
 
     /**
-     * The open tab's rows under headings (Upcoming and Done), or one plain group.
+     * The Completed section, loaded only while it's open.
      *
      * @return list<array{label: ?string, rows: list<TaskRow>}>
      */
     #[Computed]
-    public function groups(): array
+    public function doneGroups(): array
     {
-        $user = Auth::user();
+        if (! $this->showDone) {
+            return [];
+        }
 
-        return TaskGroups::for($this->currentFilter(), $this->rows, app(TaskList::class)->today($user), $user->timezone);
+        $user = Auth::user();
+        $list = app(TaskList::class);
+
+        return TaskGroups::for(TaskFilter::Done, $list->rows($user, TaskFilter::Done), $list->today($user), $user->timezone);
     }
 
     /**
@@ -121,51 +106,28 @@ new #[Title('Tasks')] class extends Component {
         return $this->editingId === null ? null : Task::findOrFail($this->editingId);
     }
 
-    /**
-     * Quick-add: a title, the date chip and the High toggle (D-064).
-     */
-    public function add(CreateTask $createTask, TaskList $taskList): void
-    {
-        $user = Auth::user();
-        $today = $taskList->today($user);
-        $preset = $this->quickPreset();
-
-        if ($preset === DuePreset::Pick && $this->quickDate === '') {
-            throw ValidationException::withMessages(['quickDate' => __('Pick a date.')]);
-        }
-
-        $dueOn = $preset->dueOn($today, $this->quickDate);
-
-        try {
-            $createTask->handle($user, [
-                'title' => trim($this->quickTitle),
-                'due_on' => $dueOn,
-                'priority' => $this->quickHigh ? TaskPriority::High->value : TaskPriority::Normal->value,
-            ]);
-        } catch (ValidationException $e) {
-            throw ValidationException::withMessages(array_filter([
-                'quickTitle' => $e->errors()['title'] ?? [],
-                'quickDate' => $e->errors()['due_on'] ?? [],
-            ]));
-        }
-
-        $this->reset('quickTitle', 'quickDue', 'quickDate', 'quickHigh');
-
-        Flux::toast(variant: 'success', text: __('Added to :tab.', ['tab' => __(TaskFilter::forDueOn($dueOn, $today)->label())]));
-    }
-
     #[On('debt-paid')]
     public function refreshAfterPayment(): void
     {
         // Re-render: a paid-off debt's task is now completed.
     }
 
-    public function edit(int $id): void
+    /**
+     * Open the window for a new task, due today unless changed.
+     */
+    public function create(TaskList $taskList): void
+    {
+        $this->resetForm();
+        $this->due_on = $taskList->today(Auth::user());
+
+        Flux::modal('task-form')->show();
+    }
+
+    public function edit(int $id, TaskList $taskList): void
     {
         $task = Task::findOrFail($id);
 
-        $this->resetValidation();
-        $this->resetRepeat();
+        $this->resetForm();
         $this->editingId = $task->id;
         $this->title = $task->title;
         $this->notes = $task->notes ?? '';
@@ -173,6 +135,8 @@ new #[Title('Tasks')] class extends Component {
         // MySQL returns 08:00:00; the form and the Action use 08:00.
         $this->due_time = $task->due_time === null ? '' : substr($task->due_time, 0, 5);
         $this->priority = $task->priority->value;
+        // A date no shortcut matches shows in the date field.
+        $this->pickDate = $this->due_on !== '' && $this->shortcutFor($this->due_on, $taskList->today(Auth::user())) === null;
 
         if ($rule = $task->currentRule()) {
             $this->repeat_frequency = $rule->frequency->value;
@@ -183,30 +147,49 @@ new #[Title('Tasks')] class extends Component {
             $this->repeat_paused = $rule->isPaused();
         }
 
-        Flux::modal('edit-task')->show();
+        Flux::modal('task-form')->show();
     }
 
     /**
-     * A date shortcut in the edit window (Today, Tomorrow, Next week, or none to clear).
-     * Only fills the form; Save does the rest.
+     * A "When" chip: Today, Tomorrow, Next week, Date (shows the date field) or No date.
+     * Only fills the form; Add or Save does the rest.
      */
     public function setDue(string $preset, TaskList $taskList): void
     {
         $preset = DuePreset::tryFrom($preset);
 
-        if ($preset === null || $preset === DuePreset::Pick) {
+        if ($preset === null) {
             return;
         }
 
-        $this->due_on = $preset->dueOn($taskList->today(Auth::user())) ?? '';
         $this->resetValidation('due_on');
+        $this->pickDate = $preset === DuePreset::Pick;
+
+        if (! $this->pickDate) {
+            $this->due_on = $preset->dueOn($taskList->today(Auth::user())) ?? '';
+        }
     }
 
-    public function save(SaveTaskRepeat $saveTaskRepeat): void
+    public function setPriority(string $priority): void
+    {
+        if (TaskPriority::tryFrom($priority) !== null) {
+            $this->priority = $priority;
+        }
+    }
+
+    public function save(AddTask $addTask, SaveTaskRepeat $saveTaskRepeat, TaskList $taskList): void
     {
         $this->resetValidation();
-        $task = Task::findOrFail($this->editingId);
+        $user = Auth::user();
         $frequency = Frequency::tryFrom($this->repeat_frequency);
+
+        $taskInput = [
+            'title' => trim($this->title),
+            'notes' => $this->notes === '' ? null : $this->notes,
+            'due_on' => $this->due_on === '' ? null : $this->due_on,
+            'due_time' => $this->due_time === '' ? null : $this->due_time,
+            'priority' => $this->priority,
+        ];
 
         $repeat = $this->repeat_frequency === '' ? null : [
             'frequency' => $this->repeat_frequency,
@@ -217,14 +200,12 @@ new #[Title('Tasks')] class extends Component {
             'paused' => $this->repeat_paused,
         ];
 
+        $adding = $this->editingId === null;
+
         try {
-            $saveTaskRepeat->handle(Auth::user(), $task, [
-                'title' => trim($this->title),
-                'notes' => $this->notes === '' ? null : $this->notes,
-                'due_on' => $this->due_on === '' ? null : $this->due_on,
-                'due_time' => $this->due_time === '' ? null : $this->due_time,
-                'priority' => $this->priority,
-            ], $repeat);
+            $adding
+                ? $addTask->handle($user, $taskInput, $repeat)
+                : $saveTaskRepeat->handle($user, Task::findOrFail($this->editingId), $taskInput, $repeat);
         } catch (ValidationException $e) {
             // The schedule Actions name their fields differently from this form.
             $names = ['frequency' => 'repeat_frequency', 'interval' => 'repeat_interval', 'weekdays' => 'repeat_weekdays',
@@ -235,9 +216,13 @@ new #[Title('Tasks')] class extends Component {
             )->all());
         }
 
-        $this->closeEditor();
+        $this->closeForm();
 
-        Flux::toast(variant: 'success', text: __('Task saved.'));
+        Flux::toast(variant: 'success', text: match (true) {
+            ! $adding => __('Task saved.'),
+            $repeat !== null => __('Task added.'),
+            default => __('Added to :section.', ['section' => __(TaskFilter::forDueOn($taskInput['due_on'], $taskList->today($user))->label())]),
+        });
     }
 
     public function delete(DeleteTask $deleteTask): void
@@ -247,191 +232,212 @@ new #[Title('Tasks')] class extends Component {
         $deleteTask->handle(Auth::user(), $task);
 
         Flux::modal('confirm-delete-task')->close();
-        $this->closeEditor();
+        $this->closeForm();
 
         Flux::toast(text: __('Task deleted.'));
     }
 
-    private function resetRepeat(): void
+    /**
+     * The shortcut chip that gives this date, if any.
+     */
+    private function shortcutFor(string $dueOn, string $today): ?DuePreset
     {
-        $this->reset('repeat_frequency', 'repeat_interval', 'repeat_weekdays', 'repeat_day', 'repeat_until', 'repeat_paused');
+        foreach ([DuePreset::Today, DuePreset::Tomorrow, DuePreset::NextWeek] as $preset) {
+            if ($preset->dueOn($today) === $dueOn) {
+                return $preset;
+            }
+        }
+
+        return null;
     }
 
-    private function closeEditor(): void
+    private function resetForm(): void
     {
-        Flux::modal('edit-task')->close();
+        $this->resetValidation();
+        $this->reset('editingId', 'title', 'notes', 'due_on', 'due_time', 'priority', 'pickDate',
+            'repeat_frequency', 'repeat_interval', 'repeat_weekdays', 'repeat_day', 'repeat_until', 'repeat_paused');
+    }
 
-        $this->reset('editingId', 'title', 'notes', 'due_on', 'due_time', 'priority');
-        $this->resetRepeat();
+    private function closeForm(): void
+    {
+        Flux::modal('task-form')->close();
+        $this->resetForm();
     }
 }; ?>
 
 @php
     $tz = auth()->user()->timezone;
     $today = now($tz)->toDateString();
-    $current = $this->currentFilter();
     $repeating = Frequency::tryFrom($repeat_frequency);
-    $quickPreset = $this->quickPreset();
+    $adding = $editingId === null;
     $editingSource = $this->editing ? (new TaskRow($this->editing))->sourceLink() : null;
-    // A small round toggle; the picked one is the companion's accent fill.
-    $chip = 'inline-flex items-center gap-1 rounded-full border-2 px-2.5 py-1 text-xs font-bold transition sm:px-3';
+    $doneCount = $this->counts[TaskFilter::Done->value];
+
+    // Which "When" chip is lit: Date while picking or for a date no shortcut gives.
+    $whenOn = match (true) {
+        $pickDate => DuePreset::Pick,
+        $due_on === '' => DuePreset::None,
+        default => collect([DuePreset::Today, DuePreset::Tomorrow, DuePreset::NextWeek])
+            ->first(fn ($preset) => $preset->dueOn($today) === $due_on) ?? DuePreset::Pick,
+    };
+
+    // A round toggle; the picked one is the companion's accent fill.
+    $chip = 'inline-flex min-h-9 items-center gap-1 rounded-full border-2 px-3 text-sm font-bold transition';
     $chipOn = 'border-companion bg-companion text-ink';
     $chipOff = 'border-line text-muted hover:text-zinc-800 dark:hover:text-white';
 @endphp
 
-<section class="mx-auto w-full max-w-2xl space-y-4">
-    <flux:heading size="xl" level="1">{{ __('Tasks') }}</flux:heading>
-
-    {{-- Tabs: scroll sideways on narrow phones --}}
-    <nav class="ink-tabs -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="{{ __('Filter tasks') }}">
-        @foreach (TaskFilter::cases() as $tab)
-            <flux:button
-                size="sm"
-                :variant="$tab === $current ? 'primary' : 'ghost'"
-                wire:click="$set('filter', '{{ $tab->value }}')"
-                class="shrink-0"
-                :aria-current="$tab === $current ? 'page' : null"
-                data-test="tab-{{ $tab->value }}"
-            >
-                {{ __($tab->label()) }}
-                @if ($this->counts[$tab->value] > 0 && $tab !== TaskFilter::Done)
-                    <span @class(['ms-1 tabular-nums', 'text-red-500' => $tab === TaskFilter::Overdue && $tab !== $current])>
-                        {{ $this->counts[$tab->value] }}
-                    </span>
-                @endif
-            </flux:button>
-        @endforeach
-    </nav>
-
-    {{-- Quick-add: title, then when it's due and whether it's important (D-064) --}}
-    <form wire:submit="add" class="space-y-2">
-        <div class="flex gap-2">
-            <div class="flex-1">
-                <flux:input
-                    wire:model="quickTitle"
-                    :placeholder="$quickPreset === DuePreset::Today ? __('Add a task for today…') : __('Add a task…')"
-                    :aria-label="__('New task')"
-                    autocomplete="off"
-                    data-test="quick-add-input"
-                />
-                <flux:error name="quickTitle" />
-            </div>
-            <flux:button type="submit" variant="primary" icon="plus" :aria-label="__('Add')" />
-        </div>
-
-        {{-- One line that scrolls sideways on narrow phones, like the tabs --}}
-        <div class="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 *:shrink-0" role="group" aria-label="{{ __('When is it due?') }}">
-            @foreach (DuePreset::quickAdd() as $preset)
-                <button
-                    type="button"
-                    wire:click="$set('quickDue', '{{ $preset->value }}')"
-                    aria-pressed="{{ $preset === $quickPreset ? 'true' : 'false' }}"
-                    @class([$chip, $chipOn => $preset === $quickPreset, $chipOff => $preset !== $quickPreset])
-                    data-test="quick-due-{{ $preset->value }}"
-                >
-                    @if ($preset === DuePreset::Pick)<flux:icon name="calendar" variant="micro" />@endif
-                    {{ __($preset->label()) }}
-                </button>
-            @endforeach
-
-            <span class="mx-1 hidden h-5 w-px bg-line sm:block" aria-hidden="true"></span>
-
-            <button
-                type="button"
-                wire:click="$toggle('quickHigh')"
-                aria-pressed="{{ $quickHigh ? 'true' : 'false' }}"
-                @class([$chip, 'border-red-500 bg-red-500 text-white' => $quickHigh, $chipOff => ! $quickHigh])
-                data-test="quick-high"
-            >
-                <flux:icon name="flag" variant="micro" />
-                {{-- Just the flag on phones, so the chips fit on one line --}}
-                <span class="sr-only sm:not-sr-only">{{ __('High priority') }}</span>
-            </button>
-        </div>
-
-        @if ($quickPreset === DuePreset::Pick)
-            <div class="max-w-48">
-                <flux:input wire:model="quickDate" type="date" size="sm" :aria-label="__('Due date')" data-test="quick-date" />
-                <flux:error name="quickDate" />
-            </div>
-        @endif
-    </form>
-
-    {{-- List: one card per group (Upcoming and Done have headings) --}}
-    <div class="space-y-4">
-        @forelse ($this->groups as $group)
-            <div class="space-y-2" wire:key="group-{{ $current->value }}-{{ $group['label'] ?? 'all' }}">
-                @if ($group['label'])
-                    <h2 class="px-3 text-xs font-bold uppercase tracking-wide text-muted" data-test="group-heading">
-                        {{ __($group['label']) }}
-                        <span class="ms-1 tabular-nums">{{ count($group['rows']) }}</span>
-                    </h2>
-                @endif
-                <ul class="ink-card divide-y divide-line overflow-hidden">
-                    @foreach ($group['rows'] as $row)
-                        @include('partials.tasks.row', ['row' => $row, 'today' => $today, 'tz' => $tz, 'mode' => 'page', 'current' => $current])
-                    @endforeach
-                </ul>
-            </div>
-        @empty
-            <div class="ink-card pt-6" data-test="empty-state">
-                <x-empty-state :message="__($current->emptyMessage())" />
-            </div>
-        @endforelse
+<section class="mx-auto w-full max-w-2xl space-y-6 pb-20">
+    <div class="flex items-center justify-between gap-3">
+        <flux:heading size="xl" level="1">{{ __('Tasks') }}</flux:heading>
+        <flux:button variant="primary" icon="plus" wire:click="create" class="max-sm:hidden" data-test="add-task-button">
+            {{ __('Add task') }}
+        </flux:button>
     </div>
 
-    {{-- Edit window --}}
-    <flux:modal name="edit-task" class="w-full max-w-lg">
-        <form wire:submit="save" class="space-y-5">
-            <flux:heading size="lg">{{ __('Edit task') }}</flux:heading>
+    {{-- One screen: Overdue, Today, Upcoming, No date, then Completed folded (D-068) --}}
+    @forelse ($this->sections as $section)
+        @php $filter = $section['filter']; $count = $this->counts[$filter->value]; @endphp
+        <div class="space-y-2" wire:key="section-{{ $filter->value }}" data-test="section-{{ $filter->value }}">
+            <h2 @class([
+                'px-3 text-sm font-black uppercase tracking-wide',
+                'text-red-600 dark:text-red-400' => $filter === TaskFilter::Overdue,
+            ])>
+                {{ __($filter->label()) }}
+                @if ($count > 0)<span class="ms-1 font-bold tabular-nums text-muted">{{ $count }}</span>@endif
+            </h2>
 
-            <flux:input wire:model="title" :label="__('Title')" required />
-
-            <flux:textarea wire:model="notes" :label="__('Notes')" rows="3" />
-
-            <div class="space-y-2">
-                <div class="grid grid-cols-2 gap-3">
-                    @if ($repeating)
-                        <div>
-                            <flux:label>{{ __('Due date') }}</flux:label>
-                            <flux:text class="mt-3 text-sm">{{ __('Set by the repeat') }}</flux:text>
-                        </div>
-                    @else
-                        {{-- .live so the shortcut highlight below follows a typed date --}}
-                        <flux:input wire:model.live="due_on" type="date" :label="__('Due date')" />
+            @foreach ($section['groups'] as $group)
+                <div class="space-y-1.5" wire:key="group-{{ $filter->value }}-{{ $group['label'] ?? 'all' }}">
+                    @if ($group['label'])
+                        <h3 class="px-3 text-xs font-bold text-muted" data-test="group-heading">{{ __($group['label']) }}</h3>
                     @endif
-                    <flux:input wire:model="due_time" type="time" :label="__('Time')" />
+                    <ul class="ink-card divide-y divide-line overflow-hidden">
+                        @foreach ($group['rows'] as $row)
+                            @include('partials.tasks.row', ['row' => $row, 'today' => $today, 'tz' => $tz, 'mode' => 'page', 'current' => $filter])
+                        @endforeach
+                    </ul>
                 </div>
+            @endforeach
+        </div>
+    @empty
+        <div class="ink-card pt-6" data-test="empty-state">
+            <x-empty-state :message="__('Nothing to do. Tap + to add a task.')" />
+        </div>
+    @endforelse
 
-                @unless ($repeating)
-                    <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Date shortcuts') }}">
+    @if ($doneCount > 0)
+        <div class="space-y-2" data-test="section-done">
+            <button
+                type="button"
+                wire:click="$toggle('showDone')"
+                aria-expanded="{{ $showDone ? 'true' : 'false' }}"
+                class="flex items-center gap-1 px-3 text-sm font-black uppercase tracking-wide text-muted hover:text-zinc-800 dark:hover:text-white"
+                data-test="toggle-done"
+            >
+                <flux:icon :name="$showDone ? 'chevron-down' : 'chevron-right'" variant="micro" />
+                {{ __('Completed') }}
+                <span class="ms-1 font-bold tabular-nums">{{ $doneCount }}</span>
+            </button>
+
+            @foreach ($this->doneGroups as $group)
+                <div class="space-y-1.5" wire:key="group-done-{{ $group['label'] ?? 'all' }}">
+                    @if ($group['label'])
+                        <h3 class="px-3 text-xs font-bold text-muted" data-test="group-heading">{{ __($group['label']) }}</h3>
+                    @endif
+                    <ul class="ink-card divide-y divide-line overflow-hidden">
+                        @foreach ($group['rows'] as $row)
+                            @include('partials.tasks.row', ['row' => $row, 'today' => $today, 'tz' => $tz, 'mode' => 'page', 'current' => TaskFilter::Done])
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- The round + button, above the phone's bottom nav --}}
+    <button
+        type="button"
+        wire:click="create"
+        class="fixed end-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full border-2 border-ink bg-companion text-ink shadow-lg transition hover:scale-105 lg:end-8 lg:bottom-8"
+        aria-label="{{ __('Add task') }}"
+        data-test="add-task-fab"
+    >
+        <flux:icon name="plus" class="size-7" />
+    </button>
+
+    {{-- New / Edit window: the same form for both (D-068) --}}
+    <flux:modal name="task-form" class="w-full max-w-lg">
+        <form wire:submit="save" class="space-y-5">
+            <flux:heading size="lg">{{ $adding ? __('New task') : __('Edit task') }}</flux:heading>
+
+            <flux:input wire:model="title" :label="__('Title')" :placeholder="__('What needs doing?')" autofocus autocomplete="off" data-test="task-title" />
+
+            <flux:textarea wire:model="notes" :label="__('Notes')" :placeholder="__('Optional')" rows="2" />
+
+            {{-- When --}}
+            <div class="space-y-2">
+                <flux:label>{{ __('When') }}</flux:label>
+
+                @if ($repeating)
+                    <flux:text class="text-sm">{{ __('Set by the repeat below.') }}</flux:text>
+                @else
+                    <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('When is it due?') }}">
                         @foreach (DuePreset::editor() as $preset)
-                            @php $on = $due_on !== '' && $due_on === $preset->dueOn($today); @endphp
                             <button
                                 type="button"
                                 wire:click="setDue('{{ $preset->value }}')"
-                                @class([$chip, $chipOn => $on, $chipOff => ! $on])
+                                aria-pressed="{{ $preset === $whenOn ? 'true' : 'false' }}"
+                                @class([$chip, $chipOn => $preset === $whenOn, $chipOff => $preset !== $whenOn])
                                 data-test="set-due-{{ $preset->value }}"
-                            >{{ __($preset->label()) }}</button>
-                        @endforeach
-                        @if ($due_on !== '')
-                            <button type="button" wire:click="setDue('none')" @class([$chip, $chipOff]) data-test="set-due-none">
-                                <flux:icon name="x-mark" variant="micro" />
-                                {{ __('Clear') }}
+                            >
+                                @if ($preset === DuePreset::Pick)<flux:icon name="calendar" variant="micro" />@endif
+                                {{ __($preset->label()) }}
                             </button>
-                        @endif
+                        @endforeach
                     </div>
-                @endunless
+
+                    @if ($whenOn === DuePreset::Pick)
+                        <div class="max-w-56">
+                            <flux:input wire:model="due_on" type="date" :aria-label="__('Due date')" data-test="task-date" />
+                        </div>
+                    @endif
+                    <flux:error name="due_on" />
+                @endif
+
+                <div class="max-w-56 pt-1">
+                    <flux:input wire:model="due_time" type="time" :label="__('Time (optional)')" />
+                </div>
             </div>
 
-            <flux:select wire:model="priority" :label="__('Priority')">
-                @foreach (TaskPriority::cases() as $option)
-                    <flux:select.option :value="$option->value">{{ __($option->label()) }}</flux:select.option>
-                @endforeach
-            </flux:select>
+            {{-- Priority --}}
+            <div class="space-y-2">
+                <flux:label>{{ __('Priority') }}</flux:label>
+                <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Priority') }}">
+                    @foreach (TaskPriority::cases() as $option)
+                        @php $on = $priority === $option->value; $high = $option === TaskPriority::High; @endphp
+                        <button
+                            type="button"
+                            wire:click="setPriority('{{ $option->value }}')"
+                            aria-pressed="{{ $on ? 'true' : 'false' }}"
+                            @class([
+                                $chip,
+                                'border-red-500 bg-red-500 text-white' => $on && $high,
+                                $chipOn => $on && ! $high,
+                                $chipOff => ! $on,
+                            ])
+                            data-test="set-priority-{{ $option->value }}"
+                        >
+                            @if ($high)<flux:icon name="flag" variant="micro" />@endif
+                            {{ __($option->label()) }}
+                        </button>
+                    @endforeach
+                </div>
+                <flux:error name="priority" />
+            </div>
 
             {{-- Repeat (not for tasks made by a debt or activity) --}}
-            @if ($this->editing && $this->editing->source_type === null)
+            @if ($adding || $this->editing?->source_type === null)
                 <div class="space-y-4 rounded-2xl border-2 border-line p-4" data-test="repeat-section">
                     <flux:select wire:model.live="repeat_frequency" :label="__('Repeat')">
                         <flux:select.option value="">{{ __('Doesn\'t repeat') }}</flux:select.option>
@@ -455,7 +461,9 @@ new #[Title('Tasks')] class extends Component {
 
                     @if ($repeating)
                         <flux:input wire:model="repeat_until" type="date" :label="__('Until')" :description="__('Optional')" />
-                        <flux:switch wire:model="repeat_paused" :label="__('Paused')" align="left" />
+                        @unless ($adding)
+                            <flux:switch wire:model="repeat_paused" :label="__('Paused')" align="left" />
+                        @endunless
                     @endif
                 </div>
             @endif
@@ -478,7 +486,7 @@ new #[Title('Tasks')] class extends Component {
                     <flux:modal.close>
                         <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
                     </flux:modal.close>
-                    <flux:button type="submit" variant="primary" data-test="save-task-button">{{ __('Save') }}</flux:button>
+                    <flux:button type="submit" variant="primary" data-test="save-task-button">{{ $adding ? __('Add') : __('Save') }}</flux:button>
                 </div>
             </div>
         </form>
@@ -502,7 +510,7 @@ new #[Title('Tasks')] class extends Component {
         </flux:modal>
     @endif
 
-    <x-undo-toast />
+    <x-undo-toast above-fab />
 
     <livewire:finance.record-payment />
 </section>

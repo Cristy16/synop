@@ -114,14 +114,15 @@ test('skip and undo on the Tasks page', function () {
     expect(ScheduleLog::count())->toBe(0);
 });
 
-test('the Upcoming tab shows the next date and no checkbox for a repeating task', function () {
+test('Upcoming shows a repeating task\'s next date with no checkbox; only Today can tick it', function () {
     ($this->repeating)('Face mask', ['frequency' => 'every_n_days', 'interval' => 3]);
 
-    Livewire::withQueryParams(['filter' => 'upcoming'])
-        ->test('pages::tasks.index')
+    $html = Livewire::test('pages::tasks.index')
         ->assertSee('↻ Every 3 days')
         ->assertSee('Sun, Nov 22')
-        ->assertDontSee('Complete Face mask');
+        ->html();
+
+    expect(substr_count($html, 'Complete Face mask'))->toBe(1);
 });
 
 // The edit window
@@ -220,5 +221,5 @@ test('another user\'s repeating tasks never show', function () {
     $this->actingAs($this->user);
 
     $this->get(route('today'))->assertDontSee('Their secret chore');
-    $this->get(route('tasks.index', ['filter' => 'upcoming']))->assertDontSee('Their secret chore');
+    $this->get(route('tasks.index'))->assertDontSee('Their secret chore');
 });

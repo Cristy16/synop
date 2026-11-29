@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\Frequency;
 use App\Enums\TaskPriority;
+use App\Models\ScheduleRule;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -28,105 +30,158 @@ test('guests are redirected to the login page', function () {
     $this->get(route('tasks.index'))->assertRedirect(route('login'));
 });
 
-test('the tab is read from the address bar', function () {
+test('every section shows on one screen, overdue first (D-068)', function () {
     Task::factory()->dueOn('2026-11-01')->create(['title' => 'Late one']);
+    Task::factory()->dueOn('2026-11-19')->create(['title' => 'Today one']);
+    Task::factory()->dueOn('2026-11-20')->create(['title' => 'Tomorrow one']);
+    Task::factory()->dueOn('2026-12-15')->create(['title' => 'Far one']);
+    Task::factory()->create(['title' => 'Someday one']);
 
-    Livewire::withQueryParams(['filter' => 'overdue'])
-        ->test('pages::tasks.index')
-        ->assertSee('Late one');
-});
-
-test('an unknown tab falls back to Today', function () {
-    Livewire::withQueryParams(['filter' => 'nonsense'])
-        ->test('pages::tasks.index')
-        ->assertSee('Nothing due today.');
-});
-
-test('quick-add on the Today tab makes a task due today', function () {
     Livewire::test('pages::tasks.index')
-        ->set('quickTitle', '  Call the dentist  ')
-        ->call('add')
+        ->assertSeeHtml('data-test="section-overdue"')
+        ->assertSeeHtml('data-test="section-today"')
+        ->assertSeeHtml('data-test="section-upcoming"')
+        ->assertSeeHtml('data-test="section-no-date"')
+        ->assertSeeInOrder(['Late one', 'Today one', 'Tomorrow', 'Tomorrow one', 'Later', 'Far one', 'Someday one']);
+});
+
+test('empty sections are hidden, and an empty list shows one message', function () {
+    Livewire::test('pages::tasks.index')
+        ->assertSee('Nothing to do. Tap + to add a task.')
+        ->assertDontSeeHtml('data-test="section-overdue"')
+        ->assertDontSeeHtml('data-test="section-done"');
+});
+
+test('completed tasks stay folded until opened', function () {
+    Task::factory()->dueOn('2026-11-10')->create(['title' => 'Old finished', 'completed_at' => now()->subDays(3)]);
+
+    Livewire::test('pages::tasks.index')
+        ->assertSeeHtml('data-test="toggle-done"')
+        ->assertDontSee('Old finished')
+        ->toggle('showDone')
+        ->assertSee('Old finished');
+});
+
+test('a task ticked today shows under Today and under Completed without a key clash', function () {
+    Task::factory()->dueOn('2026-11-19')->create(['title' => 'Ticked one', 'completed_at' => now()->subHour()]);
+
+    Livewire::test('pages::tasks.index')
+        ->set('showDone', true)
+        ->assertSeeHtml('page-today-task-')
+        ->assertSeeHtml('page-done-task-');
+});
+
+test('the + opens the window for a new task, due today', function () {
+    Livewire::test('pages::tasks.index')
+        ->call('create')
+        ->assertSet('editingId', null)
+        ->assertSet('due_on', '2026-11-19')
+        ->assertSee('New task')
+        ->assertSeeHtml('data-test="add-task-fab"');
+});
+
+test('adding from the window saves every field', function () {
+    Livewire::test('pages::tasks.index')
+        ->call('create')
+        ->set('title', '  Call the dentist  ')
+        ->set('notes', 'Ask about Saturday')
+        ->set('due_time', '09:30')
+        ->call('setPriority', 'high')
+        ->call('save')
         ->assertHasNoErrors()
-        ->assertSet('quickTitle', '')
+        ->assertSet('title', '')
         ->assertSee('Call the dentist');
 
     $task = Task::sole();
     expect($task->title)->toBe('Call the dentist')
-        ->and($task->due_on?->toDateString())->toBe('2026-11-19');
+        ->and($task->notes)->toBe('Ask about Saturday')
+        ->and($task->due_on?->toDateString())->toBe('2026-11-19')
+        ->and(substr((string) $task->due_time, 0, 5))->toBe('09:30')
+        ->and($task->priority)->toBe(TaskPriority::High);
 });
 
-test('quick-add follows the open tab\'s default chip (D-064)', function (string $tab, ?string $dueOn) {
+test('the When chips set the new task\'s date', function (string $chip, ?string $dueOn) {
     Livewire::test('pages::tasks.index')
-        ->set('filter', $tab)
-        ->set('quickTitle', 'Someday thing')
-        ->call('add')
+        ->call('create')
+        ->set('title', 'Pay rent')
+        ->call('setDue', $chip)
+        ->call('save')
         ->assertHasNoErrors();
 
     expect(Task::sole()->due_on?->toDateString())->toBe($dueOn);
 })->with([
-    ['upcoming', '2026-11-20'],
-    ['overdue', null],
-    ['no-date', null],
-    ['done', null],
-]);
-
-test('a tapped chip and the High toggle set the date and priority', function (string $chip, ?string $dueOn) {
-    Livewire::test('pages::tasks.index')
-        ->set('quickTitle', 'Pay rent')
-        ->set('quickDue', $chip)
-        ->set('quickDate', '2026-12-01')
-        ->set('quickHigh', true)
-        ->call('add')
-        ->assertHasNoErrors()
-        ->assertSet('quickDue', '')
-        ->assertSet('quickHigh', false);
-
-    $task = Task::sole();
-    expect($task->due_on?->toDateString())->toBe($dueOn)
-        ->and($task->priority)->toBe(TaskPriority::High);
-})->with([
     ['today', '2026-11-19'],
     ['tomorrow', '2026-11-20'],
-    ['pick', '2026-12-01'],
+    ['next-week', '2026-11-26'],
     ['none', null],
 ]);
 
-test('the toast names the tab the new task landed in', function () {
+test('the Date chip shows the date field and keeps the typed date', function () {
     Livewire::test('pages::tasks.index')
-        ->set('quickTitle', 'Later thing')
-        ->set('quickDue', 'tomorrow')
-        ->call('add')
+        ->call('create')
+        ->call('setDue', 'pick')
+        ->assertSet('pickDate', true)
+        ->assertSeeHtml('data-test="task-date"')
+        ->set('title', 'Pay rent')
+        ->set('due_on', '2026-12-01')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Task::sole()->due_on?->toDateString())->toBe('2026-12-01');
+});
+
+test('the toast names the section the new task landed in', function () {
+    Livewire::test('pages::tasks.index')
+        ->call('create')
+        ->set('title', 'Later thing')
+        ->call('setDue', 'tomorrow')
+        ->call('save')
         ->assertDispatched('toast-show', fn (string $name, array $params) => ($params['slots']['text'] ?? null) === 'Added to Upcoming.');
 });
 
-test('"Pick date" without a date shows an error and adds nothing', function () {
+test('a new task can repeat from the start', function () {
     Livewire::test('pages::tasks.index')
-        ->set('quickTitle', 'Pay rent')
-        ->set('quickDue', 'pick')
-        ->call('add')
-        ->assertHasErrors('quickDate');
+        ->call('create')
+        ->set('title', 'Water the plants')
+        ->set('repeat_frequency', 'weekly')
+        ->set('repeat_weekdays', ['1', '4'])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $task = Task::sole();
+    $rule = ScheduleRule::where('schedulable_id', $task->id)->sole();
+    expect($task->due_on)->toBeNull()
+        ->and($rule->frequency)->toBe(Frequency::Weekly)
+        ->and($rule->starts_on->toDateString())->toBe('2026-11-19');
+});
+
+test('a bad repeat on a new task adds nothing', function () {
+    Livewire::test('pages::tasks.index')
+        ->call('create')
+        ->set('title', 'Water the plants')
+        ->set('repeat_frequency', 'weekly')
+        ->call('save')
+        ->assertHasErrors('repeat_weekdays');
+
+    expect(Task::count())->toBe(0)
+        ->and(ScheduleRule::count())->toBe(0);
+});
+
+test('an empty title shows an error in the window and adds nothing', function () {
+    Livewire::test('pages::tasks.index')
+        ->call('create')
+        ->set('title', '   ')
+        ->call('save')
+        ->assertHasErrors('title');
 
     expect(Task::count())->toBe(0);
 });
 
-test('a picked date that isn\'t a date shows an error on the date field', function () {
+test('an unknown priority changes nothing', function () {
     Livewire::test('pages::tasks.index')
-        ->set('quickTitle', 'Pay rent')
-        ->set('quickDue', 'pick')
-        ->set('quickDate', 'soon')
-        ->call('add')
-        ->assertHasErrors('quickDate');
-
-    expect(Task::count())->toBe(0);
-});
-
-test('changing tab goes back to that tab\'s default chip', function () {
-    Livewire::test('pages::tasks.index')
-        ->set('quickDue', 'pick')
-        ->set('quickDate', '2026-12-01')
-        ->set('filter', 'upcoming')
-        ->assertSet('quickDue', '')
-        ->assertSet('quickDate', '');
+        ->call('create')
+        ->call('setPriority', 'urgent')
+        ->assertSet('priority', 'normal');
 });
 
 test('the edit window\'s date shortcuts fill the due date', function (string $preset, string $dueOn) {
@@ -149,17 +204,9 @@ test('an unknown date shortcut changes nothing', function () {
     Livewire::test('pages::tasks.index')
         ->call('edit', $task->id)
         ->call('setDue', 'pick')
+        ->assertSet('due_on', '2026-11-19')
         ->call('setDue', 'nonsense')
         ->assertSet('due_on', '2026-11-19');
-});
-
-test('upcoming is split under headings', function () {
-    Task::factory()->dueOn('2026-11-20')->create(['title' => 'Tomorrow one']);
-    Task::factory()->dueOn('2026-12-15')->create(['title' => 'Far one']);
-
-    Livewire::test('pages::tasks.index')
-        ->set('filter', 'upcoming')
-        ->assertSeeInOrder(['Tomorrow', 'Tomorrow one', 'Later', 'Far one']);
 });
 
 test('a task from a debt links back to the debts page', function () {
@@ -168,15 +215,6 @@ test('a task from a debt links back to the debts page', function () {
     Livewire::test('pages::tasks.index')
         ->assertSeeHtml('data-test="source-link"')
         ->assertSeeHtml('href="'.route('finance.debts').'"');
-});
-
-test('quick-add with an empty title shows an error', function () {
-    Livewire::test('pages::tasks.index')
-        ->set('quickTitle', '   ')
-        ->call('add')
-        ->assertHasErrors('quickTitle');
-
-    expect(Task::count())->toBe(0);
 });
 
 test('the checkbox completes and reopens a task', function () {
@@ -277,7 +315,7 @@ test('another user\'s task id returns 404 from every page action', function (str
     expect(Task::findOrFail($theirs->id)->getAttributes())->toEqual($snapshot);
 })->with(['toggle', 'edit']);
 
-test('another user\'s task ticked today stays off my Today tab', function () {
+test('another user\'s task ticked today stays off my Today section', function () {
     $other = User::factory()->create();
     $this->actingAs($other);
     Task::factory()->dueOn('2026-11-19')->create(['title' => 'Their ticked one', 'completed_at' => now()->subHour()]);

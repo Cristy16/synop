@@ -101,15 +101,6 @@ test('only the user\'s own tasks are listed and counted', function () {
         ->and($this->list->counts($this->user)['today'])->toBe(1);
 });
 
-test('each tab picks its own quick-add chip (D-064)', function () {
-    expect(TaskFilter::Today->quickAddDefault())->toBe(DuePreset::Today)
-        ->and(TaskFilter::Upcoming->quickAddDefault())->toBe(DuePreset::Tomorrow);
-
-    foreach ([TaskFilter::Overdue, TaskFilter::NoDate, TaskFilter::Done] as $filter) {
-        expect($filter->quickAddDefault())->toBe(DuePreset::None);
-    }
-});
-
 test('a due date maps to the tab it lands in', function () {
     expect(TaskFilter::forDueOn(null, '2026-11-19'))->toBe(TaskFilter::NoDate)
         ->and(TaskFilter::forDueOn('2026-11-19', '2026-11-19'))->toBe(TaskFilter::Today)

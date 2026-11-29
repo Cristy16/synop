@@ -13,7 +13,8 @@
     $current ??= null;
 @endphp
 
-<li wire:key="{{ $mode }}-{{ $row->key() }}" @class(['flex items-start gap-3 py-3', 'px-3' => $mode === 'page', 'px-4' => $mode === 'today'])>
+{{-- The section is in the key: a task ticked today shows under Today and under Completed. --}}
+<li wire:key="{{ $mode }}-{{ $current?->value }}-{{ $row->key() }}" @class(['flex items-start gap-3 py-3', 'px-3' => $mode === 'page', 'px-4' => $mode === 'today'])>
     <div class="pt-0.5">
         @if ($future)
             {{-- A later occurrence can't be ticked yet. --}}

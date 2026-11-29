@@ -140,6 +140,9 @@ Done 2026-11-28 (D-064 to D-066).
 - [x] Editing: date shortcuts, Mon–Sun pills, a styled delete confirm, a link back to the debt / activity / product a task came from
 - [x] Undo bar after ticking or skipping a task, on the Tasks page and Today
 - [x] Checked in light and dark at phone and desktop width; code-reviewer run
+- [x] One screen instead of tabs: Overdue, Today, Upcoming, No date, then Completed folded (D-068, 2026-11-29)
+- [x] Adding in a pop-up from a round + button: When chips, time, priority chips and Repeat in one form shared with Edit (D-068)
+- [x] Landing page simplified to one centered screen (D-067)
 
 ## Later (after MVP)
 

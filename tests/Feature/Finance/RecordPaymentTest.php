@@ -112,8 +112,8 @@ test('a settled debt\'s task can\'t be unticked on the Tasks page', function () 
     Livewire::test('finance.record-payment')->dispatch('record-payment', debtId: $this->debt->id)->call('save');
     $task = Task::where('source_type', 'debt')->sole();
 
-    Livewire::withQueryParams(['filter' => 'done'])
-        ->test('pages::tasks.index')
+    Livewire::test('pages::tasks.index')
+        ->set('showDone', true)
         ->call('toggle', $task->id)
         ->assertNotDispatched('record-payment');
 

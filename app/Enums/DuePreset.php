@@ -5,9 +5,9 @@ namespace App\Enums;
 use Carbon\CarbonImmutable;
 
 /**
- * Due-date shortcuts: the chips under quick-add and the buttons in the edit window
- * (D-064). Dates are worked out from the user's "today" and stored as the user
- * means them, never converted (rule 9).
+ * Due-date shortcuts: the "When" chips in the task window (D-064, D-068).
+ * Dates are worked out from the user's "today" and stored as the user means
+ * them, never converted (rule 9).
  */
 enum DuePreset: string
 {
@@ -47,22 +47,12 @@ enum DuePreset: string
     }
 
     /**
-     * The chips shown under quick-add, in order.
-     *
-     * @return list<self>
-     */
-    public static function quickAdd(): array
-    {
-        return [self::Today, self::Tomorrow, self::Pick, self::None];
-    }
-
-    /**
-     * The shortcut buttons in the edit window, in order.
+     * The "When" chips in the task window, in order.
      *
      * @return list<self>
      */
     public static function editor(): array
     {
-        return [self::Today, self::Tomorrow, self::NextWeek];
+        return [self::Today, self::Tomorrow, self::NextWeek, self::Pick, self::None];
     }
 }

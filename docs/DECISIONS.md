@@ -463,3 +463,9 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Decision:** `welcome.blade.php` drops the ink-blob header and the four module cards. It now shows the app name and Log in (or Open Synop) at the top, then a small companion, the headline, one line ("Tasks, routines, money and school, in one calm place.") and Sign up / Log in, with a short privacy line at the bottom.
 - **Reason:** The owner wanted the landing page simpler and minimalist.
 - **Rejected:** Keeping the ink header with a slim module list; plain text with no companion.
+
+### D-068 · Tasks on one screen; new tasks are added in a pop-up
+- **Date:** 2026-11-29 · **Source:** Phase 11; owner choices
+- **Decision:** The Tasks page drops its five tabs and the quick-add box. One screen shows Overdue, Today, Upcoming (with Tomorrow / Next 7 days / Later / Paused) and No date, and hides empty sections. Completed tasks are folded at the bottom and load only when opened. A round + button (above the phone's bottom nav) and an "Add task" button on desktop open the "New task" window. It's the same form as Edit: Title, Notes, When chips (Today, Tomorrow, Next week, Date, No date), Time, Priority chips (Low, Normal, High) and Repeat. Saving a new task goes through the new `AddTask` Action, which creates the task and its repeat in one transaction (rule 12), so a bad repeat adds nothing. On phones the Undo bar sits above the + button. Old `?filter=` links still open the page and are ignored.
+- **Reason:** The owner wanted everything on one screen, and adding with every option in view instead of small chips under a text box.
+- **Rejected:** Done always open (makes the screen long); Done on a separate screen; leaving Repeat for Edit only; keeping a title box that opens the pop-up.

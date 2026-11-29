@@ -5,7 +5,10 @@
     Listens for the "task-undoable" browser event sent by TicksTasks and, on Undo,
     sends "undo-tick" back to the task list on the page. Hides after 5 seconds.
     Sits above the phone's bottom nav; colours come from the companion palette.
+    `above-fab`: on phones, sits higher so it doesn't cover the page's round + button.
 --}}
+@props(['aboveFab' => false])
+
 <div
     x-data="{
         open: false,
@@ -34,7 +37,11 @@
     x-transition.opacity.duration.200ms
     role="status"
     aria-live="polite"
-    class="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 ps-5 pe-2 text-sm text-paper shadow-lg lg:bottom-6"
+    @class([
+        'fixed inset-x-4 z-40 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 ps-5 pe-2 text-sm text-paper shadow-lg lg:bottom-6',
+        'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' => ! $aboveFab,
+        'bottom-[calc(9.5rem+env(safe-area-inset-bottom))]' => $aboveFab,
+    ])
     data-test="undo-toast"
 >
     <span class="min-w-0 flex-1 truncate">
