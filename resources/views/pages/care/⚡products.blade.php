@@ -368,7 +368,7 @@ new #[Title('Personal Care')] class extends Component {
 
     {{-- Products in use or unopened, as cards (D-072) --}}
     @if ($this->products->isEmpty())
-        <div class="ink-card pt-6" data-test="empty-state">
+        <div class="ink-card" data-test="empty-state">
             <x-empty-state :message="__('No products yet. Tap + to add your skincare, makeup and vitamins.')" />
         </div>
     @else

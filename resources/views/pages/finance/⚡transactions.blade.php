@@ -188,7 +188,7 @@ new #[Title('Transactions')] class extends Component {
                 </ul>
             </div>
         @empty
-            <div class="ink-card pt-6" data-test="empty-state">
+            <div class="ink-card" data-test="empty-state">
                 <x-empty-state :message="$active > 0 ? __('No transactions for these filters.') : __('Nothing recorded this month. Tap + to record.')" />
             </div>
         @endforelse

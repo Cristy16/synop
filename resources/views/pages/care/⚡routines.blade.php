@@ -304,7 +304,7 @@ new #[Title('Routines')] class extends Component {
                         </div>
                     </li>
                 @empty
-                    <li class="ink-card pt-6" data-test="empty-state">
+                    <li class="ink-card" data-test="empty-state">
                         <x-empty-state :message="__('No steps yet. Add the first one below.')" />
                     </li>
                 @endforelse

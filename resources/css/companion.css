@@ -170,6 +170,17 @@
     font-weight: 700;
 }
 
+/* The tab row still scrolls sideways on narrow phones, but without a scrollbar
+   line under the pills; a little room top and bottom keeps their borders whole. */
+.ink-tabs {
+    scrollbar-width: none;
+    padding-block: 0.125rem;
+}
+
+.ink-tabs::-webkit-scrollbar {
+    display: none;
+}
+
 .ink-tabs [data-flux-button]:not([aria-current]) {
     border: 2px solid var(--c-line);
 }

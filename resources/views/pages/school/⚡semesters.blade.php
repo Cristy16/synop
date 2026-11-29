@@ -151,7 +151,7 @@ new #[Title('Semesters')] class extends Component {
                 </div>
             </li>
         @empty
-            <li class="pt-6"><x-empty-state :message="__('No semesters yet. Add your current one to start.')" /></li>
+            <li><x-empty-state :message="__('No semesters yet. Add your current one to start.')" /></li>
         @endforelse
     </ul>
 

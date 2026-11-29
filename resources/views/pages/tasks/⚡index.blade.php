@@ -321,7 +321,7 @@ new #[Title('Tasks')] class extends Component {
             @endforeach
         </div>
     @empty
-        <div class="ink-card pt-6" data-test="empty-state">
+        <div class="ink-card" data-test="empty-state">
             <x-empty-state :message="__('Nothing to do. Tap + to add a task.')" />
         </div>
     @endforelse

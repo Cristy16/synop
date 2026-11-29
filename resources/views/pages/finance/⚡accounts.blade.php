@@ -133,7 +133,7 @@ new #[Title('Accounts')] class extends Component {
 
     {{-- One card per account (D-071) --}}
     @if ($this->accounts->isEmpty())
-        <div class="ink-card pt-6" data-test="empty-state">
+        <div class="ink-card" data-test="empty-state">
             <x-empty-state :message="__('No accounts yet. Add your wallet, e-wallet or bank account to start.')" />
         </div>
     @else

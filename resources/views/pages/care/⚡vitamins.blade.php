@@ -241,7 +241,7 @@ new #[Title('Vitamins')] class extends Component {
             </ul>
         </section>
     @empty
-        <div class="ink-card pt-6">
+        <div class="ink-card">
             <x-empty-state :message="__('No vitamins yet. Add one on the Products tab (type: Vitamins).')">
                 <div class="mt-1"><flux:button size="sm" :href="route('care.products')" wire:navigate>{{ __('Go to Products') }}</flux:button></div>
             </x-empty-state>

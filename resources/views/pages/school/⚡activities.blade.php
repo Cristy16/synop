@@ -186,7 +186,7 @@ new #[Title('Activities')] class extends Component {
     <x-school.tabs current="school.activities" :semester="$this->current" :semesters="$this->semesters" />
 
     @if ($this->courses->isEmpty())
-        <div class="ink-card pt-6">
+        <div class="ink-card">
             <x-empty-state :message="__('Add a course first.')">
                 <div class="mt-1"><flux:button size="sm" :href="route('school.courses', $this->current ? ['semester' => $this->current->id] : [])" wire:navigate>{{ __('Go to Courses') }}</flux:button></div>
             </x-empty-state>
@@ -220,7 +220,7 @@ new #[Title('Activities')] class extends Component {
                     </button>
                 </li>
             @empty
-                <li class="pt-6" data-test="empty-state"><x-empty-state :message="__('Nothing due. Nice!')" /></li>
+                <li data-test="empty-state"><x-empty-state :message="__('Nothing due. Nice!')" /></li>
             @endforelse
         </ul>
     @endif

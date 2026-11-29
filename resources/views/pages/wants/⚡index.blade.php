@@ -431,7 +431,7 @@ new #[Title('Wants')] class extends Component {
                 </div>
             </li>
         @empty
-            <li class="pt-6" data-test="empty-state">
+            <li data-test="empty-state">
                 <x-empty-state :message="match ($current) {
                     WantStatus::Wanted => __('Nothing on your list. Paste a link from Shopee, Lazada or any shop.'),
                     WantStatus::Bought => __('Nothing bought yet.'),

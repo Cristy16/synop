@@ -159,7 +159,7 @@ new #[Title('Archive')] class extends Component {
     </div>
 
     @if ($selected === null)
-        <div class="ink-card pt-6" data-test="empty-state">
+        <div class="ink-card" data-test="empty-state">
             <x-empty-state :message="__('No fresh starts yet. When your records drift from real life, start fresh from the Accounts tab.')" />
         </div>
     @else

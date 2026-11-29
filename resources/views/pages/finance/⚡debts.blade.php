@@ -556,7 +556,7 @@ new #[Title('Debts')] class extends Component {
             </ul>
         </section>
     @empty
-        <div class="ink-card pt-6" data-test="empty-state">
+        <div class="ink-card" data-test="empty-state">
             <x-empty-state :message="$this->groups === [] ? __('No debts yet. Tap Add debt when you lend or borrow money.') : __('No open debts. All square!')" />
         </div>
     @endforelse
