@@ -6,6 +6,7 @@ use App\Actions\PersonalCare\RemoveRoutineStep;
 use App\Actions\PersonalCare\UpdateRoutineStep;
 use App\Enums\Frequency;
 use App\Enums\ProductType;
+use App\Enums\RoutinePeriod;
 use App\Models\Product;
 use App\Models\Routine;
 use App\Models\RoutineStep;
@@ -18,9 +19,42 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 new #[Title('Routines')] class extends Component {
+    /** The routine shown: 'am' or 'pm' (D-072). Starts on the one that fits the time of day. */
+    #[Url(as: 'time')]
+    public string $period = '';
+
+    /** The step in the remove confirm. Locked: set only by askRemoveStep(). */
+    #[Locked]
+    public ?int $confirmStepId = null;
+
+    public function mount(): void
+    {
+        if (RoutinePeriod::tryFrom($this->period) === null) {
+            // Before 3 PM in the user's timezone: Morning; after: Night (rule 9).
+            $this->period = now(Auth::user()->timezone)->hour < 15 ? RoutinePeriod::Am->value : RoutinePeriod::Pm->value;
+        }
+    }
+
+    /**
+     * The routine on the open tab.
+     */
+    #[Computed]
+    public function routine(): ?Routine
+    {
+        return $this->routines->first(fn (Routine $routine) => $routine->period->value === $this->period);
+    }
+
+    public function updatedPeriod(): void
+    {
+        if (RoutinePeriod::tryFrom($this->period) === null) {
+            $this->period = RoutinePeriod::Am->value;
+        }
+    }
+
     /** The routine a new step goes into. Ids are locked against tampering. */
     #[Locked]
     public ?int $routineId = null;
@@ -152,9 +186,22 @@ new #[Title('Routines')] class extends Component {
         $move->handle(Auth::user(), RoutineStep::findOrFail($id), $direction);
     }
 
+    /**
+     * Open the styled remove confirm. Another user's step is a 404 (rule 11).
+     */
+    public function askRemoveStep(int $id): void
+    {
+        $this->confirmStepId = RoutineStep::findOrFail($id)->id;
+
+        Flux::modal('confirm-remove-step')->show();
+    }
+
     public function removeStep(int $id, RemoveRoutineStep $remove): void
     {
         $remove->handle(Auth::user(), RoutineStep::findOrFail($id));
+
+        Flux::modal('confirm-remove-step')->close();
+        $this->confirmStepId = null;
 
         Flux::toast(text: __('Step removed.'));
     }
@@ -193,7 +240,7 @@ new #[Title('Routines')] class extends Component {
 
 @php $repeat = Frequency::tryFrom($frequency); @endphp
 
-<div class="mx-auto w-full max-w-3xl space-y-6">
+<div class="mx-auto w-full max-w-2xl space-y-6">
     <x-care.tabs current="care.routines" />
 
     {{-- Clash warning after saving a step (D-046) --}}
@@ -216,42 +263,74 @@ new #[Title('Routines')] class extends Component {
         </flux:callout>
     @endif
 
-    <div class="grid gap-4 lg:grid-cols-2">
-        @foreach ($this->routines as $routine)
-            <section wire:key="routine-{{ $routine->id }}" class="ink-card overflow-hidden" data-test="routine-{{ $routine->period->value }}">
-                <header class="flex items-center gap-2 border-b border-line px-4 py-3">
-                    <flux:icon :name="$routine->period->value === 'am' ? 'sun' : 'moon'" variant="mini" class="text-muted" />
-                    <flux:heading level="2" class="flex-1">{{ $routine->name }}</flux:heading>
-                    <flux:button size="sm" variant="ghost" icon="plus" wire:click="addStep({{ $routine->id }})" data-test="add-step-{{ $routine->period->value }}">
-                        {{ __('Add step') }}
-                    </flux:button>
-                </header>
-
-                <ol class="divide-y divide-line">
-                    @forelse ($routine->steps as $step)
-                        @php $rule = $this->schedules->get($step->id); @endphp
-                        <li wire:key="step-{{ $step->id }}" class="flex items-start gap-3 px-4 py-3">
-                            <span class="mt-0.5 w-5 text-sm tabular-nums text-muted">{{ $loop->iteration }}</span>
-                            <button type="button" wire:click="editStep({{ $step->id }})" class="min-w-0 flex-1 text-start">
-                                <span class="block break-words text-sm font-medium">{{ $step->product?->displayName() }}</span>
-                                <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
-                                    <span>↻ {{ $rule?->summary() ?? __('Not scheduled') }}@if ($rule?->isPaused()) · {{ __('Paused') }}@endif</span>
-                                    @if ($step->note)<span>· {{ $step->note }}</span>@endif
-                                </span>
-                            </button>
-                            <div class="flex shrink-0">
-                                <flux:button size="xs" variant="ghost" icon="chevron-up" wire:click="moveStep({{ $step->id }}, -1)" :disabled="$loop->first" :aria-label="__('Move up')" />
-                                <flux:button size="xs" variant="ghost" icon="chevron-down" wire:click="moveStep({{ $step->id }}, 1)" :disabled="$loop->last" :aria-label="__('Move down')" />
-                                <flux:button size="xs" variant="ghost" icon="trash" wire:click="removeStep({{ $step->id }})" wire:confirm="{{ __('Remove this step? Its history is kept.') }}" :aria-label="__('Remove step')" />
-                            </div>
-                        </li>
-                    @empty
-                        <li class="px-4 py-6 text-center text-sm text-muted">{{ __('No steps yet.') }}</li>
-                    @endforelse
-                </ol>
-            </section>
+    {{-- Morning / Night (D-072) --}}
+    <div class="grid grid-cols-2 gap-1 rounded-full border-2 border-line p-1" role="tablist" aria-label="{{ __('Routine') }}">
+        @foreach ($this->routines as $option)
+            @php $on = $option->period->value === $period; @endphp
+            <button type="button" role="tab" aria-selected="{{ $on ? 'true' : 'false' }}" wire:click="$set('period', '{{ $option->period->value }}')"
+                @class([
+                    'flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-extrabold transition',
+                    'bg-companion text-ink' => $on,
+                    'text-muted hover:text-zinc-800 dark:hover:text-white' => ! $on,
+                ])
+                data-test="tab-{{ $option->period->value }}">
+                <flux:icon :name="$option->period->value === 'am' ? 'sun' : 'moon'" variant="mini" />
+                {{ $option->name }}
+                <span class="tabular-nums opacity-70">{{ $option->steps->count() }}</span>
+            </button>
         @endforeach
     </div>
+
+    @if ($routine = $this->routine)
+        <section wire:key="routine-{{ $routine->id }}" class="space-y-3" data-test="routine-{{ $routine->period->value }}">
+            <ol class="space-y-3">
+                @forelse ($routine->steps as $step)
+                    @php $rule = $this->schedules->get($step->id); @endphp
+                    <li wire:key="step-{{ $step->id }}" class="ink-card flex items-center gap-3 p-3 sm:p-4">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-companion text-base font-black text-ink tabular-nums">{{ $loop->iteration }}</span>
+                        <button type="button" wire:click="editStep({{ $step->id }})" class="min-w-0 flex-1 text-start">
+                            <span class="block break-words font-bold leading-tight">{{ $step->product?->displayName() }}</span>
+                            <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
+                                <span>↻ {{ $rule?->summary() ?? __('Not scheduled') }}@if ($rule?->isPaused()) · {{ __('Paused') }}@endif</span>
+                                @if ($step->note)<span>· {{ $step->note }}</span>@endif
+                            </span>
+                        </button>
+                        <div class="flex shrink-0 items-center">
+                            <div class="flex flex-col">
+                                <flux:button size="xs" variant="ghost" icon="chevron-up" wire:click="moveStep({{ $step->id }}, -1)" :disabled="$loop->first" :aria-label="__('Move up')" />
+                                <flux:button size="xs" variant="ghost" icon="chevron-down" wire:click="moveStep({{ $step->id }}, 1)" :disabled="$loop->last" :aria-label="__('Move down')" />
+                            </div>
+                            <flux:button size="sm" variant="ghost" icon="trash" wire:click="askRemoveStep({{ $step->id }})" :aria-label="__('Remove step')" />
+                        </div>
+                    </li>
+                @empty
+                    <li class="ink-card pt-6" data-test="empty-state">
+                        <x-empty-state :message="__('No steps yet. Add the first one below.')" />
+                    </li>
+                @endforelse
+            </ol>
+
+            <flux:button variant="primary" icon="plus" wire:click="addStep({{ $routine->id }})" class="w-full" data-test="add-step-{{ $routine->period->value }}">
+                {{ __('Add step') }}
+            </flux:button>
+        </section>
+    @endif
+
+    {{-- Remove confirm: a styled window, not the browser's popup (D-072) --}}
+    <flux:modal name="confirm-remove-step" class="w-full max-w-sm">
+        <div class="space-y-5">
+            <div class="space-y-2">
+                <flux:heading size="lg">{{ __('Remove this step?') }}</flux:heading>
+                <flux:text>{{ __('Its history is kept.') }}</flux:text>
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
+                @if ($confirmStepId)
+                    <flux:button variant="danger" wire:click="removeStep({{ $confirmStepId }})" data-test="confirm-remove-step">{{ __('Remove') }}</flux:button>
+                @endif
+            </div>
+        </div>
+    </flux:modal>
 
     {{-- Step window --}}
     <flux:modal name="step-form" class="w-full max-w-md">

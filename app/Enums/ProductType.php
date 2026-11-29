@@ -19,4 +19,16 @@ enum ProductType: string
             self::Vitamin => 'Vitamins',
         };
     }
+
+    /**
+     * The Flux icon on the product's card (D-072).
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Skincare => 'sparkles',
+            self::Makeup => 'paint-brush',
+            self::Vitamin => 'beaker',
+        };
+    }
 }

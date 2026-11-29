@@ -37,6 +37,10 @@ new #[Title('Vitamins')] class extends Component {
     // Restock window.
     #[Locked]
     public ?int $restockId = null;
+
+    /** The dose in the remove confirm. Locked: set only by askRemoveDose(). */
+    #[Locked]
+    public ?int $confirmDoseId = null;
     public string $restock_units = '';
 
     /**
@@ -132,9 +136,22 @@ new #[Title('Vitamins')] class extends Component {
         $this->resetDoseForm();
     }
 
+    /**
+     * Open the styled remove confirm. Another user's dose is a 404 (rule 11).
+     */
+    public function askRemoveDose(int $id): void
+    {
+        $this->confirmDoseId = VitaminDose::findOrFail($id)->id;
+
+        Flux::modal('confirm-remove-dose')->show();
+    }
+
     public function removeDose(int $id, RemoveVitaminDose $remove): void
     {
         $remove->handle(Auth::user(), VitaminDose::findOrFail($id));
+
+        Flux::modal('confirm-remove-dose')->close();
+        $this->confirmDoseId = null;
 
         Flux::toast(text: __('Dose removed.'));
     }
@@ -175,8 +192,8 @@ new #[Title('Vitamins')] class extends Component {
         @php $low = LowStockReminder::isProductLow($vitamin); @endphp
         <section wire:key="vitamin-{{ $vitamin->id }}" class="ink-card overflow-hidden" data-test="vitamin">
             <header class="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
-                <div class="min-w-0 flex-1">
-                    <flux:heading level="2" class="truncate">{{ $vitamin->displayName() }}</flux:heading>
+                <div class="min-w-0 flex-1 max-sm:basis-full">
+                    <flux:heading level="2" class="break-words">{{ $vitamin->displayName() }}</flux:heading>
                     <flux:text class="text-xs" data-test="units-left">
                         @if ($vitamin->units_left === null)
                             {{ __('Tablets not counted. Set "Tablets left" on the product to track them.') }}
@@ -185,6 +202,16 @@ new #[Title('Vitamins')] class extends Component {
                             @if ($vitamin->low_stock_threshold !== null) · {{ __('remind me at :n', ['n' => $vitamin->low_stock_threshold]) }}@endif
                         @endif
                     </flux:text>
+                    @if ($vitamin->units_left !== null)
+                        {{-- How far from the reminder (D-072): full at 4x the reminder or more; amber once low. --}}
+                        @php
+                            $full = max(1, $vitamin->units_left, ($vitamin->low_stock_threshold ?? 0) * 4);
+                            $percent = (int) round(min(100, $vitamin->units_left * 100 / $full));
+                        @endphp
+                        <div class="mt-2 h-2 overflow-hidden rounded-full bg-accent-soft" role="meter" aria-valuemin="0" aria-valuemax="{{ $full }}" aria-valuenow="{{ $vitamin->units_left }}" aria-label="{{ __('Tablets left') }}" data-test="tablets-bar" data-low="{{ $low ? 'true' : 'false' }}">
+                            <div @class(['h-full rounded-full', 'bg-amber-500' => $low, 'bg-companion' => ! $low]) style="width: {{ $vitamin->units_left > 0 ? max(4, $percent) : 0 }}%"></div>
+                        </div>
+                    @endif
                 </div>
                 @if ($low)
                     <flux:badge size="sm" color="amber" data-test="low-stock">{{ __('Running low') }}</flux:badge>
@@ -205,7 +232,7 @@ new #[Title('Vitamins')] class extends Component {
                                 @if ($dose->meal_note)<span>· {{ $dose->meal_note }}</span>@endif
                             </span>
                         </button>
-                        <flux:button size="xs" variant="ghost" icon="trash" wire:click="removeDose({{ $dose->id }})" wire:confirm="{{ __('Remove this dose? Its history is kept.') }}" :aria-label="__('Remove dose')" />
+                        <flux:button size="xs" variant="ghost" icon="trash" wire:click="askRemoveDose({{ $dose->id }})" :aria-label="__('Remove dose')" />
                     </li>
                 @endforeach
                 <li class="px-4 py-2">
@@ -269,5 +296,20 @@ new #[Title('Vitamins')] class extends Component {
                 <flux:button type="submit" variant="primary" data-test="save-restock-button">{{ __('Add') }}</flux:button>
             </div>
         </form>
+    </flux:modal>
+    {{-- Remove confirm: a styled window, not the browser's popup (D-072) --}}
+    <flux:modal name="confirm-remove-dose" class="w-full max-w-sm">
+        <div class="space-y-5">
+            <div class="space-y-2">
+                <flux:heading size="lg">{{ __('Remove this dose?') }}</flux:heading>
+                <flux:text>{{ __('Its history is kept.') }}</flux:text>
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
+                @if ($confirmDoseId)
+                    <flux:button variant="danger" wire:click="removeDose({{ $confirmDoseId }})" data-test="confirm-remove-dose">{{ __('Remove') }}</flux:button>
+                @endif
+            </div>
+        </div>
     </flux:modal>
 </div>

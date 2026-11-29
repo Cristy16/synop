@@ -71,17 +71,20 @@ test('the Expiring soon card lists products near their date', function () {
         ->assertSee('Expired Nov 2');
 });
 
-test('filters by type and hides finished products unless asked', function () {
+test('filters by type, and finished products wait in the folded Used up card', function () {
     Product::factory()->create(['brand' => null, 'name' => 'Lip tint', 'type' => 'makeup']);
     Product::factory()->create(['brand' => null, 'name' => 'Empty toner', 'status' => 'finished']);
 
     Livewire::test('pages::care.products')
         ->assertSee('Lip tint')
         ->assertDontSee('Empty toner')
+        ->assertSeeInOrder(['Used up', '1'])
         ->set('type', 'skincare')
         ->assertDontSee('Lip tint')
-        ->set('showAll', true)
-        ->assertSee('Empty toner');
+        ->toggle('showUsed')
+        ->assertSee('Empty toner')
+        ->set('type', 'makeup')
+        ->assertDontSeeHtml('data-test="used-up"');
 });
 
 test('deleting a product with an expense asks whether to put the money back', function (bool $answer, int $transactions) {

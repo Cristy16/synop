@@ -156,6 +156,17 @@ Done 2026-11-29 (D-069, D-070). Branch `feat/phase-12-finance-ux`.
 - [x] Polish (D-071): Start fresh + Archive at the top of every Finance page; Debts with progress bars, a due chip, an "All square" line and a folded Paid off card; accounts as cards; Overview balance hero
 - [ ] Checked by the owner in a real browser (pop-ups, + button, fresh start steps)
 
+## Phase 13 — Personal Care UX + dropdowns
+
+Done 2026-11-29 (D-072, D-073). Branch `feat/phase-13-care-ux`.
+
+- [x] Dropdowns: every select gets Synop's look (rounded, line border, card background, grey arrow, companion focus)
+- [x] Products as cards (type icon, status and expiry chips, tablets left); type chips; folded Used up card; + button
+- [x] Shorter product form: status chips; dates, details and Finance expense folded, opening when they hold data or an error
+- [x] Routines as Morning / Night tabs with numbered step cards; vitamins tablets bar; styled confirms instead of browser popups
+- [x] Spending: this month by type and the last 6 months as bars
+- [ ] Checked by the owner in a real browser (especially the opened dropdown list on her phone)
+
 ## Later (after MVP)
 
 - [ ] Currency conversion when a user changes currency (exchange rate + convert every money column). Today changing currency only swaps the symbol (D-035).

@@ -20,6 +20,10 @@ new #[Title('Conflict rules')] class extends Component {
     // Ingredient group window. The id is locked against tampering.
     #[Locked]
     public ?int $editingTagId = null;
+
+    /** The rule in the delete confirm. Locked: set only by askDeleteRule(). */
+    #[Locked]
+    public ?int $confirmRuleId = null;
     public string $name = '';
     public string $keywords = '';
 
@@ -84,6 +88,7 @@ new #[Title('Conflict rules')] class extends Component {
     {
         $delete->handle(Auth::user(), IngredientTag::findOrFail($this->editingTagId));
 
+        Flux::modal('confirm-delete-tag')->close();
         Flux::modal('tag-form')->close();
         Flux::toast(text: __('Group deleted.'));
         $this->resetTagForm();
@@ -112,9 +117,22 @@ new #[Title('Conflict rules')] class extends Component {
         $this->reset('tag_a_id', 'tag_b_id', 'scope', 'note');
     }
 
+    /**
+     * Open the styled delete confirm. Another user's rule is a 404 (rule 11).
+     */
+    public function askDeleteRule(int $id): void
+    {
+        $this->confirmRuleId = ConflictRule::findOrFail($id)->id;
+
+        Flux::modal('confirm-delete-rule')->show();
+    }
+
     public function deleteRule(int $id, DeleteConflictRule $delete): void
     {
         $delete->handle(Auth::user(), ConflictRule::findOrFail($id));
+
+        Flux::modal('confirm-delete-rule')->close();
+        $this->confirmRuleId = null;
 
         Flux::toast(text: __('Rule deleted.'));
     }
@@ -143,7 +161,7 @@ new #[Title('Conflict rules')] class extends Component {
                         <span class="text-muted">· {{ __($rule->scope->label()) }}</span>
                         @if ($rule->note)<span class="block text-xs italic text-muted">“{{ $rule->note }}”</span>@endif
                     </div>
-                    <flux:button size="xs" variant="ghost" icon="trash" wire:click="deleteRule({{ $rule->id }})" wire:confirm="{{ __('Delete this rule?') }}" :aria-label="__('Delete rule')" />
+                    <flux:button size="xs" variant="ghost" icon="trash" wire:click="askDeleteRule({{ $rule->id }})" :aria-label="__('Delete rule')" />
                 </li>
             @empty
                 <li class="px-4 py-6 text-sm text-muted">
@@ -184,7 +202,7 @@ new #[Title('Conflict rules')] class extends Component {
             <flux:textarea wire:model="keywords" :label="__('Ingredient names')" :description="__('One per line or separated by commas. A product joins the group when its ingredient list contains any of them.')" rows="5" />
             <div class="flex flex-wrap items-center justify-between gap-3">
                 @if ($editingTagId !== null)
-                    <flux:button variant="danger" wire:click="deleteTag" wire:confirm="{{ __('Delete this group? Rules that use it are deleted too.') }}">{{ __('Delete') }}</flux:button>
+                    <flux:button variant="danger" x-on:click="$flux.modal('confirm-delete-tag').show()" data-test="delete-tag-button">{{ __('Delete') }}</flux:button>
                 @endif
                 <div class="ms-auto flex gap-2">
                     <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
@@ -221,5 +239,31 @@ new #[Title('Conflict rules')] class extends Component {
                 <flux:button type="submit" variant="primary" data-test="save-rule-button">{{ __('Add rule') }}</flux:button>
             </div>
         </form>
+    </flux:modal>
+
+    {{-- Styled delete confirms, not the browser's popup (D-072) --}}
+    <flux:modal name="confirm-delete-rule" class="w-full max-w-sm">
+        <div class="space-y-5">
+            <flux:heading size="lg">{{ __('Delete this rule?') }}</flux:heading>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
+                @if ($confirmRuleId)
+                    <flux:button variant="danger" wire:click="deleteRule({{ $confirmRuleId }})" data-test="confirm-delete-rule">{{ __('Delete') }}</flux:button>
+                @endif
+            </div>
+        </div>
+    </flux:modal>
+
+    <flux:modal name="confirm-delete-tag" class="w-full max-w-sm">
+        <div class="space-y-5">
+            <div class="space-y-2">
+                <flux:heading size="lg">{{ __('Delete this group?') }}</flux:heading>
+                <flux:text>{{ __('Rules that use it are deleted too.') }}</flux:text>
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
+                <flux:button variant="danger" wire:click="deleteTag" data-test="confirm-delete-tag">{{ __('Delete') }}</flux:button>
+            </div>
+        </div>
     </flux:modal>
 </div>
