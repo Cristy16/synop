@@ -128,8 +128,9 @@ test('Finance shows a product\'s expense as "From product"', function () {
         'record_expense' => true, 'account_id' => $this->gcash->id, 'category_id' => $this->care->id,
     ]);
 
-    Livewire::test('pages::finance.transactions')
-        ->assertSee('From product')
+    Livewire::test('pages::finance.transactions')->assertSee('From product');
+
+    Livewire::test('finance.record-transaction')
         ->call('edit', Transaction::sole()->id)
         ->assertSet('editingId', null);
 });

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -24,6 +25,12 @@ new #[Title('Accounts')] class extends Component {
     public string $name = '';
     public string $type = 'cash';
     public string $opening_balance = '';
+
+    #[On('transaction-saved')]
+    public function refreshBalances(): void
+    {
+        // Re-render with the new balances.
+    }
 
     /**
      * @return Collection<int, Account>
@@ -180,4 +187,6 @@ new #[Title('Accounts')] class extends Component {
             </div>
         </form>
     </flux:modal>
+
+    <x-finance.record-button />
 </div>

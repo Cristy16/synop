@@ -3,7 +3,6 @@
 use App\Actions\Finance\CreateDebt;
 use App\Actions\Finance\RecordDebtPayment;
 use App\Enums\DebtStatus;
-use App\Enums\TransactionType;
 use App\Models\Account;
 use App\Models\Contact;
 use App\Models\Debt;
@@ -118,77 +117,6 @@ test('the transactions tab starts on this month and keeps filters in the address
         ->test('pages::finance.transactions')
         ->assertSet('month', '2026-10')
         ->assertSet('type', 'income');
-});
-
-test('an expense can be recorded, edited and deleted', function () {
-    $wallet = Account::factory()->opening(100000)->create(['name' => 'Wallet']);
-    $food = TransactionCategory::factory()->create(['name' => 'Food']);
-
-    $page = Livewire::test('pages::finance.transactions')
-        ->call('create')
-        ->assertSet('account_id', (string) $wallet->id)
-        ->assertSet('occurred_on', '2026-11-19')
-        ->set('form_type', 'expense')
-        ->set('category_id', (string) $food->id)
-        ->set('amount', '250.75')
-        ->set('note', 'Lunch')
-        ->call('save')
-        ->assertHasNoErrors()
-        ->assertSee('Lunch')
-        ->assertSee('−₱250.75');
-
-    $transaction = Transaction::sole();
-    expect($transaction->amount_cents->cents())->toBe(25075);
-
-    $page->call('edit', $transaction->id)
-        ->assertSet('amount', '250.75')
-        ->set('amount', '300')
-        ->call('save')
-        ->assertHasNoErrors();
-    expect($transaction->fresh()->amount_cents->cents())->toBe(30000);
-
-    $page->call('edit', $transaction->id)->call('delete');
-    expect(Transaction::count())->toBe(0);
-});
-
-test('a transfer is recorded with a destination account', function () {
-    $wallet = Account::factory()->create(['name' => 'Wallet']);
-    $gcash = Account::factory()->create(['name' => 'GCash']);
-
-    Livewire::test('pages::finance.transactions')
-        ->call('create')
-        ->set('form_type', 'transfer')
-        ->set('account_id', (string) $wallet->id)
-        ->set('to_account_id', (string) $gcash->id)
-        ->set('amount', '1,000')
-        ->call('save')
-        ->assertHasNoErrors()
-        ->assertSee('Wallet → GCash');
-
-    expect(Transaction::sole()->type)->toBe(TransactionType::Transfer);
-});
-
-test('transaction errors land on the form, not the filters', function () {
-    Account::factory()->create();
-
-    Livewire::test('pages::finance.transactions')
-        ->call('create')
-        ->set('form_type', 'expense')
-        ->set('amount', '0')
-        ->call('save')
-        ->assertHasErrors(['category_id'])
-        ->assertHasNoErrors(['type']);
-});
-
-test('a debt\'s transaction opens no edit window', function () {
-    $wallet = Account::factory()->create();
-    $ben = Contact::factory()->create();
-    app(CreateDebt::class)->handle($this->user, ['contact_id' => $ben->id, 'direction' => 'owed_to_me', 'principal' => '100', 'account_id' => $wallet->id, 'started_on' => '2026-11-10']);
-
-    Livewire::test('pages::finance.transactions')
-        ->assertSee('From debt')
-        ->call('edit', Transaction::sole()->id)
-        ->assertSet('editingId', null);
 });
 
 // Debts
@@ -332,7 +260,7 @@ test('another user\'s ids return 404 from every Finance page action', function (
         ->and(DebtPayment::count())->toBe(1);
 })->with([
     ['pages::finance.accounts', 'edit'],
-    ['pages::finance.transactions', 'edit'],
+    ['finance.record-transaction', 'edit'],
     ['pages::finance.debts', 'editContact'],
     ['pages::finance.debts', 'askDeleteContact'],
     ['pages::finance.debts', 'createDebt'],
@@ -361,7 +289,7 @@ test('locked ids can\'t be changed from the browser', function (string $page, st
     Livewire::test($page)->set($property, 1);
 })->with([
     ['pages::finance.accounts', 'editingId'],
-    ['pages::finance.transactions', 'editingId'],
+    ['finance.record-transaction', 'editingId'],
     ['pages::finance.debts', 'editingContactId'],
     ['pages::finance.debts', 'editingDebtId'],
     ['pages::finance.debts', 'deletingContactId'],

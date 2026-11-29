@@ -605,4 +605,5 @@ new #[Title('Debts')] class extends Component {
     </flux:modal>
 
     <livewire:finance.record-payment />
+    <x-finance.record-button />
 </div>

@@ -61,6 +61,7 @@ new #[Title('Finance')] class extends Component {
     }
 
     #[On('debt-paid')]
+    #[On('transaction-saved')]
     public function refreshAfterPayment(): void
     {
         // Re-render with the new figures.
@@ -124,4 +125,5 @@ new #[Title('Finance')] class extends Component {
     </div>
 
     <livewire:finance.record-payment />
+    <x-finance.record-button />
 </div>
