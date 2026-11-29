@@ -25,7 +25,14 @@ class WantBookkeeping
      */
     public function recordExpense(Want $want, int $accountId, int $categoryId): void
     {
-        $transaction = $this->expenseOf($want) ?? new Transaction;
+        $existing = $this->expenseOf($want);
+
+        // Bought before a fresh start: the expense is archived history (D-070).
+        if ($existing?->isArchived()) {
+            return;
+        }
+
+        $transaction = $existing ?? new Transaction;
         $transaction->user_id = $want->user_id;
         $transaction->type = TransactionType::Expense;
         $transaction->account_id = $accountId;
@@ -46,7 +53,7 @@ class WantBookkeeping
     {
         $transaction = $this->expenseOf($want);
 
-        if ($transaction === null || $want->price_cents === null || $want->bought_on === null) {
+        if ($transaction === null || $transaction->isArchived() || $want->price_cents === null || $want->bought_on === null) {
             return;
         }
 

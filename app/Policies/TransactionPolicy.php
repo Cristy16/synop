@@ -40,6 +40,11 @@ class TransactionPolicy
             return $owns;
         }
 
+        // A fresh start's archive is history: frozen (D-070).
+        if ($transaction->isArchived()) {
+            return Response::deny(__('This transaction is in your archive, so it can\'t be changed.'));
+        }
+
         return $transaction->hasSource()
             ? Response::deny(__('This transaction was made by a :source. Change the :source instead.', [
                 'source' => str_replace('_', ' ', (string) $transaction->source_type),

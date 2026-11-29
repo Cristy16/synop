@@ -144,6 +144,17 @@ Done 2026-11-28 (D-064 to D-066).
 - [x] Adding in a pop-up from a round + button: When chips, time, priority chips and Repeat in one form shared with Edit (D-068)
 - [x] Landing page simplified to one centered screen (D-067)
 
+## Phase 12 — Finance UX + Fresh start
+
+Done 2026-11-29 (D-069, D-070). Branch `feat/phase-12-finance-ux`.
+
+- [x] Record window: round + button on every Finance page; Expense / Income / Transfer, big amount, category and account chips (with balances), Today / Yesterday / Date
+- [x] Overview: This month (in, out, net, top 3 categories) and Recent 5
+- [x] Transactions: grouped by day with each day's net, month switcher with in/out, filters behind one Filter button
+- [x] Styled delete confirms for accounts, debts and payments; All / Owed to me / I owe chips on Debts
+- [x] Fresh start: type real amounts, keep or archive each unpaid debt, Archive page, undo the latest
+- [ ] Checked by the owner in a real browser (pop-ups, + button, fresh start steps)
+
 ## Later (after MVP)
 
 - [ ] Currency conversion when a user changes currency (exchange rate + convert every money column). Today changing currency only swaps the symbol (D-035).

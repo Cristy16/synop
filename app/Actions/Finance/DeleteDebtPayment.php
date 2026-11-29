@@ -26,7 +26,9 @@ class DeleteDebtPayment
         DB::transaction(function () use ($user, $payment) {
             $at = now()->startOfSecond();
 
+            // A payment from before a fresh start keeps its archived transaction (D-070).
             Transaction::forUser($user)->where('source_type', 'debt_payment')->where('source_id', $payment->id)
+                ->whereNull('finance_archive_id')
                 ->update(['deleted_at' => $at]);
             DebtPayment::forUser($user)->whereKey($payment->id)->update(['deleted_at' => $at]);
             $payment->deleted_at = $at;

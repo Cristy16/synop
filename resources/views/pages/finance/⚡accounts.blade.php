@@ -205,5 +205,14 @@ new #[Title('Accounts')] class extends Component {
         </div>
     </flux:modal>
 
+    {{-- Fresh start (D-070) --}}
+    <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 text-sm text-muted" data-test="fresh-start-links">
+        <span>{{ __('Records getting messy?') }}</span>
+        <button type="button" x-on:click="Livewire.dispatch('start-fresh')" class="font-bold underline hover:text-zinc-800 dark:hover:text-white" data-test="start-fresh-button">{{ __('Start fresh…') }}</button>
+        <span aria-hidden="true">·</span>
+        <a href="{{ route('finance.archive') }}" wire:navigate class="font-bold underline hover:text-zinc-800 dark:hover:text-white" data-test="archive-link">{{ __('Archive') }}</a>
+    </div>
+
+    <livewire:finance.fresh-start />
     <x-finance.record-button />
 </div>

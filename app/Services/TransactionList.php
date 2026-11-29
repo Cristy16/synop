@@ -11,13 +11,16 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The Transactions tab: one month at a time, with optional filters. Read-only.
+ *
+ * Shows current transactions only; pass `archive` (an archive id) to read one
+ * fresh start's archive instead (D-070).
  */
 class TransactionList
 {
     public const PER_PAGE = 50;
 
     /**
-     * @param  array{month?: string|null, account_id?: int|string|null, type?: string|null, category_id?: int|string|null}  $filters
+     * @param  array{month?: string|null, account_id?: int|string|null, type?: string|null, category_id?: int|string|null, archive?: int|null}  $filters
      * @return LengthAwarePaginator<int, Transaction>
      */
     public function for(User $user, array $filters, int $page = 1): LengthAwarePaginator
@@ -26,9 +29,11 @@ class TransactionList
         $accountId = (int) ($filters['account_id'] ?? 0);
         $type = TransactionType::tryFrom((string) ($filters['type'] ?? ''));
         $categoryId = (int) ($filters['category_id'] ?? 0);
+        $archiveId = $filters['archive'] ?? null;
 
         return Transaction::forUser($user)
             ->with(['account', 'toAccount', 'category'])
+            ->when($archiveId === null, fn (Builder $q) => $q->whereNull('finance_archive_id'), fn (Builder $q) => $q->where('finance_archive_id', $archiveId))
             // whereDate: works the same on MySQL DATE columns and SQLite text dates.
             ->whereDate('occurred_on', '>=', $from)
             ->whereDate('occurred_on', '<=', $to)

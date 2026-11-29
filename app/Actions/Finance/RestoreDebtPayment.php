@@ -47,6 +47,7 @@ class RestoreDebtPayment
             $at = $payment->getRawOriginal('deleted_at');
             Transaction::forUser($user)->onlyTrashed()
                 ->where('source_type', 'debt_payment')->where('source_id', $payment->id)->where('deleted_at', $at)
+                ->whereNull('finance_archive_id')
                 ->update(['deleted_at' => null]);
             $payment->restore();
 

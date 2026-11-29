@@ -45,6 +45,11 @@ class ProductBookkeeping
     {
         $transaction = $this->expenseOf($product);
 
+        // Bought before a fresh start: the expense is archived history (D-070).
+        if ($transaction?->isArchived()) {
+            return;
+        }
+
         if ($expense === null || $product->price_cents === null || $product->purchased_on === null) {
             $transaction?->delete();
 

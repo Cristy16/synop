@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
  * One month's money in and out, and where it went (D-069). Read-only.
  *
  * Only income and expense count: debts and transfers are neither (DATABASE §3.2).
+ * By default archived transactions count too: a fresh start resets balances, not
+ * what was really spent (D-070). The Transactions tab asks for CURRENT, to match its list.
  * Sums are done in SQL, in whole centavos (rule 2). Months are the user's
  * local months, read from `occurred_on` (rule 9).
  */
@@ -20,13 +22,20 @@ class MonthSummary
 {
     public const TOP = 3;
 
+    /** Every transaction, archived or not. */
+    public const ALL = 'all';
+
+    /** Only transactions since the last fresh start. */
+    public const CURRENT = 'current';
+
     public function __construct(private TransactionList $list) {}
 
     /**
      * @param  string|null  $month  "2026-11"; this month when missing or invalid
+     * @param  self::ALL|self::CURRENT|int  $book  or one archive's id
      * @return array{month: string, in: Money, out: Money, net: Money, top: list<array{name: string, amount: Money}>}
      */
-    public function for(User $user, ?string $month = null): array
+    public function for(User $user, ?string $month = null, string|int $book = self::ALL): array
     {
         $month = $this->list->month($user, $month);
         $start = CarbonImmutable::createFromFormat('!Y-m', $month);
@@ -35,7 +44,9 @@ class MonthSummary
 
         $inMonth = fn () => Transaction::forUser($user)
             ->whereDate('occurred_on', '>=', $from)
-            ->whereDate('occurred_on', '<=', $to);
+            ->whereDate('occurred_on', '<=', $to)
+            ->when($book === self::CURRENT, fn ($q) => $q->whereNull('finance_archive_id'))
+            ->when(is_int($book), fn ($q) => $q->where('finance_archive_id', $book));
 
         $totals = $inMonth()
             ->whereIn('type', [TransactionType::Income->value, TransactionType::Expense->value])

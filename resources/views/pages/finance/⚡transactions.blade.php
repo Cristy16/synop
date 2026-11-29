@@ -87,7 +87,8 @@ new #[Title('Transactions')] class extends Component {
     #[Computed]
     public function summary(): array
     {
-        return app(MonthSummary::class)->for(Auth::user(), $this->month);
+        // Only current transactions, to match the list below (D-070).
+        return app(MonthSummary::class)->for(Auth::user(), $this->month, MonthSummary::CURRENT);
     }
 
     /**

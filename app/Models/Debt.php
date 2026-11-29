@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\MoneyCast;
 use App\Enums\DebtDirection;
 use App\Enums\DebtStatus;
+use App\Models\Concerns\Archivable;
 use App\Models\Concerns\BelongsToUser;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Money|null $installment_cents
  * @property DebtStatus $status
  * @property CarbonImmutable|null $settled_at
+ * @property int|null $finance_archive_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
@@ -41,7 +43,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Debt extends Model
 {
     /** @use HasFactory<DebtFactory> */
-    use BelongsToUser, HasFactory, SoftDeletes;
+    use Archivable, BelongsToUser, HasFactory, SoftDeletes;
 
     /**
      * @var array<string, mixed>
@@ -63,6 +65,7 @@ class Debt extends Model
             'started_on' => 'date',
             'due_on' => 'date',
             'settled_at' => 'datetime',
+            'finance_archive_id' => 'integer',
         ];
     }
 

@@ -105,6 +105,12 @@ new class extends Component {
 
         $this->resetForm();
 
+        if ($transaction->isArchived()) {
+            Flux::toast(text: __('This one is in your archive, so it can\'t be changed.'));
+
+            return;
+        }
+
         if ($transaction->hasSource()) {
             Flux::toast(text: match ($transaction->source_type) {
                 'product' => __('This one was made by a product. Change it in Personal Care.'),

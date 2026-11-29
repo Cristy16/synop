@@ -36,7 +36,12 @@ class ChangeWantStatus
 
         return DB::transaction(function () use ($want, $status) {
             if ($want->status === WantStatus::Bought) {
-                $this->books->expenseOf($want)?->delete();
+                $expense = $this->books->expenseOf($want);
+
+                // An archived expense stays as history (D-070).
+                if ($expense !== null && ! $expense->isArchived()) {
+                    $expense->delete();
+                }
                 $want->bought_on = null;
             }
 

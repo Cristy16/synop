@@ -61,7 +61,10 @@ class AccountBalances
         $ids = array_keys($openings);
 
         // Money leaving or entering through account_id: + for income/debt_in, − for everything else.
+        // Archived transactions are history before a fresh start (D-070): the opening
+        // balance already holds the real amount from that day.
         $own = Transaction::forUser($user)
+            ->whereNull('finance_archive_id')
             ->whereIn('account_id', $ids)
             ->groupBy('account_id')
             ->selectRaw(
@@ -73,6 +76,7 @@ class AccountBalances
 
         // Transfers arriving through to_account_id.
         $transfersIn = Transaction::forUser($user)
+            ->whereNull('finance_archive_id')
             ->where('type', TransactionType::Transfer->value)
             ->whereIn('to_account_id', $ids)
             ->groupBy('to_account_id')

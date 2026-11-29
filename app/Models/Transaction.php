@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $note
  * @property string|null $source_type
  * @property int|null $source_id
+ * @property int|null $finance_archive_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
@@ -53,6 +54,7 @@ class Transaction extends Model
             'amount_cents' => MoneyCast::class,
             'occurred_on' => 'date',
             'source_id' => 'integer',
+            'finance_archive_id' => 'integer',
         ];
     }
 
@@ -97,5 +99,14 @@ class Transaction extends Model
     public function hasSource(): bool
     {
         return $this->source_type !== null;
+    }
+
+    /**
+     * Moved into the archive by a fresh start (D-070): kept as history, never changed,
+     * and left out of balances and the Transactions tab. Spending history still counts it.
+     */
+    public function isArchived(): bool
+    {
+        return $this->finance_archive_id !== null;
     }
 }

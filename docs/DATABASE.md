@@ -46,6 +46,8 @@ Used only where the user may want to restore data, or where deleting would break
 
 Everything else is hard-deleted. Finished/discarded products use `status`, dropped wants use `status`, old semesters use `archived_at` — these are states, not deletions.
 
+**Finance archive (D-070).** A fresh start stamps `finance_archive_id` on transactions and debts. That isn't a delete: archived rows are read-only history (see `finance_archives`, §3.4).
+
 > **Soft delete** (learning note): instead of removing the row, Laravel fills a `deleted_at` column and hides the row from normal queries. `restore()` brings it back.
 
 ### 1.5 Other conventions
@@ -211,9 +213,10 @@ Un-ticking an item deletes its log row. These rows are the PRD's "usage logs". M
 | note | VARCHAR(255), N | |
 | source_type | VARCHAR(40), N | Morph alias: `product`, `debt`, `debt_payment`, `want` |
 | source_id | BIGINT, N | |
+| finance_archive_id | FK → finance_archives, N, restrict | Set by a fresh start (D-070). Archived = history: left out of balances and the Transactions tab, never edited |
 | deleted_at | TIMESTAMP, N | Soft delete |
 
-Indexes: (`user_id`, `occurred_on`); (`account_id`); (`to_account_id`); (`source_type`, `source_id`); (`user_id`, `category_id`, `occurred_on`) for monthly spending.
+Indexes: (`user_id`, `occurred_on`); (`user_id`, `finance_archive_id`); (`account_id`); (`to_account_id`); (`source_type`, `source_id`); (`user_id`, `category_id`, `occurred_on`) for monthly spending.
 
 **Debt types.** Money lent or borrowed is expected to come back, so it is **not** income or spending — but it does change how much money you have right now. So debts get their own two types:
 
@@ -300,9 +303,10 @@ Index: unique (`user_id`, `kind`, `name`). A default set is created when the use
 | installment_cents | BIGINT, N | Installment debts only: amount due per occurrence of its `schedule_rule` |
 | status | VARCHAR(20) | `open` · `settled` |
 | settled_at | TIMESTAMP, N | |
+| finance_archive_id | FK → finance_archives, N, restrict | Set by a fresh start (D-070). Hidden from every query by a global scope (`Archivable`); `Debt::withArchived()` lifts it |
 | deleted_at | TIMESTAMP, N | Soft delete |
 
-Indexes: (`user_id`, `status`, `due_on`) for "Payments due"; (`contact_id`).
+Indexes: (`user_id`, `status`, `due_on`) for "Payments due"; (`contact_id`); (`user_id`, `finance_archive_id`).
 
 **Remaining** = `principal_cents` − sum of its `debt_payments.amount_cents`. Computed, not stored. When it reaches 0 the Action sets `status=settled`, `settled_at`, and completes the linked task.
 
@@ -325,7 +329,25 @@ Indexes: (`user_id`, `status`, `due_on`) for "Payments due"; (`contact_id`).
 | note | VARCHAR(255), N | |
 | deleted_at | TIMESTAMP, N | Soft delete |
 
-Index: (`debt_id`). Each payment creates exactly one `transaction` with `source = debt_payment` (`debt_in` for `owed_to_me`, `debt_out` for `i_owe`). Deleting/restoring a payment does the same to its transaction.
+Index: (`debt_id`). Each payment creates exactly one `transaction` with `source = debt_payment` (`debt_in` for `owed_to_me`, `debt_out` for `i_owe`). Deleting/restoring a payment does the same to its transaction, unless that transaction is archived.
+
+#### `finance_archives` — fresh starts (D-070)
+| Column | Type | Notes |
+|---|---|---|
+| id | BIGINT | |
+| user_id | FK | |
+| started_on | DATE | The user's local date of the fresh start |
+| note | VARCHAR(255), N | |
+| snapshot | JSON | Per account: id, name, opening before, balance before, real amount typed. Totals before (balance, owed to me, I owe). Counts of archived transactions and debts |
+| created_at, updated_at | TIMESTAMP | |
+
+Index: (`user_id`, `started_on`).
+
+**Fresh start** (`StartFresh`, one DB transaction): every current transaction (deleted ones too) and every settled debt, plus each open debt the user didn't keep, get the new `finance_archive_id`. Each account's `opening_balance_cents` becomes the real amount typed, so balance = real amount + records since. An archived open debt's task is removed.
+
+**Archived rows are frozen.** The Transaction and Debt policies refuse update/delete, and the bookkeeping helpers (debts, products, wants) leave an archived transaction alone. Spending history (Overview's "This month", Wants advice) still counts archived transactions; balances and the Transactions tab don't. A kept debt carries on: its remaining amount comes from `debt_payments`, which aren't archived.
+
+**Undo** (`UndoFreshStart`): only the latest archive. Openings go back (opening now − real + opening before, so later manual changes stay), the archive ids are cleared, debt tasks are synced again, and the archive row is deleted.
 
 ### 3.5 Personal Care
 

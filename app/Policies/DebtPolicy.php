@@ -19,12 +19,28 @@ class DebtPolicy
 
     public function update(User $user, Debt $debt): Response
     {
-        return $this->owns($user, $debt);
+        return $this->ownsAndCurrent($user, $debt);
     }
 
     public function delete(User $user, Debt $debt): Response
     {
-        return $this->owns($user, $debt);
+        return $this->ownsAndCurrent($user, $debt);
+    }
+
+    /**
+     * An archived debt is history: frozen (D-070).
+     */
+    private function ownsAndCurrent(User $user, Debt $debt): Response
+    {
+        $owns = $this->owns($user, $debt);
+
+        if ($owns->denied()) {
+            return $owns;
+        }
+
+        return $debt->isArchived()
+            ? Response::deny(__('This debt is in your archive, so it can\'t be changed.'))
+            : Response::allow();
     }
 
     public function restore(User $user, Debt $debt): Response

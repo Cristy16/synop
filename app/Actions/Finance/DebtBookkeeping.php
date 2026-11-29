@@ -112,6 +112,12 @@ class DebtBookkeeping
     {
         $transaction = $this->transactionsOf($debt->user_id, 'debt', $debt->id)->first();
 
+        // A debt kept through a fresh start: its principal is archived history, and the
+        // opening balance already holds the real amount (D-070). Leave it alone.
+        if ($transaction?->isArchived()) {
+            return;
+        }
+
         if ($debt->account_id === null) {
             $transaction?->delete();
 
@@ -185,6 +191,13 @@ class DebtBookkeeping
         $next = $debt->installment_cents === null ? null : $this->plans->nextDue($debt);
         $dueOn = $debt->installment_cents === null ? $debt->due_on?->toDateString() : $next?->date;
 
+        // An unpaid debt moved into the archive needs no reminder (D-070). Undo brings it back.
+        if ($debt->isArchived() && ! $debt->isSettled()) {
+            $task?->delete();
+
+            return;
+        }
+
         if ($debt->trashed() || $dueOn === null) {
             // A settled installment debt has no next date but keeps its completed task.
             if ($debt->trashed() || $debt->installment_cents === null || ! $debt->isSettled() || $task === null) {
@@ -220,8 +233,9 @@ class DebtBookkeeping
     {
         $paymentIds = DebtPayment::forUser($debt->user_id)->where('debt_id', $debt->id)->pluck('id');
 
-        $this->transactionsOf($debt->user_id, 'debt_payment', $paymentIds->all())->update(['deleted_at' => $at]);
-        $this->transactionsOf($debt->user_id, 'debt', $debt->id)->update(['deleted_at' => $at]);
+        // Archived transactions stay as they are (D-070).
+        $this->transactionsOf($debt->user_id, 'debt_payment', $paymentIds->all())->whereNull('finance_archive_id')->update(['deleted_at' => $at]);
+        $this->transactionsOf($debt->user_id, 'debt', $debt->id)->whereNull('finance_archive_id')->update(['deleted_at' => $at]);
         DebtPayment::forUser($debt->user_id)->whereKey($paymentIds)->update(['deleted_at' => $at]);
         Debt::forUser($debt->user_id)->whereKey($debt->id)->update(['deleted_at' => $at]);
 
@@ -243,8 +257,8 @@ class DebtBookkeeping
             ->pluck('id');
 
         DebtPayment::forUser($debt->user_id)->onlyTrashed()->whereKey($paymentIds)->update(['deleted_at' => null]);
-        $this->transactionsOf($debt->user_id, 'debt_payment', $paymentIds->all(), onlyTrashed: true)->where('deleted_at', $at)->update(['deleted_at' => null]);
-        $this->transactionsOf($debt->user_id, 'debt', $debt->id, onlyTrashed: true)->where('deleted_at', $at)->update(['deleted_at' => null]);
+        $this->transactionsOf($debt->user_id, 'debt_payment', $paymentIds->all(), onlyTrashed: true)->whereNull('finance_archive_id')->where('deleted_at', $at)->update(['deleted_at' => null]);
+        $this->transactionsOf($debt->user_id, 'debt', $debt->id, onlyTrashed: true)->whereNull('finance_archive_id')->where('deleted_at', $at)->update(['deleted_at' => null]);
 
         $debt->restore();
         $this->refresh($debt);

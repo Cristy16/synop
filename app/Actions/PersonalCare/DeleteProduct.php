@@ -31,7 +31,8 @@ class DeleteProduct
             $at = now()->startOfSecond();
             $expense = $this->books->expenseOf($product);
 
-            if ($expense !== null) {
+            // An archived expense stays as history (D-070).
+            if ($expense !== null && ! $expense->isArchived()) {
                 Transaction::forUser($user)->whereKey($expense->id)->update($putMoneyBack
                     ? ['deleted_at' => $at]
                     : ['source_type' => null, 'source_id' => null]);
