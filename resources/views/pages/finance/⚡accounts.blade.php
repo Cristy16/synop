@@ -121,7 +121,7 @@ new #[Title('Accounts')] class extends Component {
 <div class="mx-auto w-full max-w-3xl space-y-6 pb-24">
     <x-finance.tabs current="finance.accounts" />
 
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <flux:text class="text-sm">{{ __('Total') }}</flux:text>
             <div class="mt-1 text-4xl font-black tabular-nums" data-test="accounts-total">
@@ -141,7 +141,7 @@ new #[Title('Accounts')] class extends Component {
             @foreach ($this->accounts as $account)
                 @php $balance = $this->balances[$account->id] ?? Money::zero(); @endphp
                 <li wire:key="account-{{ $account->id }}">
-                    <button type="button" wire:click="edit({{ $account->id }})" class="ink-card flex w-full items-center gap-4 p-4 text-start transition hover:-translate-y-0.5" data-test="account-card">
+                    <button type="button" wire:click="edit({{ $account->id }})" class="ink-card ink-card-link flex w-full items-center gap-4 p-4 text-start" data-test="account-card">
                         <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-ink dark:text-paper">
                             <flux:icon :name="$account->type->icon()" class="size-6" data-test="account-icon-{{ $account->type->value }}" />
                         </span>

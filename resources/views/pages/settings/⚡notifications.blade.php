@@ -147,7 +147,7 @@ new #[Title('Notifications')] class extends Component {
                 @endif
 
                 {{-- Personal Care reminders (D-075) --}}
-                <div class="space-y-4 rounded-2xl border-2 border-line p-4" data-test="care-reminder-settings">
+                <div class="space-y-4 ink-panel" data-test="care-reminder-settings">
                     <flux:switch wire:model="care_reminders" :label="__('Vitamin & routine reminders')"
                         :description="__('At each dose time and the routine times you set in Personal Care. Shows the product name.')" data-test="care-reminders-switch" />
                     <flux:switch wire:model="care_alerts" :label="__('Running low & expiring')"

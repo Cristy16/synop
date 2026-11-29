@@ -156,6 +156,33 @@
     }
 }
 
+/*
+ * D-077: a whole card you tap to open (with ink-card). The border turns the accent
+ * colour on hover and keyboard focus, and the card presses in a little on tap.
+ * It never lifts or changes size.
+ */
+@utility ink-card-link {
+    transition: border-color 150ms, transform 100ms;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--c-accent);
+        outline: none;
+    }
+
+    &:active {
+        transform: scale(0.99);
+    }
+}
+
+/* D-077: a panel inside a form or card (repeat options, a plan, a summary). */
+@utility ink-panel {
+    border-radius: 1rem;
+    border: 2px solid var(--c-line);
+    padding: 1rem;
+}
+
 @utility ink-chip {
     display: inline-flex;
     align-items: center;

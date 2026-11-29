@@ -171,7 +171,7 @@ new class extends Component {
                 <flux:error name="keep" />
             @else
                 @php $m = $this->moving; @endphp
-                <div class="space-y-2 rounded-2xl border-2 border-line p-4 text-sm" data-test="fresh-summary">
+                <div class="space-y-2 ink-panel text-sm" data-test="fresh-summary">
                     <p>{{ trans_choice(':count transaction goes to the archive.|:count transactions go to the archive.', $m['transactions']) }}</p>
                     @if ($m['paid'] > 0)
                         <p>{{ trans_choice(':count paid-off debt goes too.|:count paid-off debts go too.', $m['paid']) }}</p>

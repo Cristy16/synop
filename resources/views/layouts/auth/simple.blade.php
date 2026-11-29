@@ -26,7 +26,7 @@
                     <x-companion size="lg" />
                 </div>
 
-                <div class="mt-5 flex w-full flex-col gap-6 rounded-3xl border-2 border-ink/85 bg-card p-6 shadow-sm dark:border-line">
+                <div class="mt-5 flex w-full flex-col gap-6 ink-card p-6 shadow-sm">
                     {{ $slot }}
                 </div>
             </div>

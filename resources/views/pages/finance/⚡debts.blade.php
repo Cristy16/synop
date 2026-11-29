@@ -691,7 +691,7 @@ new #[Title('Debts')] class extends Component {
                 </flux:radio.group>
 
                 @if ($plan === 'installments')
-                    <div class="space-y-4 rounded-2xl border-2 border-line p-4" data-test="plan-section">
+                    <div class="space-y-4 ink-panel" data-test="plan-section">
                         <flux:input wire:model.live.blur="installment" :label="__('Each payment')" inputmode="decimal" placeholder="0.00" />
 
                         <flux:select wire:model.live="plan_frequency" :label="__('How often')">

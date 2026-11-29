@@ -434,7 +434,7 @@ new #[Title('Tasks')] class extends Component {
 
             {{-- Repeat (not for tasks made by a debt or activity) --}}
             @if ($adding || $this->editing?->source_type === null)
-                <div class="space-y-4 rounded-2xl border-2 border-line p-4" data-test="repeat-section">
+                <div class="space-y-4 ink-panel" data-test="repeat-section">
                     <flux:select wire:model.live="repeat_frequency" :label="__('Repeat')">
                         <flux:select.option value="">{{ __('Doesn\'t repeat') }}</flux:select.option>
                         @foreach (Frequency::cases() as $option)

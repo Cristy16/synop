@@ -373,7 +373,7 @@ new #[Title('Personal Care')] class extends Component {
             @foreach ($this->products as $product)
                 @php $expiry = $expiryLabel($product); @endphp
                 <li wire:key="product-{{ $product->id }}">
-                    <button type="button" wire:click="edit({{ $product->id }})" class="ink-card flex h-full w-full items-start gap-3 p-4 text-start transition hover:-translate-y-0.5" data-test="product-card">
+                    <button type="button" wire:click="edit({{ $product->id }})" class="ink-card ink-card-link flex h-full w-full items-start gap-3 p-4 text-start" data-test="product-card">
                         <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-ink dark:text-paper">
                             <flux:icon :name="$product->type->icon()" class="size-5" data-test="product-icon-{{ $product->type->value }}" />
                         </span>

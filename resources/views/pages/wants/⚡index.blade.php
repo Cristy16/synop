@@ -502,7 +502,7 @@ new #[Title('Wants')] class extends Component {
             @if ($editingId !== null && $this->wants->firstWhere('id', $editingId)?->status === WantStatus::Wanted)
                 {{-- Should I buy it? (PHP works out every figure; the AI only explains — D-027, D-051) --}}
                 @php $analysis = $this->analysis; @endphp
-                <section class="space-y-2 rounded-2xl border-2 border-line p-3" data-test="advisor">
+                <section class="space-y-2 ink-panel" data-test="advisor">
                     <div class="flex items-center justify-between gap-2">
                         <flux:heading size="sm">{{ __('Should I buy it?') }}</flux:heading>
                         <flux:button size="sm" icon="sparkles" wire:click="analyze" data-test="analyze-button">{{ $analysis ? __('Check again') : __('Check') }}</flux:button>
