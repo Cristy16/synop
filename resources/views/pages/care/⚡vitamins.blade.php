@@ -28,6 +28,8 @@ new #[Title('Vitamins')] class extends Component {
     public string $dose_time = '08:00';
     public string $units = '1';
     public string $meal_note = '';
+    /** Push a reminder at the dose time (D-075). */
+    public bool $remind = true;
     public string $frequency = 'daily';
     public string $interval = '2';
     /** @var list<string> */
@@ -92,6 +94,7 @@ new #[Title('Vitamins')] class extends Component {
         $this->dose_time = substr($dose->dose_time, 0, 5);
         $this->units = (string) $dose->units;
         $this->meal_note = $dose->meal_note ?? '';
+        $this->remind = $dose->remind;
 
         if ($rule !== null) {
             $this->frequency = $rule->frequency->value;
@@ -114,6 +117,7 @@ new #[Title('Vitamins')] class extends Component {
             'dose_time' => $this->dose_time,
             'units' => $this->units,
             'meal_note' => $this->meal_note,
+            'remind' => $this->remind,
             'frequency' => $this->frequency,
             'interval' => $frequency === Frequency::EveryNDays ? $this->interval : null,
             'weekdays' => $frequency === Frequency::Weekly ? array_map('intval', $this->weekdays) : null,
@@ -179,7 +183,7 @@ new #[Title('Vitamins')] class extends Component {
     private function resetDoseForm(): void
     {
         $this->resetValidation();
-        $this->reset('productId', 'editingDoseId', 'dose_time', 'units', 'meal_note', 'frequency', 'interval', 'weekdays', 'day_of_month');
+        $this->reset('productId', 'editingDoseId', 'dose_time', 'units', 'meal_note', 'remind', 'frequency', 'interval', 'weekdays', 'day_of_month');
     }
 }; ?>
 
@@ -230,6 +234,7 @@ new #[Title('Vitamins')] class extends Component {
                             <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
                                 <span>↻ {{ $rule?->summary() ?? __('Not scheduled') }}</span>
                                 @if ($dose->meal_note)<span>· {{ $dose->meal_note }}</span>@endif
+                                @if ($dose->remind)<span class="inline-flex items-center gap-0.5" data-test="dose-reminder-on"><flux:icon name="bell" variant="micro" />{{ __('Reminder') }}</span>@endif
                             </span>
                         </button>
                         <flux:button size="xs" variant="ghost" icon="trash" wire:click="askRemoveDose({{ $dose->id }})" :aria-label="__('Remove dose')" />
@@ -253,10 +258,11 @@ new #[Title('Vitamins')] class extends Component {
         <form wire:submit="saveDose" class="space-y-5">
             <flux:heading size="lg">{{ $editingDoseId === null ? __('Add a dose time') : __('Edit dose') }}</flux:heading>
 
-            <div class="grid grid-cols-2 gap-3">
-                <flux:input wire:model="dose_time" type="time" :label="__('Time')" required />
-                <flux:input wire:model="units" type="number" min="1" max="20" :label="__('Tablets')" />
-            </div>
+            {{-- Alarm-clock time (D-076) and its reminder (D-075) --}}
+            <x-time-picker wire:model="dose_time" :label="__('Time')" />
+            <flux:switch wire:model="remind" :label="__('Remind me at this time')" align="left" data-test="dose-remind" />
+
+            <flux:input wire:model="units" type="number" min="1" max="20" :label="__('Tablets')" />
             <flux:input wire:model="meal_note" :label="__('With meals')" :placeholder="__('Optional, e.g. after breakfast')" />
 
             <flux:select wire:model.live="frequency" :label="__('How often')">

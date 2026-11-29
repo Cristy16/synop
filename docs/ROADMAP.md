@@ -168,6 +168,16 @@ Done 2026-11-29 (D-072, D-073). Branch `feat/phase-13-care-ux`.
 - [x] Section cards instead of pill tabs in Personal Care, Finance and School (D-074)
 - [ ] Checked by the owner in a real browser (especially the opened dropdown list on her phone)
 
+## Phase 14 — Personal Care reminders
+
+Done 2026-11-29 (D-075, D-076). Branch `feat/phase-14-care-reminders`.
+
+- [x] Reminder pushes: vitamin doses at their time, Morning / Night routines at a set time, a daily running-low / expiring alert
+- [x] Alarm style: stays on screen, vibrates; Done and Snooze 10 min buttons (Android) via signed links
+- [x] Alarm-clock time picker for dose times, routine reminders and the morning summary time
+- [x] Settings → Notifications: reminder and alert switches
+- [ ] Checked by the owner on her phone. Needs `php artisan schedule:work` running locally (it already runs the morning summary)
+
 ## Later (after MVP)
 
 - [ ] Currency conversion when a user changes currency (exchange rate + convert every money column). Today changing currency only swaps the symbol (D-035).

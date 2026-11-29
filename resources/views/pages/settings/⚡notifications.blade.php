@@ -13,12 +13,16 @@ use Livewire\Component;
 new #[Title('Notifications')] class extends Component {
     public bool $morning_summary_enabled = false;
     public string $morning_summary_time = '07:00';
+    public bool $care_reminders = true;
+    public bool $care_alerts = true;
 
     public function mount(): void
     {
         $user = Auth::user();
         $this->morning_summary_enabled = $user->morning_summary_time !== null;
         $this->morning_summary_time = $user->morning_summary_time !== null ? substr($user->morning_summary_time, 0, 5) : '07:00';
+        $this->care_reminders = $user->care_reminders;
+        $this->care_alerts = $user->care_alerts;
     }
 
     #[Computed]
@@ -33,6 +37,8 @@ new #[Title('Notifications')] class extends Component {
         $update->handle(Auth::user(), [
             'morning_summary_enabled' => $this->morning_summary_enabled,
             'morning_summary_time' => $this->morning_summary_time,
+            'care_reminders' => $this->care_reminders,
+            'care_alerts' => $this->care_alerts,
         ]);
         Flux::toast(__('Saved.'), variant: 'success');
     }
@@ -137,8 +143,19 @@ new #[Title('Notifications')] class extends Component {
                 <flux:switch wire:model.live="morning_summary_enabled" :label="__('Morning summary')" :description="__('Today\'s tasks, classes, routine, vitamins and payments, as counts. No amounts or names.')" data-test="summary-switch" />
 
                 @if ($morning_summary_enabled)
-                    <flux:input wire:model="morning_summary_time" type="time" :label="__('Send at')" :description="__('Your local time (:tz).', ['tz' => Auth::user()->timezone])" class="max-w-40" data-test="summary-time" />
+                    <x-time-picker wire:model="morning_summary_time" :label="__('Send at')" :description="__('Your local time (:tz).', ['tz' => Auth::user()->timezone])" class="max-w-64" data-test="summary-time" />
                 @endif
+
+                {{-- Personal Care reminders (D-075) --}}
+                <div class="space-y-4 rounded-2xl border-2 border-line p-4" data-test="care-reminder-settings">
+                    <flux:switch wire:model="care_reminders" :label="__('Vitamin & routine reminders')"
+                        :description="__('At each dose time and the routine times you set in Personal Care. Shows the product name.')" data-test="care-reminders-switch" />
+                    <flux:switch wire:model="care_alerts" :label="__('Running low & expiring')"
+                        :description="__('One push a day, at the morning summary time (or 9:00 AM).')" data-test="care-alerts-switch" />
+                    <flux:text class="text-xs">
+                        {{ __('Reminders stay on screen and vibrate; your phone plays its usual notification sound (a web app can\'t ring a louder alarm). On Android they have Done and Snooze buttons.') }}
+                    </flux:text>
+                </div>
 
                 <flux:button variant="primary" type="submit" data-test="save-notifications">{{ __('Save') }}</flux:button>
             </form>

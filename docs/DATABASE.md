@@ -138,6 +138,8 @@ Column notes: **FK** = foreign key, **N** = nullable. `user_id` (FK → users, c
 | currency | CHAR(3) | Default `PHP`. Display only in MVP. One of `PHP`, `USD`, `EUR`, `GBP`, `SGD`, `AUD`, `CAD`, `HKD` (`App\Enums\Currency`, D-035). |
 | safety_buffer_cents | BIGINT | Default 0. Used by safe-to-spend. |
 | morning_summary_time | TIME, N | Local time for the web-push summary (Phase 8). |
+| care_reminders | BOOLEAN | Default true. Vitamin dose and routine reminder pushes (D-075). |
+| care_alerts | BOOLEAN | Default true. The daily running-low / expiring push, at `morning_summary_time` or 09:00 (D-075). |
 | payments_due_days | TINYINT unsigned | Default 7. Today's "Payments due" shows debts due within this many days, plus overdue. |
 | companion | VARCHAR(20) | Default `cat`. One of `cat`, `dog`, `bunny`, `frog`, `spirit`, `ghost` (`App\Enums\Companion`). Sets the app's colours. Read through a model accessor, so an unknown value falls back to the cat (Phase 10, D-058, D-061). |
 | companion_name | VARCHAR(30), N | The user's name for their companion. Null = show the suggested name (e.g. Mochi). Trimmed; blank is saved as null (D-061). |
@@ -419,6 +421,7 @@ Index: unique (`user_id`, `tag_a_id`, `tag_b_id`, `scope`). The Action stores th
 | user_id | FK | |
 | period | VARCHAR(20) | `am` · `pm` |
 | name | VARCHAR(100) | Default "Morning" / "Night" |
+| remind_at | TIME, N | Local time of the routine's reminder push (D-075). Null = off. |
 
 Index: unique (`user_id`, `period`) — exactly one AM and one PM routine per user, created on registration. Per-step schedules handle "retinol nights" vs "exfoliant nights".
 
@@ -446,6 +449,7 @@ One row per dose time. A vitamin taken morning and night has two doses.
 | dose_time | TIME | Local time |
 | units | TINYINT unsigned | Default 1. Deducted from `units_left` when done. |
 | meal_note | VARCHAR(100), N | "After breakfast" |
+| remind | BOOLEAN | Default true. Push a reminder at `dose_time` (D-075). |
 | deleted_at | TIMESTAMP, N | Soft delete (keeps history) |
 
 Index: (`product_id`). Every dose has a `schedule_rule`.
@@ -506,6 +510,20 @@ Index: (`course_id`). Every session has one `schedule_rule` (usually `weekly`, `
 | notes | TEXT, N | |
 
 Index: (`course_id`, `due_on`). Creating one creates a linked task (`source = activity`); editing the date updates the task. Done state lives on the task.
+
+#### `reminder_logs` — one reminder per item per day (D-075)
+| Column | Type | Notes |
+|---|---|---|
+| id | BIGINT | |
+| user_id | FK | |
+| kind | VARCHAR(20) | `dose` · `routine` · `care_alert` (`App\Enums\ReminderKind`) |
+| remindable_id | BIGINT, N | The vitamin dose or routine id; null for `care_alert` |
+| on_date | DATE | The user's local date |
+| sent_at | TIMESTAMP | UTC instant of the last send |
+| snoozed_until | TIMESTAMP, N | Set by Snooze; the reminder is sent again once it has passed |
+| handled_at | TIMESTAMP, N | Set by Done; nothing more is sent that day |
+
+Index: unique (`user_id`, `kind`, `remindable_id`, `on_date`). Written before each push, so a failed push isn't retried every minute. Done / Snooze come from the push's signed links (`reminders/{log}/done|snooze`).
 
 ### 3.7 Wants + AI
 

@@ -3,6 +3,7 @@
 use App\Actions\PersonalCare\AddRoutineStep;
 use App\Actions\PersonalCare\MoveRoutineStep;
 use App\Actions\PersonalCare\RemoveRoutineStep;
+use App\Actions\PersonalCare\UpdateRoutineReminder;
 use App\Actions\PersonalCare\UpdateRoutineStep;
 use App\Enums\Frequency;
 use App\Enums\ProductType;
@@ -31,12 +32,47 @@ new #[Title('Routines')] class extends Component {
     #[Locked]
     public ?int $confirmStepId = null;
 
+    /** The open routine's reminder time, "07:30" or '' for off (D-075). */
+    public string $reminderTime = '';
+
     public function mount(): void
     {
         if (RoutinePeriod::tryFrom($this->period) === null) {
             // Before 3 PM in the user's timezone: Morning; after: Night (rule 9).
             $this->period = now(Auth::user()->timezone)->hour < 15 ? RoutinePeriod::Am->value : RoutinePeriod::Pm->value;
         }
+
+        $this->loadReminderTime();
+    }
+
+    /**
+     * The clock picked a time (or Turn off): save it on the open routine.
+     */
+    public function updatedReminderTime(UpdateRoutineReminder $update): void
+    {
+        $routine = $this->routine;
+
+        if ($routine === null) {
+            return;
+        }
+
+        $update->handle(Auth::user(), $routine, $this->reminderTime);
+        unset($this->routines);
+
+        Flux::toast(variant: 'success', text: $this->reminderTime === ''
+            ? __('Reminder off.')
+            : __('Reminder set for :time.', ['time' => \Carbon\CarbonImmutable::createFromFormat('H:i', $this->reminderTime)->format('g:i A')]));
+    }
+
+    #[Computed]
+    public function hasPushDevice(): bool
+    {
+        return Auth::user()->pushSubscriptions()->exists();
+    }
+
+    private function loadReminderTime(): void
+    {
+        $this->reminderTime = substr((string) $this->routine?->remind_at, 0, 5);
     }
 
     /**
@@ -53,6 +89,9 @@ new #[Title('Routines')] class extends Component {
         if (RoutinePeriod::tryFrom($this->period) === null) {
             $this->period = RoutinePeriod::Am->value;
         }
+
+        unset($this->routine);
+        $this->loadReminderTime();
     }
 
     /** The routine a new step goes into. Ids are locked against tampering. */
@@ -283,6 +322,19 @@ new #[Title('Routines')] class extends Component {
 
     @if ($routine = $this->routine)
         <section wire:key="routine-{{ $routine->id }}" class="space-y-3" data-test="routine-{{ $routine->period->value }}">
+            {{-- Reminder (D-075), picked like an alarm clock (D-076) --}}
+            <div class="ink-card space-y-2 p-4" data-test="routine-reminder">
+                <x-time-picker wire:model.live="reminderTime" wire:key="reminder-{{ $routine->id }}" clearable
+                    :label="__(':name reminder', ['name' => $routine->name])"
+                    :placeholder="__('Off · tap to set a time')" />
+                @if ($reminderTime !== '' && ! $this->hasPushDevice)
+                    <flux:text class="text-xs" data-test="no-push-device">
+                        {{ __('Notifications are off on this device.') }}
+                        <a href="{{ route('notifications.edit') }}" wire:navigate class="font-bold underline">{{ __('Turn them on') }}</a>
+                    </flux:text>
+                @endif
+            </div>
+
             <ol class="space-y-3">
                 @forelse ($routine->steps as $step)
                     @php $rule = $this->schedules->get($step->id); @endphp
