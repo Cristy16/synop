@@ -279,7 +279,7 @@ new #[Title('Routines')] class extends Component {
 
 @php $repeat = Frequency::tryFrom($frequency); @endphp
 
-<div class="mx-auto w-full max-w-2xl space-y-6">
+<div class="mx-auto w-full max-w-3xl space-y-6">
     <x-care.tabs current="care.routines" />
 
     {{-- Clash warning after saving a step (D-046) --}}

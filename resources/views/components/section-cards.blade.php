@@ -9,12 +9,13 @@
 @props(['items', 'current', 'label'])
 
 @php
-    // Literal classes so Tailwind can see them.
+    // Literal classes so Tailwind can see them. Each card is at most 8rem wide, so cards are
+    // the same size in every module and on every page, whatever the page's width.
     $columns = match (count($items)) {
-        2 => 'grid-cols-2',
-        3 => 'grid-cols-3',
-        4 => 'grid-cols-4',
-        default => 'grid-cols-5',
+        2 => 'grid-cols-[repeat(2,minmax(0,8rem))]',
+        3 => 'grid-cols-[repeat(3,minmax(0,8rem))]',
+        4 => 'grid-cols-[repeat(4,minmax(0,8rem))]',
+        default => 'grid-cols-[repeat(5,minmax(0,8rem))]',
     };
 @endphp
 
