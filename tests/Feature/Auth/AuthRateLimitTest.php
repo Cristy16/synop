@@ -35,6 +35,9 @@ test('failed sign-ups don\'t use up the limit', function () {
 });
 
 test('5 wrong password confirmations a minute, then a wait', function () {
+    // Frozen clock: five password checks can take over a second on a slow machine,
+    // which made the countdown read 59 instead of 60.
+    $this->freezeTime();
     $user = User::factory()->create();
     $this->actingAs($user);
 

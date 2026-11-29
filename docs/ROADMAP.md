@@ -178,6 +178,16 @@ Done 2026-11-29 (D-075, D-076). Branch `feat/phase-14-care-reminders`.
 - [x] Settings → Notifications: reminder and alert switches
 - [ ] Checked by the owner on her phone. Needs `php artisan schedule:work` running locally (it already runs the morning summary)
 
+## Phase 15 — One consistent look
+
+Done 2026-11-29 (D-077). Branch `feat/phase-15-ui-consistency`.
+
+- [x] Fonts: every weight loaded; heavy titles everywhere; one style per text role
+- [x] Choosers: shared chips and segmented tracks; Flux segmented and weekday pills restyled to match
+- [x] Fields: inputs and textareas match dropdowns; every time field is the clock picker
+- [x] Cards: shared card, panel and tappable-card styles; no hover lift
+- [ ] Checked by the owner in her browser (light and dark, phone and desktop)
+
 ## Later (after MVP)
 
 - [ ] Currency conversion when a user changes currency (exchange rate + convert every money column). Today changing currency only swaps the symbol (D-035).

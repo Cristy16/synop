@@ -519,3 +519,23 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Decision:** `<x-time-picker wire:model="…">` (Alpine, `x-modelable`, value `HH:MM`). The field shows the time big; tapping opens a dialog with a large readout, hour, minute and AM/PM scroll-snap wheels (tap, scroll, or arrow keys on a focused wheel), quick picks, and Cancel / Set (plus Turn off when `clearable`). Used for vitamin dose times, routine reminders and the morning summary time.
 - **Reason:** The owner wanted picking a time to feel like setting an alarm.
 - **Rejected:** +/− steppers; the browser's own time input.
+
+### D-077 · One design language for titles, choosers, fields and cards
+- **Date:** 2026-11-29 · **Source:** Phase 15; owner choice (heavy titles everywhere)
+- **Decision:**
+  - **Fonts.** Nunito loads every weight the views use (400–900). Before this, 500 and 900 weren't loaded, so every Flux heading showed as regular and `font-black` looked like `font-extrabold`.
+  - **Type roles.** Flux headings are 800 (page, card and pop-up titles, like Today), and Flux buttons and labels are 700. Card titles are `size="lg"`. List item titles are `font-bold`. Labels above lists are `ink-section` (a part of a page) or `ink-eyebrow` (a muted group label). Hero amounts are `text-4xl font-black`.
+  - **Choosers** look one of two ways:
+    - `ink-choice` chips for filters and multi-option picks
+    - `ink-segmented` / `ink-segment` tracks for a choice of 2–3 options
+
+    Flux segmented radios and pill checkboxes are restyled in CSS to match, every weekday picker is pills, and the Wants filter is chips. The chosen item is always the accent fill. Only colours fade, so nothing moves or resizes. The companion picker keeps its ring, because each tile shows its own colours.
+  - **Fields.** Text inputs and textareas share the dropdown look (D-073), and every time field is the clock picker (D-076), styled like an input.
+  - **Cards.**
+    - Hand-copied card classes now use `ink-card` and `ink-chip`.
+    - Panels inside forms are `ink-panel`.
+    - Whole-card buttons use `ink-card-link`: an accent border on hover or focus, a small press on tap, and no lift.
+
+  `tests/Feature/DesignConsistencyTest.php` guards against the old one-offs coming back.
+- **Reason:** The owner asked for cards, choosers and fonts to be consistent everywhere.
+- **Rejected:** Regular-weight titles everywhere; Blade components for each chooser (the CSS utilities keep the existing markup, tests and `aria-*` state intact).
