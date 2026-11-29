@@ -487,8 +487,9 @@ new #[Title('Personal Care')] class extends Component {
             @if ($form_type === 'vitamin')
                 <div class="grid grid-cols-2 gap-3">
                     <flux:input wire:model="units_left" type="number" min="0" :label="__('Tablets left')" />
-                    <flux:input wire:model="low_stock_threshold" type="number" min="0" :label="__('Remind me at')" />
+                    <flux:input wire:model="low_stock_threshold" type="number" min="0" :label="__('Warn when left')" data-test="low-stock-threshold" />
                 </div>
+                <flux:text class="-mt-2 text-xs">{{ __('You get a "running low" alert when this many tablets are left. Set dose times on the Vitamins page.') }}</flux:text>
             @endif
 
             @php
