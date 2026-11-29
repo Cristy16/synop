@@ -83,6 +83,25 @@ class DebtSummary
     }
 
     /**
+     * Paid-off debts for the Debts page's "Paid off" card (D-071), the most
+     * recently settled first. Archived ones are already hidden (D-070).
+     *
+     * @return Collection<int, Debt>
+     */
+    public function settled(User $user, ?DebtDirection $direction = null): Collection
+    {
+        return $this->withPaid(Debt::forUser($user))
+            // The date of the payment that finished it, as the user means it (rule 9).
+            ->withMax(['payments as last_paid_on' => fn (Builder $q) => $q->withoutGlobalScope('user')], 'paid_on')
+            ->with('contact')
+            ->where('status', DebtStatus::Settled->value)
+            ->when($direction !== null, fn (Builder $q) => $q->where('direction', $direction?->value))
+            ->latest('settled_at')
+            ->latest('id')
+            ->get();
+    }
+
+    /**
      * Contacts with their debts (open first, then newest), and each contact's
      * net: positive when they owe the user overall.
      *

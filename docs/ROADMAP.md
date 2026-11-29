@@ -153,6 +153,7 @@ Done 2026-11-29 (D-069, D-070). Branch `feat/phase-12-finance-ux`.
 - [x] Transactions: grouped by day with each day's net, month switcher with in/out, filters behind one Filter button
 - [x] Styled delete confirms for accounts, debts and payments; All / Owed to me / I owe chips on Debts
 - [x] Fresh start: type real amounts, keep or archive each unpaid debt, Archive page, undo the latest
+- [x] Polish (D-071): Start fresh + Archive at the top of every Finance page; Debts with progress bars, a due chip, an "All square" line and a folded Paid off card; accounts as cards; Overview balance hero
 - [ ] Checked by the owner in a real browser (pop-ups, + button, fresh start steps)
 
 ## Later (after MVP)

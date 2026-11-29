@@ -30,8 +30,12 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 new #[Title('Debts')] class extends Component {
-    #[Url(as: 'settled')]
-    public bool $showSettled = false;
+    /** Whether the folded "Paid off" card is open (D-071). */
+    #[Url(as: 'paid')]
+    public bool $showPaid = false;
+
+    /** True while the contact window was opened from the debt form's "New person…". */
+    public bool $contactForDebt = false;
 
     /** The direction chips (D-069): '' = all, or a DebtDirection value. */
     #[Url(as: 'who')]
@@ -82,7 +86,8 @@ new #[Title('Debts')] class extends Component {
     #[Computed]
     public function groups(): array
     {
-        $groups = app(DebtSummary::class)->byContact(Auth::user(), $this->showSettled);
+        // Open debts only; paid-off ones have their own card (D-071).
+        $groups = app(DebtSummary::class)->byContact(Auth::user());
         $side = DebtDirection::tryFrom($this->side);
 
         if ($side === null) {
@@ -99,6 +104,33 @@ new #[Title('Debts')] class extends Component {
         }
 
         return $filtered;
+    }
+
+    /**
+     * The "Paid off" card's debts, following the direction chips (D-071).
+     *
+     * @return Collection<int, Debt>
+     */
+    #[Computed]
+    public function paidOff(): Collection
+    {
+        return app(DebtSummary::class)->settled(Auth::user(), DebtDirection::tryFrom($this->side));
+    }
+
+    /**
+     * "+ New person…" in the debt form: open the contact window on top.
+     */
+    public function updatedContactId(string $value): void
+    {
+        if ($value !== 'new') {
+            return;
+        }
+
+        $this->contact_id = '';
+        $this->resetContactForm();
+        $this->contactForDebt = true;
+
+        Flux::modal('contact-form')->show();
     }
 
     /**
@@ -197,9 +229,19 @@ new #[Title('Debts')] class extends Component {
 
         $input = ['name' => $this->contact_name, 'note' => $this->contact_note === '' ? null : $this->contact_note];
 
-        $this->withFieldNames(['name' => 'contact_name', 'note' => 'contact_note'], fn () => $this->editingContactId === null
-            ? $createContact->handle(Auth::user(), $input)
-            : $updateContact->handle(Auth::user(), Contact::findOrFail($this->editingContactId), $input));
+        $saved = null;
+
+        $this->withFieldNames(['name' => 'contact_name', 'note' => 'contact_note'], function () use (&$saved, $createContact, $updateContact, $input) {
+            $saved = $this->editingContactId === null
+                ? $createContact->handle(Auth::user(), $input)
+                : $updateContact->handle(Auth::user(), Contact::findOrFail($this->editingContactId), $input);
+        });
+
+        // Made from the debt form: pick the new person there.
+        if ($this->contactForDebt && $saved instanceof Contact) {
+            $this->contact_id = (string) $saved->id;
+            unset($this->contacts);
+        }
 
         Flux::modal('contact-form')->close();
         Flux::toast(variant: 'success', text: __('Contact saved.'));
@@ -360,7 +402,7 @@ new #[Title('Debts')] class extends Component {
     private function resetContactForm(): void
     {
         $this->resetValidation();
-        $this->reset('editingContactId', 'contact_name', 'contact_note');
+        $this->reset('editingContactId', 'contact_name', 'contact_note', 'contactForDebt');
     }
 
     private function resetDebtForm(): void
@@ -400,27 +442,26 @@ new #[Title('Debts')] class extends Component {
 <div class="mx-auto w-full max-w-3xl space-y-6 pb-24">
     <x-finance.tabs current="finance.debts" />
 
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <flux:switch wire:model.live="showSettled" :label="__('Show settled')" align="left" />
-        <div class="flex gap-2">
-            <flux:button icon="user-plus" wire:click="createContact" data-test="add-contact-button">{{ __('Add contact') }}</flux:button>
-            <flux:button variant="primary" icon="plus" wire:click="createDebt" data-test="add-debt-button">{{ __('Add debt') }}</flux:button>
-        </div>
-    </div>
-
+    {{-- One row: who to show, and Add debt (D-071) --}}
     @php
         $chip = 'inline-flex min-h-9 items-center rounded-full border-2 px-3 text-sm font-bold transition';
         $sides = ['' => __('All'), DebtDirection::OwedToMe->value => __('Owed to me'), DebtDirection::IOwe->value => __('I owe')];
+        $withDebts = array_values(array_filter($this->groups, fn (array $group) => $group['debts']->isNotEmpty()));
+        $allSquare = $side === '' ? array_values(array_filter($this->groups, fn (array $group) => $group['debts']->isEmpty())) : [];
     @endphp
-    <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Show') }}">
-        @foreach ($sides as $value => $label)
-            <button type="button" wire:click="$set('side', '{{ $value }}')" aria-pressed="{{ $side === $value ? 'true' : 'false' }}"
-                @class([$chip, 'border-companion bg-companion text-ink' => $side === $value, 'border-line text-muted hover:text-zinc-800 dark:hover:text-white' => $side !== $value])
-                data-test="side-{{ $value === '' ? 'all' : $value }}">{{ $label }}</button>
-        @endforeach
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Show') }}">
+            @foreach ($sides as $value => $label)
+                <button type="button" wire:click="$set('side', '{{ $value }}')" aria-pressed="{{ $side === $value ? 'true' : 'false' }}"
+                    @class([$chip, 'border-companion bg-companion text-ink' => $side === $value, 'border-line text-muted hover:text-zinc-800 dark:hover:text-white' => $side !== $value])
+                    data-test="side-{{ $value === '' ? 'all' : $value }}">{{ $label }}</button>
+            @endforeach
+        </div>
+        <flux:button variant="primary" icon="plus" wire:click="createDebt" data-test="add-debt-button">{{ __('Add debt') }}</flux:button>
     </div>
 
-    @forelse ($this->groups as $group)
+    {{-- Open debts, one card per person --}}
+    @forelse ($withDebts as $group)
         @php $contact = $group['contact']; $net = $group['net']; @endphp
         <section wire:key="contact-{{ $contact->id }}" class="ink-card overflow-hidden" data-test="contact-group">
             <header class="flex items-center gap-3 border-b border-line px-4 py-3">
@@ -430,7 +471,7 @@ new #[Title('Debts')] class extends Component {
                         @if ($net->isZero())
                             {{ __('All square') }}
                         @elseif ($net->isNegative())
-                            {{ __('You owe :name :amount', ['name' => $contact->name, 'amount' => money(\App\Support\Money::zero()->subtract($net))]) }}
+                            {{ __('You owe :name :amount', ['name' => $contact->name, 'amount' => money(Money::zero()->subtract($net))]) }}
                         @else
                             {{ __(':name owes you :amount', ['name' => $contact->name, 'amount' => money($net)]) }}
                         @endif
@@ -439,94 +480,142 @@ new #[Title('Debts')] class extends Component {
                 <flux:button size="sm" variant="ghost" icon="plus" wire:click="createDebt({{ $contact->id }})" :aria-label="__('Add a debt with :name', ['name' => $contact->name])" />
             </header>
 
-            @if ($group['debts']->isEmpty())
-                <flux:text class="px-4 py-4 text-sm">{{ $showSettled ? __('No debts.') : __('No open debts.') }}</flux:text>
-            @else
-                <ul class="divide-y divide-line">
-                    @foreach ($group['debts'] as $debt)
-                        @php
-                            $settled = $debt->status === DebtStatus::Settled;
-                            $overdue = ! $settled && $debt->due_on && $debt->due_on->toDateString() < $today;
-                        @endphp
-                        <li wire:key="debt-{{ $debt->id }}" class="px-4 py-3">
-                            <div class="flex items-start gap-3">
-                                <button type="button" wire:click="editDebt({{ $debt->id }})" class="min-w-0 flex-1 text-start">
-                                    <span class="flex flex-wrap items-center gap-2">
-                                        <flux:badge size="sm" :color="$debt->direction === DebtDirection::OwedToMe ? 'green' : 'amber'">
-                                            {{ __($debt->direction->label()) }}
-                                        </flux:badge>
-                                        <span @class(['text-sm font-medium tabular-nums', 'text-muted line-through' => $settled])>
-                                            {{ __(':remaining of :principal', ['remaining' => money($debt->remaining()), 'principal' => money($debt->principal_cents)]) }}
-                                        </span>
-                                        @if ($settled)
-                                            <span class="ink-chip">{{ __('Settled') }}</span>
-                                        @endif
-                                    </span>
-                                    <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
-                                        @if ($debt->description)<span class="break-words">{{ $debt->description }}</span>@endif
-                                        @if ($debt->installment_cents !== null && ! $settled)
-                                            @php
-                                                $planRules = app(InstallmentPlan::class)->rulesOf($debt);
-                                                $next = app(InstallmentPlan::class)->nextDue($debt, $planRules);
-                                            @endphp
-                                            <span data-test="plan-line">
-                                                ↻ {{ money($debt->installment_cents) }} · {{ $planRules->last()?->summary() }}
-                                                @if ($next)
-                                                    · <span @class(['font-medium text-red-600 dark:text-red-400' => $next->date < $today])>
-                                                        {{ __('next :date (:amount)', ['date' => \Carbon\CarbonImmutable::parse($next->date)->format('M j'), 'amount' => money($next->amount)]) }}
-                                                    </span>
-                                                @endif
-                                            </span>
-                                        @endif
-                                        @if ($debt->due_on && ! $settled)
-                                            <span @class(['font-medium text-red-600 dark:text-red-400' => $overdue])>
-                                                {{ $overdue ? __('Overdue · was due :date', ['date' => $debt->due_on->format('M j')]) : __('Due :date', ['date' => $debt->due_on->format('D, M j')]) }}
-                                            </span>
-                                        @endif
-                                    </span>
-                                </button>
+            <ul class="divide-y divide-line">
+                @foreach ($group['debts'] as $debt)
+                    @php
+                        $paid = $debt->paid();
+                        $percent = $debt->principal_cents->cents() > 0 ? (int) floor($paid->cents() * 100 / $debt->principal_cents->cents()) : 0;
+                        $overdue = $debt->due_on && $debt->due_on->toDateString() < $today;
+                    @endphp
+                    <li wire:key="debt-{{ $debt->id }}" class="px-4 py-3">
+                        <div class="flex items-start gap-3">
+                            <button type="button" wire:click="editDebt({{ $debt->id }})" class="min-w-0 flex-1 space-y-2 text-start">
+                                <span class="flex flex-wrap items-center gap-2">
+                                    <flux:badge size="sm" :color="$debt->direction === DebtDirection::OwedToMe ? 'green' : 'amber'">
+                                        {{ __($debt->direction->label()) }}
+                                    </flux:badge>
+                                    @if ($debt->description)<span class="break-words text-sm">{{ $debt->description }}</span>@endif
+                                </span>
 
-                                <div class="flex shrink-0 gap-1">
-                                    @if (! $settled)
-                                        <flux:button size="sm" wire:click="$dispatch('record-payment', { debtId: {{ $debt->id }} })" data-test="record-payment-{{ $debt->id }}">
-                                            {{ __('Pay') }}
-                                        </flux:button>
+                                {{-- How much is paid so far --}}
+                                <span class="block space-y-1">
+                                    <span class="block h-2 overflow-hidden rounded-full bg-accent-soft" aria-hidden="true">
+                                        <span class="block h-full rounded-full bg-companion" style="width: {{ max($percent, $percent > 0 ? 4 : 0) }}%"></span>
+                                    </span>
+                                    <span class="block text-xs text-muted tabular-nums" data-test="paid-progress">
+                                        {{ __(':paid of :principal paid', ['paid' => money($paid), 'principal' => money($debt->principal_cents)]) }}
+                                    </span>
+                                </span>
+
+                                <span class="flex flex-wrap items-center gap-2 text-xs">
+                                    @if ($debt->installment_cents !== null)
+                                        @php
+                                            $planRules = app(InstallmentPlan::class)->rulesOf($debt);
+                                            $next = app(InstallmentPlan::class)->nextDue($debt, $planRules);
+                                        @endphp
+                                        <span class="text-muted" data-test="plan-line">
+                                            ↻ {{ money($debt->installment_cents) }} · {{ $planRules->last()?->summary() }}
+                                            @if ($next)
+                                                · <span @class(['font-medium text-red-600 dark:text-red-400' => $next->date < $today])>
+                                                    {{ __('next :date (:amount)', ['date' => \Carbon\CarbonImmutable::parse($next->date)->format('M j'), 'amount' => money($next->amount)]) }}
+                                                </span>
+                                            @endif
+                                        </span>
                                     @endif
+                                    @if ($debt->due_on)
+                                        <span @class([
+                                            'inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold',
+                                            'bg-red-500/15 text-red-600 dark:text-red-400' => $overdue,
+                                            'bg-accent-soft text-muted' => ! $overdue,
+                                        ]) data-test="due-chip">
+                                            <flux:icon name="calendar" variant="micro" />
+                                            {{ $overdue ? __('Overdue · :date', ['date' => $debt->due_on->format('M j')]) : __('Due :date', ['date' => $debt->due_on->format('D, M j')]) }}
+                                        </span>
+                                    @endif
+                                </span>
+                            </button>
+
+                            {{-- What's left, big, with Pay under it --}}
+                            <div class="flex shrink-0 flex-col items-end gap-1.5">
+                                <span class="text-lg font-black tabular-nums" data-test="debt-left">{{ money($debt->remaining()) }}</span>
+                                <span class="-mt-1.5 text-xs text-muted">{{ __('left') }}</span>
+                                <div class="flex gap-1">
+                                    <flux:button size="sm" variant="primary" wire:click="$dispatch('record-payment', { debtId: {{ $debt->id }} })" data-test="record-payment-{{ $debt->id }}">
+                                        {{ __('Pay') }}
+                                    </flux:button>
                                     <flux:button size="sm" variant="ghost" :icon="$showPaymentsFor === $debt->id ? 'chevron-up' : 'chevron-down'" wire:click="togglePayments({{ $debt->id }})" :aria-label="__('Payments')" />
                                 </div>
                             </div>
+                        </div>
+
+                        @if ($showPaymentsFor === $debt->id)
+                            @include('partials.finance.debt-payments')
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @empty
+        <div class="ink-card pt-6" data-test="empty-state">
+            <x-empty-state :message="$this->groups === [] ? __('No debts yet. Tap Add debt when you lend or borrow money.') : __('No open debts. All square!')" />
+        </div>
+    @endforelse
+
+    {{-- People with nothing open: small, but still tappable to rename or delete --}}
+    @if ($allSquare !== [])
+        <p class="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-sm text-muted" data-test="all-square">
+            <span>{{ __('All square:') }}</span>
+            @foreach ($allSquare as $group)
+                <button type="button" wire:click="editContact({{ $group['contact']->id }})" class="font-bold underline-offset-4 hover:underline" wire:key="square-{{ $group['contact']->id }}">{{ $group['contact']->name }}</button>@if (! $loop->last)<span aria-hidden="true">·</span>@endif
+            @endforeach
+        </p>
+    @endif
+
+    {{-- Paid off: their own card, folded (D-071) --}}
+    @if ($this->paidOff->isNotEmpty())
+        <section class="ink-card overflow-hidden" data-test="paid-off">
+            <button type="button" wire:click="$toggle('showPaid')" aria-expanded="{{ $showPaid ? 'true' : 'false' }}"
+                class="flex w-full items-center gap-2 px-4 py-3 text-start" data-test="toggle-paid">
+                <flux:icon :name="$showPaid ? 'chevron-down' : 'chevron-right'" variant="micro" />
+                <flux:heading level="2" class="flex-1">{{ __('Paid off') }}</flux:heading>
+                <span class="text-sm font-bold tabular-nums text-muted">{{ $this->paidOff->count() }}</span>
+            </button>
+
+            @if ($showPaid)
+                <ul class="divide-y divide-line border-t border-line">
+                    @foreach ($this->paidOff as $debt)
+                        <li wire:key="paid-{{ $debt->id }}" class="px-4 py-3">
+                            <div class="flex items-start gap-3">
+                                <button type="button" wire:click="editDebt({{ $debt->id }})" class="min-w-0 flex-1 text-start">
+                                    <span class="flex flex-wrap items-center gap-2">
+                                        <span class="text-sm font-bold">{{ $debt->contact->name }}</span>
+                                        <flux:badge size="sm" :color="$debt->direction === DebtDirection::OwedToMe ? 'green' : 'amber'">{{ __($debt->direction->label()) }}</flux:badge>
+                                    </span>
+                                    <span class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted">
+                                        @if ($debt->description)<span class="break-words">{{ $debt->description }}</span>@endif
+                                        @if ($debt->getAttribute('last_paid_on'))
+                                            <span>{{ __('Paid off :date', ['date' => \Carbon\CarbonImmutable::parse($debt->getAttribute('last_paid_on'))->format('M j')]) }}</span>
+                                        @endif
+                                    </span>
+                                </button>
+                                <span class="shrink-0 text-sm font-medium tabular-nums">{{ money($debt->principal_cents) }}</span>
+                                <flux:button size="sm" variant="ghost" :icon="$showPaymentsFor === $debt->id ? 'chevron-up' : 'chevron-down'" wire:click="togglePayments({{ $debt->id }})" :aria-label="__('Payments')" />
+                            </div>
 
                             @if ($showPaymentsFor === $debt->id)
-                                <ul class="mt-3 space-y-2 rounded-2xl bg-accent-soft/50 p-3 text-sm" data-test="payments-list">
-                                    @forelse ($this->payments as $payment)
-                                        <li wire:key="payment-{{ $payment->id }}" class="flex items-center gap-2">
-                                            <span class="flex-1">
-                                                {{ $payment->paid_on->format('M j, Y') }} · {{ $payment->account->name }}
-                                                @if ($payment->note)<span class="text-muted"> · {{ $payment->note }}</span>@endif
-                                            </span>
-                                            <span class="tabular-nums">{{ money($payment->amount_cents) }}</span>
-                                            <flux:button size="xs" variant="ghost" icon="trash" wire:click="askDeletePayment({{ $payment->id }})" :aria-label="__('Delete payment')" />
-                                        </li>
-                                    @empty
-                                        <li class="text-muted">{{ __('No payments yet.') }}</li>
-                                    @endforelse
-                                </ul>
+                                @include('partials.finance.debt-payments')
                             @endif
                         </li>
                     @endforeach
                 </ul>
             @endif
         </section>
-    @empty
-        <div class="ink-card pt-6">
-            <x-empty-state :message="__('No contacts yet. Add the people you lend to or borrow from.')" />
-        </div>
-    @endforelse
+    @endif
 
     {{-- Contact window --}}
     <flux:modal name="contact-form" class="w-full max-w-md">
         <form wire:submit="saveContact" class="space-y-5">
-            <flux:heading size="lg">{{ $editingContactId === null ? __('Add contact') : __('Edit contact') }}</flux:heading>
+            <flux:heading size="lg">{{ $editingContactId === null ? __('New person') : __('Edit person') }}</flux:heading>
             <flux:input wire:model="contact_name" :label="__('Name')" required />
             <flux:input wire:model="contact_note" :label="__('Note')" :placeholder="__('Optional')" />
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -573,10 +662,11 @@ new #[Title('Debts')] class extends Component {
             @if ($this->contacts->isEmpty())
                 <flux:callout variant="warning" icon="exclamation-triangle">{{ __('Add a contact first.') }}</flux:callout>
             @else
-                <flux:select wire:model="contact_id" :label="__('Contact')" :placeholder="__('Choose a contact')">
+                <flux:select wire:model.live="contact_id" :label="__('Person')" :placeholder="__('Choose a person')" data-test="debt-contact">
                     @foreach ($this->contacts as $option)
                         <flux:select.option :value="$option->id">{{ $option->name }}</flux:select.option>
                     @endforeach
+                    <flux:select.option value="new">{{ __('+ New person…') }}</flux:select.option>
                 </flux:select>
 
                 <flux:radio.group wire:model="direction" :label="__('Who owes whom?')">

@@ -15,6 +15,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -92,6 +93,15 @@ new #[Title('Archive')] class extends Component {
         return $this->selected === null
             ? new Collection
             : Debt::withArchived()->with('contact')->where('finance_archive_id', $this->selected->id)->latest('started_on')->get();
+    }
+
+    #[On('transaction-saved')]
+    public function refreshAfterFreshStart(): void
+    {
+        // A fresh start or undo elsewhere: look again, from the latest.
+        $this->reset('archive', 'month');
+        unset($this->archives, $this->selected);
+        $this->openMonth();
     }
 
     public function shiftMonth(int $by): void

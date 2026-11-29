@@ -126,10 +126,9 @@ test('the debts tab groups debts by contact with each net', function () {
     Contact::factory()->create(['name' => 'Ana']);
     app(CreateDebt::class)->handle($this->user, ['contact_id' => $ben->id, 'direction' => 'owed_to_me', 'principal' => '700', 'started_on' => '2026-11-10', 'due_on' => '2026-11-15']);
 
+    // Ben has an open debt: a card. Ana has none: the small "All square" line, after the cards (D-071).
     Livewire::test('pages::finance.debts')
-        ->assertSeeInOrder(['Ana', 'All square', 'Ben', 'Ben owes you ₱700.00'])
-        ->assertSee('₱700.00 of ₱700.00')
-        ->assertSee('Overdue · was due Nov 15');
+        ->assertSeeInOrder(['Ben', 'Ben owes you ₱700.00', '₱0.00 of ₱700.00 paid', 'Overdue · Nov 15', 'All square:', 'Ana']);
 });
 
 test('a contact and a debt can be added from the debts tab', function () {
@@ -191,20 +190,23 @@ test('payments can be listed and one deleted', function () {
         ->call('togglePayments', $debt->id)
         ->assertSee('Nov 12, 2026 · Wallet')
         ->call('deletePayment', $payment->id)
-        ->assertSee('₱700.00 of ₱700.00');
+        ->assertSee('₱0.00 of ₱700.00 paid');
 });
 
-test('settled debts appear only with "Show settled"', function () {
+test('paid-off debts sit in their own folded card, not in the person\'s card', function () {
     $wallet = Account::factory()->create();
     $ben = Contact::factory()->create(['name' => 'Ben']);
     $debt = app(CreateDebt::class)->handle($this->user, ['contact_id' => $ben->id, 'direction' => 'owed_to_me', 'principal' => '100', 'started_on' => '2026-11-10', 'description' => 'Snacks']);
     app(RecordDebtPayment::class)->handle($this->user, $debt, ['account_id' => $wallet->id, 'amount' => '100', 'paid_on' => '2026-11-12']);
 
     Livewire::test('pages::finance.debts')
+        ->assertSeeHtml('data-test="paid-off"')
+        ->assertSeeInOrder(['Paid off', '1'])
         ->assertDontSee('Snacks')
-        ->set('showSettled', true)
+        ->assertDontSeeHtml('data-test="contact-group"')
+        ->toggle('showPaid')
         ->assertSee('Snacks')
-        ->assertSee('Settled');
+        ->assertSee('Paid off Nov 12');
 });
 
 test('deleting a contact with open debts asks for their name first', function () {

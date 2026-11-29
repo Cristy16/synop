@@ -101,29 +101,40 @@ new #[Title('Finance')] class extends Component {
 @php
     $f = $this->figures;
     $today = now(auth()->user()->timezone)->toDateString();
-    $cards = [
-        ['label' => __('Total balance'), 'value' => $f['balance'], 'hint' => __('All your accounts'), 'test' => 'balance'],
-        ['label' => __('Owed to me'), 'value' => $f['owed_to_me'], 'hint' => __('Still to collect'), 'test' => 'owed-to-me'],
-        ['label' => __('I owe'), 'value' => $f['i_owe'], 'hint' => __('Still to pay'), 'test' => 'i-owe'],
-        ['label' => __('Net'), 'value' => $f['net'], 'hint' => __('Balance + owed to me − I owe'), 'test' => 'net'],
+    // The three smaller figures under the balance (D-071).
+    $smaller = [
+        ['label' => __('Owed to me'), 'value' => $f['owed_to_me'], 'test' => 'owed-to-me'],
+        ['label' => __('I owe'), 'value' => $f['i_owe'], 'test' => 'i-owe'],
+        ['label' => __('Net'), 'value' => $f['net'], 'test' => 'net', 'hint' => __('Balance + owed to me − I owe')],
     ];
 @endphp
 
 <div class="mx-auto w-full max-w-5xl space-y-6 pb-24">
     <x-finance.tabs current="finance.overview" />
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        @foreach ($cards as $card)
-            <div class="ink-card p-4" data-test="figure-{{ $card['test'] }}">
-                <flux:text class="text-sm">{{ $card['label'] }}</flux:text>
-                <div @class([
-                    'mt-1 text-lg font-semibold tabular-nums sm:text-xl',
-                    'text-red-600 dark:text-red-400' => $card['value']->isNegative(),
-                ])>{{ money($card['value']) }}</div>
-                <flux:text class="mt-1 text-xs">{{ $card['hint'] }}</flux:text>
-            </div>
-        @endforeach
-    </div>
+    {{-- The balance first, big; the rest under it --}}
+    <section class="ink-card p-5 sm:p-6">
+        <div data-test="figure-balance">
+            <flux:text class="text-sm">{{ __('Total balance') }}</flux:text>
+            <div @class([
+                'mt-1 text-4xl font-black tabular-nums sm:text-5xl',
+                'text-red-600 dark:text-red-400' => $f['balance']->isNegative(),
+            ])>{{ money($f['balance']) }}</div>
+            <flux:text class="mt-1 text-xs">{{ __('All your accounts') }}</flux:text>
+        </div>
+
+        <dl class="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
+            @foreach ($smaller as $figure)
+                <div data-test="figure-{{ $figure['test'] }}" @isset($figure['hint']) title="{{ $figure['hint'] }}" @endisset>
+                    <dt class="text-xs text-muted">{{ $figure['label'] }}</dt>
+                    <dd @class([
+                        'mt-0.5 font-bold tabular-nums sm:text-lg',
+                        'text-red-600 dark:text-red-400' => $figure['value']->isNegative(),
+                    ])>{{ money($figure['value']) }}</dd>
+                </div>
+            @endforeach
+        </dl>
+    </section>
 
     {{-- This month: in, out, and where it went --}}
     @php $m = $this->month; $topMax = max(1, ...array_map(fn ($c) => $c['amount']->cents(), $m['top'] ?: [['amount' => Money::zero()]])); @endphp
@@ -210,14 +221,5 @@ new #[Title('Finance')] class extends Component {
     </div>
 
     <livewire:finance.record-payment />
-    {{-- Fresh start (D-070) --}}
-    <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 text-sm text-muted" data-test="fresh-start-links">
-        <span>{{ __('Records getting messy?') }}</span>
-        <button type="button" x-on:click="Livewire.dispatch('start-fresh')" class="font-bold underline hover:text-zinc-800 dark:hover:text-white" data-test="start-fresh-button">{{ __('Start fresh…') }}</button>
-        <span aria-hidden="true">·</span>
-        <a href="{{ route('finance.archive') }}" wire:navigate class="font-bold underline hover:text-zinc-800 dark:hover:text-white" data-test="archive-link">{{ __('Archive') }}</a>
-    </div>
-
-    <livewire:finance.fresh-start />
     <x-finance.record-button />
 </div>

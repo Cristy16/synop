@@ -19,4 +19,16 @@ enum AccountType: string
             self::Bank => 'Bank',
         };
     }
+
+    /**
+     * The Flux icon on the account's card (D-071).
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Cash => 'banknotes',
+            self::Ewallet => 'device-phone-mobile',
+            self::Bank => 'building-library',
+        };
+    }
 }

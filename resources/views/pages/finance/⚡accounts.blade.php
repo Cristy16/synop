@@ -131,26 +131,32 @@ new #[Title('Accounts')] class extends Component {
         <flux:button variant="primary" icon="plus" wire:click="create" data-test="add-account-button">{{ __('Add account') }}</flux:button>
     </div>
 
-    <ul class="ink-card divide-y divide-line overflow-hidden">
-        @forelse ($this->accounts as $account)
-            @php $balance = $this->balances[$account->id] ?? Money::zero(); @endphp
-            <li wire:key="account-{{ $account->id }}">
-                <button type="button" wire:click="edit({{ $account->id }})" class="flex w-full items-center gap-3 px-4 py-3 text-start">
-                    <div class="min-w-0 flex-1">
-                        <span class="block truncate text-sm font-medium">{{ $account->name }}</span>
-                        <span class="text-xs text-muted">{{ __($account->type->label()) }}</span>
-                    </div>
-                    <span @class(['tabular-nums text-sm font-medium', 'text-red-600 dark:text-red-400' => $balance->isNegative()])>
-                        {{ money($balance) }}
-                    </span>
-                </button>
-            </li>
-        @empty
-            <li class="pt-6">
-                <x-empty-state :message="__('No accounts yet. Add your wallet, e-wallet or bank account to start.')" />
-            </li>
-        @endforelse
-    </ul>
+    {{-- One card per account (D-071) --}}
+    @if ($this->accounts->isEmpty())
+        <div class="ink-card pt-6" data-test="empty-state">
+            <x-empty-state :message="__('No accounts yet. Add your wallet, e-wallet or bank account to start.')" />
+        </div>
+    @else
+        <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            @foreach ($this->accounts as $account)
+                @php $balance = $this->balances[$account->id] ?? Money::zero(); @endphp
+                <li wire:key="account-{{ $account->id }}">
+                    <button type="button" wire:click="edit({{ $account->id }})" class="ink-card flex w-full items-center gap-4 p-4 text-start transition hover:-translate-y-0.5" data-test="account-card">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-ink dark:text-paper">
+                            <flux:icon :name="$account->type->icon()" class="size-6" data-test="account-icon-{{ $account->type->value }}" />
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate font-bold">{{ $account->name }}</span>
+                            <span class="block text-xs text-muted">{{ __($account->type->label()) }}</span>
+                        </span>
+                        <span @class(['shrink-0 text-xl font-black tabular-nums', 'text-red-600 dark:text-red-400' => $balance->isNegative()])>
+                            {{ money($balance) }}
+                        </span>
+                    </button>
+                </li>
+            @endforeach
+        </ul>
+    @endif
 
     <flux:modal name="account-form" class="w-full max-w-md">
         <form wire:submit="save" class="space-y-5">
@@ -205,14 +211,5 @@ new #[Title('Accounts')] class extends Component {
         </div>
     </flux:modal>
 
-    {{-- Fresh start (D-070) --}}
-    <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 text-sm text-muted" data-test="fresh-start-links">
-        <span>{{ __('Records getting messy?') }}</span>
-        <button type="button" x-on:click="Livewire.dispatch('start-fresh')" class="font-bold underline hover:text-zinc-800 dark:hover:text-white" data-test="start-fresh-button">{{ __('Start fresh…') }}</button>
-        <span aria-hidden="true">·</span>
-        <a href="{{ route('finance.archive') }}" wire:navigate class="font-bold underline hover:text-zinc-800 dark:hover:text-white" data-test="archive-link">{{ __('Archive') }}</a>
-    </div>
-
-    <livewire:finance.fresh-start />
     <x-finance.record-button />
 </div>
