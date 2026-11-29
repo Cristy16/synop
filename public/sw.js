@@ -2,7 +2,7 @@
 // Static assets are cached; pages and data always come from the network. When a
 // page can't load (offline), the offline page is shown instead. No offline editing.
 
-const VERSION = 'synop-v4';
+const VERSION = 'synop-v5';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/favicon.svg'];
 
@@ -70,8 +70,14 @@ self.addEventListener('push', (event) => {
 
 // Only paths on this app, never another site.
 const sameOrigin = (path, fallback) => {
-    const value = String(path || fallback);
-    return new URL(value.startsWith('/') ? value : fallback, self.location.origin);
+    const home = new URL(fallback, self.location.origin);
+    try {
+        // Resolve first, then compare origins: "//other.site" or "/\other.site" also start with "/".
+        const url = new URL(String(path || fallback), self.location.origin);
+        return url.origin === self.location.origin ? url : home;
+    } catch (e) {
+        return home;
+    }
 };
 
 const openApp = (path) => {
@@ -87,9 +93,12 @@ self.addEventListener('notificationclick', (event) => {
     const data = event.notification.data || {};
     const link = event.action === 'done' ? data.done_url : (event.action === 'snooze' ? data.snooze_url : null);
 
-    if (link && String(link).startsWith('/')) {
-        // Done / Snooze: tell the app; if that fails, open Today so it can be done there.
-        event.waitUntil(fetch(sameOrigin(link, '/today').href, { method: 'POST', credentials: 'same-origin' })
+    // Done / Snooze: only ever this app's own reminder links.
+    const target = link ? sameOrigin(link, '/today') : null;
+
+    if (target && target.pathname.startsWith('/reminders/')) {
+        // Tell the app; if that fails, open Today so it can be done there.
+        event.waitUntil(fetch(target.href, { method: 'POST', credentials: 'same-origin' })
             .then((response) => (response.ok ? null : openApp(data.url)))
             .catch(() => openApp(data.url)));
         return;

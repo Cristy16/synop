@@ -135,6 +135,16 @@ test('one user\'s reminder never touches another user\'s doses', function () {
         ->and(ScheduleLog::count())->toBe(0);
 });
 
+test('every reminder route is signed', function () {
+    $routes = collect(app('router')->getRoutes()->getRoutes())
+        ->filter(fn ($route) => str_contains($route->getActionName(), 'ReminderActionController'));
+
+    expect($routes)->toHaveCount(2);
+    foreach ($routes as $route) {
+        expect($route->gatherMiddleware())->toContain('signed:relative');
+    }
+});
+
 test('the links need no CSRF token but other posts still do', function () {
     [$links] = ($this->links)();
 
