@@ -17,6 +17,9 @@ class WantBookkeeping
         return Transaction::forUser($want->user_id)
             ->where('source_type', 'want')
             ->where('source_id', $want->id)
+            // The current expense first; an archived one is history (D-070).
+            ->orderByRaw('finance_archive_id is not null')
+            ->orderByDesc('id')
             ->first();
     }
 
@@ -27,12 +30,8 @@ class WantBookkeeping
     {
         $existing = $this->expenseOf($want);
 
-        // Bought before a fresh start: the expense is archived history (D-070).
-        if ($existing?->isArchived()) {
-            return;
-        }
-
-        $transaction = $existing ?? new Transaction;
+        // Bought again after a fresh start: a new expense; the archived one stays as history (D-070).
+        $transaction = $existing !== null && ! $existing->isArchived() ? $existing : new Transaction;
         $transaction->user_id = $want->user_id;
         $transaction->type = TransactionType::Expense;
         $transaction->account_id = $accountId;

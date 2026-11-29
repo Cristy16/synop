@@ -15,23 +15,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 /**
  * Fresh start (D-070): when records have drifted from real life, move them into
  * an archive and begin again from what's really in each account.
  *
  * - Every current transaction (deleted ones too) is stamped with the new archive.
- * - Paid-off debts, and unpaid ones the user didn't keep, are archived; an archived
- *   unpaid debt's reminder task is removed (DebtBookkeeping owns debt tasks, D-041).
- * - Each account's opening balance becomes the real amount typed, so its balance
- *   is that amount plus whatever is recorded from now on.
+ * - Paid-off debts, and unpaid ones the user didn't keep, are archived, with their
+ *   tasks removed (DebtBookkeeping owns debt tasks, D-041; undo brings them back).
+ * - Each account's opening balance becomes the real amount typed (never below zero),
+ *   so its balance is that amount plus whatever is recorded from now on.
  *
  * All in one database transaction (rule 12). UndoFreshStart reverses the latest one.
  */
 class StartFresh
 {
-    use ParsesMoney;
-
     public function __construct(
         private AccountBalances $balances,
         private DebtSummary $debts,
@@ -76,7 +75,11 @@ class StartFresh
         foreach ($amounts as $accountId => $text) {
             $text = trim((string) $text);
             if ($text !== '') {
-                $real[(int) $accountId] = $this->parseMoney($text, "amounts.{$accountId}", 'not_negative');
+                try {
+                    $real[(int) $accountId] = Money::parse($text);
+                } catch (InvalidArgumentException) {
+                    throw ValidationException::withMessages(["amounts.{$accountId}" => __('Enter an amount like 1,500.00.')]);
+                }
             }
         }
 
@@ -93,6 +96,15 @@ class StartFresh
             foreach ($accounts as $account) {
                 $balance = $before[$account->id] ?? Money::zero();
                 $now = $real[$account->id] ?? $balance;
+
+                // Accounts never start below zero (owner's choice, D-070). This also
+                // catches an overspent account left at Synop's own negative number.
+                if ($now->isNegative()) {
+                    throw ValidationException::withMessages(["amounts.{$account->id}" => __(
+                        ':account can\'t start below :zero. Type what\'s really in it now.',
+                        ['account' => $account->name, 'zero' => Money::zero()->format($user->currency)],
+                    )]);
+                }
 
                 $rows[] = [
                     'id' => $account->id,

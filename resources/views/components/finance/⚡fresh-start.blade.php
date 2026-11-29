@@ -83,7 +83,8 @@ new class extends Component {
     public function moving(): array
     {
         return [
-            'transactions' => Transaction::count(),
+            // What the user can see on the Transactions tab now.
+            'transactions' => Transaction::whereNull('finance_archive_id')->count(),
             'paid' => Debt::where('status', DebtStatus::Settled->value)->count(),
             'unpaid' => $this->openDebts->whereNotIn('id', array_map('intval', $this->keep))->count(),
         ];

@@ -27,8 +27,9 @@ class DeleteWant
         DB::transaction(function () use ($user, $want, $putMoneyBack) {
             $expense = $this->books->expenseOf($want);
 
-            // An archived expense stays as history (D-070).
-            if ($expense !== null && ! $expense->isArchived()) {
+            // An archived expense keeps its money as history (D-070); "keep the expense"
+            // only unlinks it, which is safe either way.
+            if ($expense !== null && (! $expense->isArchived() || ! $putMoneyBack)) {
                 $putMoneyBack
                     ? $expense->delete()
                     : Transaction::forUser($user)->whereKey($expense->id)->update(['source_type' => null, 'source_id' => null]);

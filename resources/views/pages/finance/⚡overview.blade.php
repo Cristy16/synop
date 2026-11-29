@@ -81,7 +81,9 @@ new #[Title('Finance')] class extends Component {
     #[Computed]
     public function recent(): Collection
     {
+        // Current ones only, like the Transactions tab (D-070).
         return Transaction::with(['account', 'toAccount', 'category'])
+            ->whereNull('finance_archive_id')
             ->latest('occurred_on')
             ->latest('id')
             ->limit(5)

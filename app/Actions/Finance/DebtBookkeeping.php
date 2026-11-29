@@ -191,8 +191,8 @@ class DebtBookkeeping
         $next = $debt->installment_cents === null ? null : $this->plans->nextDue($debt);
         $dueOn = $debt->installment_cents === null ? $debt->due_on?->toDateString() : $next?->date;
 
-        // An unpaid debt moved into the archive needs no reminder (D-070). Undo brings it back.
-        if ($debt->isArchived() && ! $debt->isSettled()) {
+        // An archived debt needs no task, open or ticked (D-070). Undo brings it back.
+        if ($debt->isArchived()) {
             $task?->delete();
 
             return;

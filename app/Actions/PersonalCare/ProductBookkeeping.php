@@ -75,6 +75,9 @@ class ProductBookkeeping
         return Transaction::forUser($product->user_id)
             ->where('source_type', 'product')
             ->where('source_id', $product->id)
+            // The current expense first; an archived one is history (D-070).
+            ->orderByRaw('finance_archive_id is not null')
+            ->orderByDesc('id')
             ->first();
     }
 }

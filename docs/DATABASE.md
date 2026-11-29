@@ -213,7 +213,7 @@ Un-ticking an item deletes its log row. These rows are the PRD's "usage logs". M
 | note | VARCHAR(255), N | |
 | source_type | VARCHAR(40), N | Morph alias: `product`, `debt`, `debt_payment`, `want` |
 | source_id | BIGINT, N | |
-| finance_archive_id | FK → finance_archives, N, restrict | Set by a fresh start (D-070). Archived = history: left out of balances and the Transactions tab, never edited |
+| finance_archive_id | FK → finance_archives, N, null on delete | Set by a fresh start (D-070). Archived = history: left out of balances and the Transactions tab, never edited |
 | deleted_at | TIMESTAMP, N | Soft delete |
 
 Indexes: (`user_id`, `occurred_on`); (`user_id`, `finance_archive_id`); (`account_id`); (`to_account_id`); (`source_type`, `source_id`); (`user_id`, `category_id`, `occurred_on`) for monthly spending.
@@ -303,7 +303,7 @@ Index: unique (`user_id`, `kind`, `name`). A default set is created when the use
 | installment_cents | BIGINT, N | Installment debts only: amount due per occurrence of its `schedule_rule` |
 | status | VARCHAR(20) | `open` · `settled` |
 | settled_at | TIMESTAMP, N | |
-| finance_archive_id | FK → finance_archives, N, restrict | Set by a fresh start (D-070). Hidden from every query by a global scope (`Archivable`); `Debt::withArchived()` lifts it |
+| finance_archive_id | FK → finance_archives, N, null on delete | Set by a fresh start (D-070). Hidden from every query by a global scope (`Archivable`); `Debt::withArchived()` lifts it |
 | deleted_at | TIMESTAMP, N | Soft delete |
 
 Indexes: (`user_id`, `status`, `due_on`) for "Payments due"; (`contact_id`); (`user_id`, `finance_archive_id`).
@@ -343,11 +343,11 @@ Index: (`debt_id`). Each payment creates exactly one `transaction` with `source 
 
 Index: (`user_id`, `started_on`).
 
-**Fresh start** (`StartFresh`, one DB transaction): every current transaction (deleted ones too) and every settled debt, plus each open debt the user didn't keep, get the new `finance_archive_id`. Each account's `opening_balance_cents` becomes the real amount typed, so balance = real amount + records since. An archived open debt's task is removed.
+**Fresh start** (`StartFresh`, one DB transaction): every current transaction (deleted ones too) and every settled debt, plus each open debt the user didn't keep, get the new `finance_archive_id`. Each account's `opening_balance_cents` becomes the real amount typed, so balance = real amount + records since. Archived debts lose their task, open or ticked. Accounts never start below zero: an overspent account must be given a real amount of ₱0 or more.
 
 **Archived rows are frozen.** The Transaction and Debt policies refuse update/delete, and the bookkeeping helpers (debts, products, wants) leave an archived transaction alone. Spending history (Overview's "This month", Wants advice) still counts archived transactions; balances and the Transactions tab don't. A kept debt carries on: its remaining amount comes from `debt_payments`, which aren't archived.
 
-**Undo** (`UndoFreshStart`): only the latest archive. Openings go back (opening now − real + opening before, so later manual changes stay), the archive ids are cleared, debt tasks are synced again, and the archive row is deleted.
+**Undo** (`UndoFreshStart`): only the latest archive. Openings go back (opening now − real + opening before, so later manual changes stay), the archive ids are cleared, and whatever happened to the sources while archived is applied: a debt, payment or product deleted since takes its transaction with it (at the same moment, so Restore pairs them), a want keeps only its current expense, edited debts and products bring their transaction in step, and debts of a contact deleted since are hidden with that contact. Debt tasks are synced again and the archive row is deleted. Undo stops if an opening would go below zero.
 
 ### 3.5 Personal Care
 

@@ -61,8 +61,8 @@ class FinanceArchive extends Model
     public function isLatest(): bool
     {
         return ! static::forUser($this->user_id)
-            ->where(fn ($q) => $q->where('started_on', '>', $this->started_on)
-                ->orWhere(fn ($q) => $q->where('started_on', $this->started_on)->where('id', '>', $this->id)))
+            ->where(fn ($q) => $q->whereDate('started_on', '>', $this->started_on->toDateString())
+                ->orWhere(fn ($q) => $q->whereDate('started_on', $this->started_on->toDateString())->where('id', '>', $this->id)))
             ->exists();
     }
 }

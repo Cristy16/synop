@@ -99,10 +99,10 @@ test('kept debts carry on; unticked and paid-off debts go to the archive everywh
         ->and(collect(app(DebtSummary::class)->dueSoon($this->user))->pluck('debt.id')->all())->toBe([$kept->id])
         ->and(app(SafeToSpend::class)->for($this->user, '2026-12-31')->owedTotal->cents())->toBe(0);
 
-    // The kept debt keeps its reminder; the dropped one's is gone; the paid one stays ticked.
+    // The kept debt keeps its reminder; archived debts lose theirs, open or ticked (owner's choice).
     expect(Task::where('source_type', 'debt')->where('source_id', $kept->id)->exists())->toBeTrue()
         ->and(Task::where('source_type', 'debt')->where('source_id', $dropped->id)->exists())->toBeFalse()
-        ->and(Task::where('source_type', 'debt')->where('source_id', $paid->id)->sole()->isCompleted())->toBeTrue();
+        ->and(Task::where('source_type', 'debt')->where('source_id', $paid->id)->exists())->toBeFalse();
 
     // The kept debt can still be paid; the new payment changes today's balance.
     app(RecordDebtPayment::class)->handle($this->user, $kept, ['account_id' => $this->wallet->id, 'amount' => '500', 'paid_on' => '2026-11-19']);

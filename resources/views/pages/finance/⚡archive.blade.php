@@ -267,6 +267,7 @@ new #[Title('Archive')] class extends Component {
                         <flux:heading size="lg">{{ __('Undo this fresh start?') }}</flux:heading>
                         <flux:text>{{ __('These records come back, and your balances go back to what Synop had before. Anything you recorded since stays.') }}</flux:text>
                     </div>
+                    <flux:error name="undo" />
                     <div class="flex justify-end gap-2">
                         <flux:modal.close><flux:button variant="ghost">{{ __('Keep it') }}</flux:button></flux:modal.close>
                         <flux:button variant="danger" wire:click="undo" data-test="confirm-undo-fresh-start">{{ __('Undo') }}</flux:button>
