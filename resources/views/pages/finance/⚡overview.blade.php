@@ -136,88 +136,99 @@ new #[Title('Finance')] class extends Component {
         </dl>
     </section>
 
-    {{-- This month: in, out, and where it went --}}
-    @php $m = $this->month; $topMax = max(1, ...array_map(fn ($c) => $c['amount']->cents(), $m['top'] ?: [['amount' => Money::zero()]])); @endphp
-    <div class="grid gap-4 lg:grid-cols-2">
-        <section class="ink-card space-y-4 p-4" data-test="this-month">
-            <div class="flex items-baseline justify-between gap-3">
-                <flux:heading level="2" size="lg">{{ __('This month') }}</flux:heading>
-                <flux:text class="text-xs">{{ \Carbon\CarbonImmutable::createFromFormat('!Y-m', $m['month'])->format('F Y') }}</flux:text>
-            </div>
-
-            <dl class="grid grid-cols-3 gap-2 text-center">
-                <div>
-                    <dt class="text-xs text-muted">{{ __('In') }}</dt>
-                    <dd class="font-semibold tabular-nums text-green-600 dark:text-green-400" data-test="month-in">{{ money($m['in']) }}</dd>
-                </div>
-                <div>
-                    <dt class="text-xs text-muted">{{ __('Out') }}</dt>
-                    <dd class="font-semibold tabular-nums" data-test="month-out">{{ money($m['out']) }}</dd>
-                </div>
-                <div>
-                    <dt class="text-xs text-muted">{{ __('Net') }}</dt>
-                    <dd @class(['font-semibold tabular-nums', 'text-red-600 dark:text-red-400' => $m['net']->isNegative()]) data-test="month-net">{{ money($m['net']) }}</dd>
-                </div>
-            </dl>
-
-            @if ($m['top'] !== [])
-                <div class="space-y-2" data-test="top-categories">
-                    <flux:text class="ink-eyebrow">{{ __('Top spending') }}</flux:text>
-                    @foreach ($m['top'] as $category)
-                        <div class="space-y-1">
-                            <div class="flex justify-between gap-3 text-sm">
-                                <span class="min-w-0 truncate">{{ $category['name'] }}</span>
-                                <span class="tabular-nums">{{ money($category['amount']) }}</span>
+    {{-- Two columns that stack independently, so no card stretches to match its neighbour:
+         summaries on the left (this month, accounts), lists on the right (recent, due soon). --}}
+    @php
+        $m = $this->month;
+        $topMax = max(1, ...array_map(fn ($c) => $c['amount']->cents(), $m['top'] ?: [['amount' => Money::zero()]]));
+        $monthFigures = [
+            ['label' => __('In'), 'value' => $m['in'], 'test' => 'month-in', 'green' => true],
+            ['label' => __('Out'), 'value' => $m['out'], 'test' => 'month-out', 'green' => false],
+            ['label' => __('Net'), 'value' => $m['net'], 'test' => 'month-net', 'green' => false],
+        ];
+    @endphp
+    <div class="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <div class="space-y-4">
+            <x-today.section
+                :title="__('This month')"
+                icon="chart-bar"
+                :summary="\Carbon\CarbonImmutable::createFromFormat('!Y-m', $m['month'])->format('F Y')"
+                data-test="this-month"
+            >
+                <div class="space-y-4 px-4 pt-1 pb-4">
+                    <dl class="grid grid-cols-3 gap-3">
+                        @foreach ($monthFigures as $figure)
+                            <div>
+                                <dt class="text-xs text-muted">{{ $figure['label'] }}</dt>
+                                <dd @class([
+                                    'mt-0.5 font-bold tabular-nums sm:text-lg',
+                                    'text-green-600 dark:text-green-400' => $figure['green'] && ! $figure['value']->isZero(),
+                                    'text-red-600 dark:text-red-400' => $figure['value']->isNegative(),
+                                ]) data-test="{{ $figure['test'] }}">{{ money($figure['value']) }}</dd>
                             </div>
-                            <div class="h-2 overflow-hidden rounded-full bg-accent-soft" aria-hidden="true">
-                                <div class="h-full rounded-full bg-companion" style="width: {{ max(4, (int) round($category['amount']->cents() * 100 / $topMax)) }}%"></div>
-                            </div>
+                        @endforeach
+                    </dl>
+
+                    @if ($m['top'] !== [])
+                        <div class="space-y-2.5 border-t border-line pt-4" data-test="top-categories">
+                            <p class="ink-eyebrow">{{ __('Top spending') }}</p>
+                            @foreach ($m['top'] as $category)
+                                <div class="space-y-1">
+                                    <div class="flex justify-between gap-3 text-sm">
+                                        <span class="min-w-0 truncate font-bold">{{ $category['name'] }}</span>
+                                        <span class="font-medium tabular-nums">{{ money($category['amount']) }}</span>
+                                    </div>
+                                    <div class="h-2 overflow-hidden rounded-full bg-accent-soft" aria-hidden="true">
+                                        <div class="h-full rounded-full bg-companion" style="width: {{ max(4, (int) round($category['amount']->cents() * 100 / $topMax)) }}%"></div>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
+                    @else
+                        <flux:text class="border-t border-line pt-4 text-sm">{{ __('No spending recorded this month.') }}</flux:text>
+                    @endif
                 </div>
-            @else
-                <flux:text class="text-sm">{{ __('No spending recorded this month.') }}</flux:text>
-            @endif
-        </section>
+            </x-today.section>
 
-        <x-today.section :title="__('Recent')" icon="clock" :empty="__('Nothing recorded yet. Tap + to record.')" :link="route('finance.transactions')" :link-label="__('All transactions')">
-            @if ($this->recent->isNotEmpty())
-                <ul class="divide-y divide-line" data-test="recent">
-                    @foreach ($this->recent as $transaction)
-                        @include('partials.finance.transaction-row', ['transaction' => $transaction])
-                    @endforeach
-                </ul>
-            @endif
-        </x-today.section>
-    </div>
+            <x-today.section :title="__('Accounts')" icon="wallet" :empty="__('No accounts yet.')" :link="route('finance.accounts')" :link-label="__('Manage accounts')">
+                @if ($this->accounts->isNotEmpty())
+                    <ul class="divide-y divide-line">
+                        @foreach ($this->accounts as $account)
+                            @php $balance = $this->balances[$account->id] ?? Money::zero(); @endphp
+                            <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                                <span class="min-w-0 truncate font-bold">{{ $account->name }}</span>
+                                <span @class(['shrink-0 font-medium tabular-nums', 'text-red-600 dark:text-red-400' => $balance->isNegative()])>{{ money($balance) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-today.section>
+        </div>
 
-    <div class="grid gap-4 lg:grid-cols-2">
-        <x-today.section :title="__('Accounts')" icon="wallet" :empty="__('No accounts yet.')" :link="route('finance.accounts')" :link-label="__('Manage accounts')">
-            @if ($this->accounts->isNotEmpty())
-                <ul class="divide-y divide-line">
-                    @foreach ($this->accounts as $account)
-                        @php $balance = $this->balances[$account->id] ?? Money::zero(); @endphp
-                        <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                            <span class="min-w-0 truncate">{{ $account->name }}</span>
-                            <span @class(['tabular-nums', 'text-red-600 dark:text-red-400' => $balance->isNegative()])>{{ money($balance) }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </x-today.section>
+        <div class="space-y-4">
+            <x-today.section :title="__('Recent')" icon="clock" :empty="__('Nothing recorded yet. Tap + to record.')" :link="route('finance.transactions')" :link-label="__('All transactions')">
+                @if ($this->recent->isNotEmpty())
+                    <ul class="divide-y divide-line" data-test="recent">
+                        @foreach ($this->recent as $transaction)
+                            @include('partials.finance.transaction-row', ['transaction' => $transaction])
+                        @endforeach
+                    </ul>
+                @endif
+            </x-today.section>
 
-        <x-today.section
-            :title="__('Due soon')"
-            icon="calendar"
-            :summary="count($this->dueSoon) > 0 ? trans_choice(':count due|:count due', count($this->dueSoon)) : null"
-            :empty="__('No debts due in the next :days days.', ['days' => auth()->user()->payments_due_days])"
-            :link="route('finance.debts')"
-            :link-label="__('See all debts')"
-        >
-            @if (count($this->dueSoon) > 0)
-                @include('partials.finance.due-list', ['items' => $this->dueSoon, 'today' => $today])
-            @endif
-        </x-today.section>
+            <x-today.section
+                :title="__('Due soon')"
+                icon="calendar"
+                :summary="count($this->dueSoon) > 0 ? trans_choice(':count due|:count due', count($this->dueSoon)) : null"
+                :empty="__('No debts due in the next :days days.', ['days' => auth()->user()->payments_due_days])"
+                :link="route('finance.debts')"
+                :link-label="__('See all debts')"
+            >
+                @if (count($this->dueSoon) > 0)
+                    @include('partials.finance.due-list', ['items' => $this->dueSoon, 'today' => $today])
+                @endif
+            </x-today.section>
+        </div>
     </div>
 
     <livewire:finance.record-payment />

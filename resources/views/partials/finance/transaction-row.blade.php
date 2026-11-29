@@ -39,7 +39,7 @@
                     <span class="break-words">· {{ $transaction->note }}</span>
                 @endif
                 @if ($transaction->hasSource())
-                    <flux:badge size="sm" color="blue">{{ match ($transaction->source_type) { 'product' => __('From product'), 'want' => __('From want'), default => __('From debt') } }}</flux:badge>
+                    <span class="ink-chip px-2! py-0! text-[11px]! text-muted" data-test="source-tag">{{ match ($transaction->source_type) { 'product' => __('From product'), 'want' => __('From want'), default => __('From debt') } }}</span>
                 @endif
             </span>
         </div>

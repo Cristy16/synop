@@ -78,6 +78,8 @@ test('the Overview shows this month and the recent transactions', function () {
 
     Livewire::test('pages::finance.overview')
         ->assertSeeHtml('data-test="this-month"')
+        // The month sits in the shared section header's pill, like the other Overview cards.
+        ->assertSeeHtml('data-test="section-summary">December 2026</span>')
         ->assertSeeInOrder(['This month', 'December 2026', 'Out', '₱250.00', 'Top spending', 'Food'])
         ->assertSeeHtml('data-test="recent"')
         ->assertSee('−₱250.00');
