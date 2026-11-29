@@ -73,7 +73,7 @@ test('a dose is reminded at its local time, not before, and only once', function
     ($this->at)('2026-11-19 08:00');
     expect(($this->send)())->toBe(1);
     ($this->sent)(1, fn (CareReminder $n) => $n->title === '💊 Vitamin C 500mg'
-        && $n->body === '1 tablet · After breakfast'
+        && $n->body === '1 tablet'
         && $n->doneUrl !== null && $n->snoozeUrl !== null
         && str_starts_with($n->doneUrl, '/reminders/'));
 
@@ -140,7 +140,8 @@ test('no push setup or no device means nothing is sent', function () {
 
 test('a routine is reminded at its time with today\'s undone steps only', function () {
     $am = Routine::where('period', 'am')->sole();
-    $am->forceFill(['remind_at' => '07:00:00'])->save();
+    // Its own name stays off the lock screen: the push says "Morning routine".
+    $am->forceFill(['remind_at' => '07:00:00', 'name' => 'Glow time'])->save();
     $p = fn (string $name) => app(CreateProduct::class)->handle($this->user, ['type' => 'skincare', 'name' => $name, 'status' => 'in_use']);
     $done = app(AddRoutineStep::class)->handle($this->user, $am, ['product_id' => $p('Cleanser')->id]);
     app(AddRoutineStep::class)->handle($this->user, $am, ['product_id' => $p('Serum')->id]);

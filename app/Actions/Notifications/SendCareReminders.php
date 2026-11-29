@@ -122,7 +122,8 @@ class SendCareReminders
                 $pushes[] = $this->push(
                     $log,
                     '💊 '.($product?->displayName() ?? __('Vitamins')),
-                    trim(trans_choice(':count tablet|:count tablets', $dose->units).($dose->meal_note ? ' · '.$dose->meal_note : '')),
+                    // Only the count: reminders stay on the lock screen, so no free-text notes (owner's choice, D-075).
+                    trans_choice(':count tablet|:count tablets', $dose->units),
                 );
             }
         }
@@ -162,7 +163,8 @@ class SendCareReminders
                 $night = $routine->period === RoutinePeriod::Pm;
                 $pushes[] = $this->push(
                     $log,
-                    ($night ? '🌙 ' : '☀️ ').__(':name routine', ['name' => $routine->name]),
+                    // Fixed labels, not the user's own routine name (lock screen, D-075).
+                    $night ? '🌙 '.__('Night routine') : '☀️ '.__('Morning routine'),
                     $night
                         ? trans_choice(':count step tonight|:count steps tonight', $count)
                         : trans_choice(':count step this morning|:count steps this morning', $count),
