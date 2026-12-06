@@ -1,6 +1,6 @@
 # Synop — Roadmap
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-12-06
 **Sources:** [PRD.md](PRD.md), [DATABASE.md](DATABASE.md), [ARCHITECTURE.md](ARCHITECTURE.md). Build prompts: [BUILD-PROMPTS.md](BUILD-PROMPTS.md).
 
 Tick items when they are finished **and tested**. Every phase that adds user-owned data ends with a passing cross-user isolation test for each new model.
@@ -189,6 +189,17 @@ Done 2026-11-29 (D-077). Branch `feat/phase-15-ui-consistency`.
 - [x] Icons: one size per role: 16px in choosers, 20px in a 44px box on cards, fixed-size section tiles; companion picker uses the accent fill (D-078, 2026-12-06)
 - [x] Page width: every module page is one width (`ink-page`), so headers and tiles don't jump between tabs on desktop (D-079, 2026-12-06)
 - [ ] Checked by the owner in her browser (light and dark, phone and desktop)
+
+## Phase 16 — Private: Journal + Passwords
+
+Started 2026-12-06. Branch `feat/phase-16-private`. One master password opens both, end-to-end encrypted in the browser.
+
+- [x] A. Phone bar: Today, Tasks, Money, School + a More sheet (Wants, Care, later Journal and Passwords) (D-080)
+- [ ] B. Vault core: master password, recovery code, Settings → Vault (set up, change, auto-lock, reset)
+- [ ] C. Passwords page: items, search, copy with clipboard clear, password maker, auto-lock
+- [ ] D. Journal: entries with title and mood, several per day, "Lock journal" switch
+- [ ] E. Code review + security audit
+- [ ] Checked by the owner on her phone and computer (sync between devices, auto-lock, recovery code)
 
 ## Later (after MVP)
 

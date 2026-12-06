@@ -29,6 +29,34 @@ test('the bottom nav is ink with an accent pill on the current page only', funct
         ->and($html)->toMatch('/aria-current="page"[^>]*>\s*<span class="grid h-7 w-12 place-items-center rounded-full bg-companion text-ink"/');
 });
 
+test('the bottom nav has five buttons and a More sheet with the other modules (D-080)', function () {
+    $this->actingAs(User::factory()->create());
+
+    $html = $this->get(route('today'))->getContent();
+    preg_match('/data-test="bottom-nav".*?<\/nav>/s', $html, $nav);
+
+    expect($nav[0] ?? '')->toContain('grid-cols-5')
+        ->toContain(route('today'))
+        ->toContain(route('tasks.index'))
+        ->toContain(route('finance.overview'))
+        ->toContain(route('school.courses'))
+        ->toContain('data-test="nav-more"')
+        ->not->toContain(route('wants.index'))
+        ->not->toContain(route('care.products'))
+        ->and($html)->toContain('data-test="more-sheet"')
+        ->toContain('data-test="more-wants"')
+        ->toContain('data-test="more-care"');
+});
+
+test('More carries the pill when one of its modules is open', function (string $route) {
+    $this->actingAs(User::factory()->create());
+
+    $html = $this->get(route($route))->getContent();
+
+    expect(substr_count($html, 'data-test="nav-active-pill"'))->toBe(1)
+        ->and($html)->toMatch('/aria-current="page"[^>]*data-test="nav-more"/');
+})->with(['wants.index', 'care.products']);
+
 test('the shell uses the semantic colours, not raw zinc backgrounds', function () {
     $this->actingAs(User::factory()->create());
 

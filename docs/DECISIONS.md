@@ -352,6 +352,7 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Reason:** Installable with no app store (PRD §6), honest about being online-only, one-thumb navigation.
 - **Rejected:** Caching pages or data offline (stale private data, no offline editing in the MVP); a "More" tab hiding Wants.
 - **Testing on a phone:** install needs HTTPS (or localhost). Run the app behind an HTTPS tunnel or deploy it, open it in Chrome on Android → "Install app" (or the hint's button); on iPhone open it in Safari → Share → Add to Home Screen. It should open full screen on Today with the "Sy" icon; turning on airplane mode and opening a page shows "You're offline".
+- **Note:** D-080 replaces the six-button bar with five buttons and a "More" sheet.
 
 ### D-053 · Morning summary by web push
 - **Date:** 2026-11-18 · **Source:** BUILD-PROMPTS Prompt 9.2; PRD §8 (web push, not email); ARCHITECTURE §8
@@ -559,3 +560,9 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
 - **Decision:** Today, Tasks, Finance, Care, School and Wants pages all use the new `ink-page` utility (centred, max 1024px, the width Today and the Finance Overview already had). Before this, Finance tabs were 768, 896 and 1024px wide and Tasks was 672px, so on a computer the title and section tiles jumped sideways when switching tabs. Settings keeps its own layout. `DesignConsistencyTest` fails if a page sets its own `mx-auto max-w-*xl` width.
 - **Reason:** The owner saw the Finance header and tiles move between Overview and Accounts in the desktop web view.
 - **Rejected:** One width per module (it still jumps between modules); keeping the widths and pinning only the header left (the content would still change width under it).
+
+### D-080 · Phone bar: five buttons and a "More" sheet
+- **Date:** 2026-12-06 · **Source:** Phase 16 part A; owner choice; replaces D-052's six-button bar
+- **Decision:** The phone bottom bar has five buttons: Today, Tasks, Money, School and **More**. More opens a bottom sheet (Flux flyout modal `more-modules`) with tiles for Wants and Care, and later Journal and Passwords. Each tile shows once its route exists (`Route::has`). When one of those modules is open, More carries the accent pill, and the module's tile uses the accent fill. Tiles use `ink-card ink-card-link` and `ink-card-icon` (D-077, D-078). The desktop sidebar keeps a link for every module.
+- **Reason:** Journal and Passwords would make eight buttons, too cramped for a thumb. The owner picked the four she uses most for the bar.
+- **Rejected:** Eight buttons; one "Private" button only for the new modules. D-052 had rejected a "More" tab because it hid Wants; the owner now chooses it on purpose.
