@@ -5,6 +5,7 @@ namespace App\Actions\Vault;
 use App\Actions\Fortify\ConfirmUserPassword;
 use App\Models\User;
 use App\Models\Vault;
+use App\Models\VaultItem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -36,8 +37,9 @@ class ResetVault
             ]);
         }
 
-        DB::transaction(function () use ($vault): void {
-            // Parts C and D add the saved passwords and the locked journal entries here.
+        DB::transaction(function () use ($user, $vault): void {
+            // Part D adds the locked journal entries here.
+            VaultItem::query()->where('user_id', $user->id)->delete();
             $vault->delete();
         });
     }

@@ -157,7 +157,7 @@ new #[Title('Vault')] class extends Component {
 
                             <p x-show="error" x-text="error" class="text-sm font-bold text-red-600 dark:text-red-400" role="alert"></p>
 
-                            <flux:button type="submit" variant="primary" x-bind:disabled="busy" data-test="vault-create">
+                            <flux:button type="submit" variant="primary" x-bind:disabled="busy" :loading="false" data-test="vault-create">
                                 <span x-show="! busy">{{ __('Next') }}</span>
                                 <span x-show="busy" x-cloak>{{ __('Making your vault…') }}</span>
                             </flux:button>
@@ -179,7 +179,7 @@ new #[Title('Vault')] class extends Component {
 
                         <flux:checkbox x-model="saved" :label="__('I saved my recovery code')" data-test="vault-saved-code" />
 
-                        <flux:button variant="primary" x-on:click="finish()" x-bind:disabled="! saved || busy" data-test="vault-finish">{{ __('Finish') }}</flux:button>
+                        <flux:button variant="primary" x-on:click="finish()" x-bind:disabled="! saved || busy" :loading="false" data-test="vault-finish">{{ __('Finish') }}</flux:button>
                     </div>
                 </div>
             @else
@@ -254,7 +254,7 @@ new #[Title('Vault')] class extends Component {
                     <p x-show="error" x-text="error" class="text-sm font-bold text-red-600 dark:text-red-400" role="alert"></p>
                     <flux:error name="wrapped_key" />
 
-                    <flux:button type="submit" variant="primary" x-bind:disabled="busy">
+                    <flux:button type="submit" variant="primary" :loading="false" x-bind:disabled="busy">
                         <span x-show="! busy">{{ __('Change password') }}</span>
                         <span x-show="busy" x-cloak>{{ __('Working…') }}</span>
                     </flux:button>

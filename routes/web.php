@@ -45,6 +45,9 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
 
     // Wants list (D-049).
     Route::livewire('wants', 'pages::wants.index')->name('wants.index');
+
+    // Private (Phase 16): saved passwords, always locked (D-082).
+    Route::livewire('passwords', 'pages::vault.index')->name('vault.index');
 });
 
 require __DIR__.'/settings.php';

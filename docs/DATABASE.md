@@ -595,6 +595,15 @@ Encryption happens **in the browser** (D-081). The server stores what the browse
 
 Changing the master password replaces `salt` + `wrapped_key` only; items aren't re-encrypted. Deleting the vault (lost password and code) also deletes everything only it could open.
 
+#### `vault_items` — saved passwords (D-082)
+| Column | Type | Notes |
+|---|---|---|
+| id | BIGINT | |
+| user_id | FK | |
+| payload | TEXT | `v1.<iv>.<ciphertext>` of `{site, username, password, url, notes}`, at most 20,000 characters |
+
+Index: (`user_id`). The server can't sort or search items; the browser does after unlocking. Up to 2,000 per user. Hard-deleted (no undo).
+
 ---
 
 ## 4. How the shared blocks connect

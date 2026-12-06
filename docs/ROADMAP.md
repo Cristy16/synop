@@ -196,7 +196,7 @@ Started 2026-12-06. Branch `feat/phase-16-private`. One master password opens bo
 
 - [x] A. Phone bar: Today, Tasks, Money, School + a More sheet (Wants, Care, later Journal and Passwords) (D-080)
 - [x] B. Vault core: master password, recovery code, Settings → Vault (set up, change, auto-lock, reset) (D-081)
-- [ ] C. Passwords page: items, search, copy with clipboard clear, password maker, auto-lock
+- [x] C. Passwords page: items, search, copy with clipboard clear, password maker, auto-lock (D-082)
 - [ ] D. Journal: entries with title and mood, several per day, "Lock journal" switch
 - [ ] E. Code review + security audit
 - [ ] Checked by the owner on her phone and computer (sync between devices, auto-lock, recovery code)

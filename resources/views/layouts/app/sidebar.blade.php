@@ -40,6 +40,10 @@
                 <flux:sidebar.item icon="gift" :href="route('wants.index')" :current="request()->routeIs('wants.*')" wire:navigate>
                     {{ __('Wants') }}
                 </flux:sidebar.item>
+
+                <flux:sidebar.item icon="lock-closed" :href="route('vault.index')" :current="request()->routeIs('vault.*')" wire:navigate>
+                    {{ __('Passwords') }}
+                </flux:sidebar.item>
             </flux:sidebar.nav>
 
             <flux:spacer />
