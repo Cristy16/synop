@@ -98,3 +98,12 @@ test('module pages use the shared page width', function () {
             ->toBeFalse("{$path} sets its own page width; use ink-page");
     }
 });
+
+test('typed text in inputs turns light in dark mode', function () {
+    // The light rule's :not() chain outranks a plain dark rule, which kept typed
+    // text ink-coloured on dark fields (fixed in Phase 16, D-082 note).
+    $css = File::get(resource_path('css/app.css'));
+    $light = "[data-flux-input] input[data-flux-control]:not([type='file']):not([type='checkbox']):not([type='radio'])";
+
+    expect($css)->toContain(":where(.dark, .dark *) {$light},\n:where(.dark, .dark *) textarea[data-flux-textarea] {\n    color: var(--c-paper);");
+});

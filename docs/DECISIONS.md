@@ -540,6 +540,7 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
   `tests/Feature/DesignConsistencyTest.php` guards against the old one-offs coming back. The Finance Overview's cards sit in two independent columns (summaries left, lists right) so none stretch to match a neighbour; "This month" uses the same section header as Recent / Accounts / Due soon; transaction source tags are a small neutral chip.
 - **Reason:** The owner asked for cards, choosers and fonts to be consistent everywhere.
 - **Rejected:** Regular-weight titles everywhere; Blade components for each chooser (the CSS utilities keep the existing markup, tests and `aria-*` state intact).
+- **Note (2026-12-06, Phase 16):** In dark mode, typed text in inputs stayed ink-coloured: the light field rule's `:not()` chain outranked the dark rule. The dark rule now repeats that chain. Text areas were never affected. Found in the Passwords screenshots; the owner chose to fix it on the Phase 16 branch. Guarded in `DesignConsistencyTest`.
 
 ### D-078 · One icon size per role
 - **Date:** 2026-12-06 · **Source:** Phase 15 follow-up; owner choices

@@ -229,7 +229,9 @@ textarea[data-flux-textarea][data-invalid] {
     border-color: rgb(239 68 68);
 }
 
-:where(.dark, .dark *) [data-flux-input] input[data-flux-control],
+/* Same :not() chain as the light rule above, or that rule's higher specificity
+   keeps the ink colour and typed text is unreadable in dark mode. */
+:where(.dark, .dark *) [data-flux-input] input[data-flux-control]:not([type='file']):not([type='checkbox']):not([type='radio']),
 :where(.dark, .dark *) textarea[data-flux-textarea] {
     color: var(--c-paper);
 }
