@@ -195,7 +195,7 @@ Done 2026-11-29 (D-077). Branch `feat/phase-15-ui-consistency`.
 Started 2026-12-06. Branch `feat/phase-16-private`. One master password opens both, end-to-end encrypted in the browser.
 
 - [x] A. Phone bar: Today, Tasks, Money, School + a More sheet (Wants, Care, later Journal and Passwords) (D-080)
-- [ ] B. Vault core: master password, recovery code, Settings → Vault (set up, change, auto-lock, reset)
+- [x] B. Vault core: master password, recovery code, Settings → Vault (set up, change, auto-lock, reset) (D-081)
 - [ ] C. Passwords page: items, search, copy with clipboard clear, password maker, auto-lock
 - [ ] D. Journal: entries with title and mood, several per day, "Lock journal" switch
 - [ ] E. Code review + security audit

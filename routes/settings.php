@@ -17,6 +17,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::livewire('settings/appearance', 'pages::settings.appearance')->name('appearance.edit');
 
+    Route::livewire('settings/vault', 'pages::settings.vault')->name('vault-settings.edit');
+
     Route::livewire('settings/security', 'pages::settings.security')
         ->middleware([
             'password.confirm',

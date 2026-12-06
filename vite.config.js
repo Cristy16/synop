@@ -20,6 +20,10 @@ export default defineConfig({
         }),
         tailwindcss(),
     ]),
+    // Browser-side tests (`vp test`): only our own, never vendor or node_modules.
+    test: {
+        include: ['tests/js/**/*.test.js'],
+    },
     server: {
         cors: true,
         watch: {

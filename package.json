@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vp build",
-        "dev": "vp dev"
+        "dev": "vp dev",
+        "test": "vitest run"
     },
     "dependencies": {
         "@laravel/passkeys": "^0.2.0",

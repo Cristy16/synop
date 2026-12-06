@@ -1,6 +1,6 @@
 # Synop — Database Design
 
-**Status:** Approved · **Last updated:** 2026-11-28
+**Status:** Approved · **Last updated:** 2026-12-06
 **Source:** [PRD.md](PRD.md)
 
 ---
@@ -573,6 +573,27 @@ Index: (`want_id`, `inputs_hash`).
 | created_at | TIMESTAMP | No `updated_at` |
 
 Index: (`user_id`, `requested_on`). Only real provider calls are logged; cache hits aren't. No request/response content is stored (privacy, PRD §5).
+
+### 3.8 Private: vault and journal (Phase 16)
+
+Encryption happens **in the browser** (D-081). The server stores what the browser sends and can't open it: no column holds a password, a recovery code or the vault key itself.
+
+#### `vaults` — one per user
+| Column | Type | Notes |
+|---|---|---|
+| id | BIGINT | |
+| user_id | FK, unique | At most one vault per user |
+| version | VARCHAR(10) | Format of the stored values: `v1` |
+| kdf | VARCHAR(20) | `pbkdf2-sha256` (`App\Enums\VaultKdf`) |
+| kdf_iterations | INT unsigned | ≥ 600,000 (checked by the server) |
+| salt | VARCHAR(32) | Base64 of 16 random bytes, for the master password |
+| wrapped_key | VARCHAR(120) | `v1.<iv>.<ciphertext>`: the 32-byte vault key locked with the master password (AES-GCM) |
+| recovery_salt | VARCHAR(32) | For the recovery code; different from `salt` |
+| recovery_wrapped_key | VARCHAR(120) | The same vault key locked with the recovery code |
+| auto_lock_minutes | TINYINT unsigned | `1` · `5` (default) · `15` |
+| journal_locked | BOOLEAN | The "Lock journal" switch (Phase 16 part D) |
+
+Changing the master password replaces `salt` + `wrapped_key` only; items aren't re-encrypted. Deleting the vault (lost password and code) also deletes everything only it could open.
 
 ---
 
