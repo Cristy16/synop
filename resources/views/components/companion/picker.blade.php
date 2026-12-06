@@ -19,9 +19,9 @@
             aria-pressed="{{ $option === $selected ? 'true' : 'false' }}"
             data-test="pick-{{ $option->value }}"
             @class([
-                'flex flex-col items-center gap-1 rounded-3xl border-2 bg-paper p-3 text-ink transition',
-                'border-ink ring-2 ring-ink' => $option === $selected,
-                'border-line hover:border-ink' => $option !== $selected,
+                'flex flex-col items-center gap-1 rounded-3xl border-2 p-3 text-ink transition',
+                'border-companion bg-companion' => $option === $selected,
+                'border-line bg-paper hover:border-ink' => $option !== $selected,
             ])
         >
             <x-companion :type="$option" size="md" mood="{{ $option === $selected ? 'happy' : 'idle' }}" />

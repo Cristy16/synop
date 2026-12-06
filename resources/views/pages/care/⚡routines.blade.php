@@ -309,7 +309,7 @@ new #[Title('Routines')] class extends Component {
             <button type="button" role="tab" aria-selected="{{ $on ? 'true' : 'false' }}" wire:click="$set('period', '{{ $option->period->value }}')"
                 class="ink-segment"
                 data-test="tab-{{ $option->period->value }}">
-                <flux:icon :name="$option->period->value === 'am' ? 'sun' : 'moon'" variant="mini" />
+                <flux:icon :name="$option->period->value === 'am' ? 'sun' : 'moon'" variant="micro" />
                 {{ $option->name }}
                 <span class="tabular-nums opacity-70">{{ $option->steps->count() }}</span>
             </button>

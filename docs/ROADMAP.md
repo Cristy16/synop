@@ -186,6 +186,7 @@ Done 2026-11-29 (D-077). Branch `feat/phase-15-ui-consistency`.
 - [x] Choosers: shared chips and segmented tracks; Flux segmented and weekday pills restyled to match
 - [x] Fields: inputs and textareas match dropdowns; every time field is the clock picker
 - [x] Cards: shared card, panel and tappable-card styles; no hover lift
+- [x] Icons: one size per role: 16px in choosers, 20px in a 44px box on cards, fixed-size section tiles; companion picker uses the accent fill (D-078, 2026-12-06)
 - [ ] Checked by the owner in her browser (light and dark, phone and desktop)
 
 ## Later (after MVP)

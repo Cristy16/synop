@@ -36,7 +36,7 @@
             title="{{ $item['label'] }}"
             data-test="tab-{{ $item['route'] }}"
         >
-            <flux:icon :name="$item['icon']" variant="mini" class="shrink-0 sm:size-6" />
+            <flux:icon :name="$item['icon']" variant="mini" class="shrink-0" />
             <span class="block w-full truncate text-[11px] font-bold leading-tight sm:text-sm">{{ $item['label'] }}</span>
         </a>
     @endforeach

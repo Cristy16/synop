@@ -176,6 +176,30 @@
     }
 }
 
+/*
+ * D-078: the icon box at the start of a tappable card (a product, an account, a passkey).
+ * Always a 44px rounded box with a 20px icon, so every card lines up the same way.
+ */
+@utility ink-card-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 1rem;
+    background-color: var(--c-accent-soft);
+    color: var(--c-ink);
+
+    &:where(.dark, .dark *) {
+        color: var(--c-paper);
+    }
+
+    & :is([data-flux-icon], svg) {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
 /* D-077: a panel inside a form or card (repeat options, a plan, a summary). */
 @utility ink-panel {
     border-radius: 1rem;
@@ -202,6 +226,7 @@
  * The chosen one is always the accent fill. Only colours fade, so nothing moves
  * or changes size when you pick, and a tap shows no grey box.
  * Chosen = aria-pressed / aria-checked / aria-selected "true", aria-current, or .is-on.
+ * D-078: an icon inside any chooser is always 16px, whatever variant the view asks for.
  */
 @utility ink-choice {
     display: inline-flex;
@@ -230,6 +255,12 @@
         border-color: var(--c-accent);
         background-color: var(--c-accent);
         color: var(--c-ink);
+    }
+
+    & :is([data-flux-icon], svg) {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
     }
 }
 
@@ -266,9 +297,15 @@
         color: #fff;
     }
 
-    &:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'], .is-on) {
+    &:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'], [aria-current], .is-on) {
         background-color: var(--c-accent);
         color: var(--c-ink);
+    }
+
+    & :is([data-flux-icon], svg) {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
     }
 }
 
@@ -309,6 +346,9 @@
 }
 
 [data-flux-radio-segmented] [data-flux-icon] {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
     color: inherit;
 }
 

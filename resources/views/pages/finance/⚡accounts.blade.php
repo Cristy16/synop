@@ -141,9 +141,9 @@ new #[Title('Accounts')] class extends Component {
             @foreach ($this->accounts as $account)
                 @php $balance = $this->balances[$account->id] ?? Money::zero(); @endphp
                 <li wire:key="account-{{ $account->id }}">
-                    <button type="button" wire:click="edit({{ $account->id }})" class="ink-card ink-card-link flex w-full items-center gap-4 p-4 text-start" data-test="account-card">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-ink dark:text-paper">
-                            <flux:icon :name="$account->type->icon()" class="size-6" data-test="account-icon-{{ $account->type->value }}" />
+                    <button type="button" wire:click="edit({{ $account->id }})" class="ink-card ink-card-link flex w-full items-center gap-3 p-4 text-start" data-test="account-card">
+                        <span class="ink-card-icon">
+                            <flux:icon :name="$account->type->icon()" data-test="account-icon-{{ $account->type->value }}" />
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate font-bold">{{ $account->name }}</span>

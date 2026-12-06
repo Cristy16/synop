@@ -374,8 +374,8 @@ new #[Title('Personal Care')] class extends Component {
                 @php $expiry = $expiryLabel($product); @endphp
                 <li wire:key="product-{{ $product->id }}">
                     <button type="button" wire:click="edit({{ $product->id }})" class="ink-card ink-card-link flex h-full w-full items-start gap-3 p-4 text-start" data-test="product-card">
-                        <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-ink dark:text-paper">
-                            <flux:icon :name="$product->type->icon()" class="size-5" data-test="product-icon-{{ $product->type->value }}" />
+                        <span class="ink-card-icon">
+                            <flux:icon :name="$product->type->icon()" data-test="product-icon-{{ $product->type->value }}" />
                         </span>
                         <span class="min-w-0 flex-1 space-y-1.5">
                             <span class="block break-words font-bold leading-tight">{{ $product->displayName() }}</span>
@@ -455,7 +455,7 @@ new #[Title('Personal Care')] class extends Component {
 
             <flux:radio.group wire:model.live="form_type" variant="segmented" :label="__('Type')">
                 @foreach (ProductType::cases() as $option)
-                    <flux:radio :value="$option->value" :label="__($option->label())" />
+                    <flux:radio :value="$option->value" :icon="$option->icon()" icon:variant="micro" :label="__($option->label())" />
                 @endforeach
             </flux:radio.group>
 

@@ -281,8 +281,8 @@ new #[Title('Security settings')] class extends Component {
                         @forelse ($passkeys as $passkey)
                             <div class="flex items-center justify-between p-4 {{ ! $loop->last ? 'border-b border-line' : '' }}">
                                 <div class="flex items-center gap-4">
-                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft">
-                                        <flux:icon.key class="size-5 text-muted" />
+                                    <div class="ink-card-icon">
+                                        <flux:icon.key />
                                     </div>
                                     <div class="space-y-1">
                                         <div class="flex items-center gap-2.5">

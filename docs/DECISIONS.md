@@ -539,3 +539,17 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
   `tests/Feature/DesignConsistencyTest.php` guards against the old one-offs coming back. The Finance Overview's cards sit in two independent columns (summaries left, lists right) so none stretch to match a neighbour; "This month" uses the same section header as Recent / Accounts / Due soon; transaction source tags are a small neutral chip.
 - **Reason:** The owner asked for cards, choosers and fonts to be consistent everywhere.
 - **Rejected:** Regular-weight titles everywhere; Blade components for each chooser (the CSS utilities keep the existing markup, tests and `aria-*` state intact).
+
+### D-078 · One icon size per role
+- **Date:** 2026-12-06 · **Source:** Phase 15 follow-up; owner choices
+- **Decision:**
+  - **Choosers.** An icon inside `ink-choice`, `ink-segment` or a Flux segmented radio is always 16px and uses the `micro` variant, which is drawn for that size. `companion.css` pins the size, so a view can't drift. Before this they were mixed: 16px chips, 20px for the routine and appearance switches.
+  - **Tappable cards.** The icon box at the start of a card is the new `ink-card-icon`: a 44px rounded accent-soft box with a 20px icon. It's used on product cards, account cards and passkey rows. Before this, account cards had a 48px box with a 24px icon.
+  - **Section tiles** (Finance / Care / School tabs) keep a 20px icon on every screen width, instead of growing to 24px on desktop.
+  - **Chosen look.** The companion picker now uses the accent fill like every other chooser, which replaces D-077's ring. The High priority chip stays red, because red means urgent.
+  - **Product type picker** in the product form shows each type's icon, the same as the filter chips. The account type stays a dropdown.
+  - **Left as they are:** larger illustration icons (the empty passkey state, the want image placeholder) aren't card icons.
+
+  `tests/Feature/DesignConsistencyTest.php` checks that chooser icons are `micro`, that no view hand-copies a card icon box, and that section tiles have no breakpoint icon size.
+- **Reason:** The owner saw icons of different sizes when picking options and opening cards from screen to screen.
+- **Rejected:** 20px chooser icons (filter chips get chunky and wrap sooner on phones); a 48px card icon box (fewer cards fit on a phone); account type as icon chips (a bigger change, for later).

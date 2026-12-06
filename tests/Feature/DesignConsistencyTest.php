@@ -48,3 +48,41 @@ test('time fields use the clock picker', function () {
         expect(str_contains($html, 'type="time"'))->toBeFalse("{$path} has a plain time input; use <x-time-picker>");
     }
 });
+
+/*
+ * D-078: one icon size per role. Choosers show 16px micro icons (companion.css
+ * pins the size), and tappable cards put a 20px icon in the shared ink-card-icon box.
+ */
+test('icons inside choosers are the micro variant', function () {
+    foreach (bladeViews() as $path => $html) {
+        // Blade code inside a tag (->, =>) isn't the end of the tag.
+        preg_match_all('/<button\b(?:->|=>|[^>])*?ink-(?:choice|segment)\b.*?<\/button>/s', $html, $buttons);
+        foreach ($buttons[0] as $button) {
+            preg_match_all('/<flux:icon\b(?:->|=>|[^>])*>/', $button, $icons);
+            foreach ($icons[0] as $icon) {
+                expect(str_contains($icon, 'variant="micro"'))->toBeTrue("{$path} has a chooser icon that isn't micro: {$icon}");
+            }
+        }
+
+        preg_match_all('/<flux:radio\b(?:->|=>|[^>])*?\bicon=(?:->|=>|[^>])*>/', $html, $radios);
+        foreach ($radios[0] as $radio) {
+            expect(str_contains($radio, 'icon:variant="micro"'))->toBeTrue("{$path} has a segmented radio icon that isn't micro");
+        }
+    }
+});
+
+test('card icon boxes use the shared ink-card-icon style', function () {
+    foreach (bladeViews() as $path => $html) {
+        preg_match_all('/class="[^"]*"/', $html, $classes);
+        foreach ($classes[0] as $class) {
+            $handMade = str_contains($class, 'bg-accent-soft') && preg_match('/\bsize-1[0-2]\b/', $class);
+            expect($handMade)->toBeFalse("{$path} hand-copies a card icon box; use ink-card-icon");
+        }
+    }
+});
+
+test('section card icons keep one size on every screen', function () {
+    $html = File::get(resource_path('views/components/section-cards.blade.php'));
+
+    expect($html)->not->toMatch('/<flux:icon[^>]*\bsm:size-/');
+});

@@ -391,7 +391,7 @@ new #[Title('Wants')] class extends Component {
     <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ __('Filter wants') }}">
         @foreach (WantStatus::cases() as $tab)
             <button type="button" wire:click="$set('status', '{{ $tab->value }}')" aria-pressed="{{ $tab === $current ? 'true' : 'false' }}"
-                class="ink-choice" data-test="tab-{{ $tab->value }}">
+                @class(['ink-choice', 'is-on' => $tab === $current]) data-test="tab-{{ $tab->value }}">
                 {{ __($tab->label()) }}
                 @if (($this->counts[$tab->value] ?? 0) > 0)<span class="tabular-nums opacity-70">{{ $this->counts[$tab->value] }}</span>@endif
             </button>
