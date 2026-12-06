@@ -48,6 +48,9 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
 
     // Private (Phase 16): saved passwords, always locked (D-082).
     Route::livewire('passwords', 'pages::vault.index')->name('vault.index');
+
+    // Private (Phase 16): the journal; locked only when the owner turns it on (D-084).
+    Route::livewire('journal', 'pages::journal.index')->name('journal.index');
 });
 
 require __DIR__.'/settings.php';

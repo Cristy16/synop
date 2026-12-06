@@ -604,6 +604,20 @@ Changing the master password replaces `salt` + `wrapped_key` only; items aren't 
 
 Index: (`user_id`). The server can't sort or search items; the browser does after unlocking. Up to 2,000 per user. Hard-deleted (no undo).
 
+#### `journal_entries` — the journal (D-084)
+| Column | Type | Notes |
+|---|---|---|
+| id | BIGINT | |
+| user_id | FK | |
+| entry_on | DATE | The day the entry is about, as the user means it (rule 9); today or earlier. Readable even when locked, so entries can be listed by month |
+| is_locked | BOOLEAN | `true`: only `payload` is filled. `false`: `title`/`body`/`mood` are filled |
+| title | TEXT, nullable | Unlocked only. Laravel `encrypted` cast (scrambled with the app key); at most 150 characters before scrambling |
+| body | MEDIUMTEXT, nullable | Unlocked only. `encrypted` cast; at most 20,000 characters |
+| mood | VARCHAR(20), nullable | Unlocked only. `great` · `good` · `okay` · `low` · `bad` (`App\Enums\Mood`) |
+| payload | MEDIUMTEXT, nullable | Locked only. `v1.<iv>.<ciphertext>` of `{title, body, mood}` from the browser, at most 120,000 characters |
+
+Index: (`user_id`, `entry_on`). Several entries a day. Each row carries its own `is_locked`, so switching "Lock journal" can convert in batches and pick up where it stopped. Deleting the vault deletes the locked entries and keeps the unlocked ones. Hard-deleted.
+
 ---
 
 ## 4. How the shared blocks connect

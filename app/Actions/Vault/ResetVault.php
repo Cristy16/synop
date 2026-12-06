@@ -3,6 +3,7 @@
 namespace App\Actions\Vault;
 
 use App\Actions\Fortify\ConfirmUserPassword;
+use App\Models\JournalEntry;
 use App\Models\User;
 use App\Models\Vault;
 use App\Models\VaultItem;
@@ -38,8 +39,9 @@ class ResetVault
         }
 
         DB::transaction(function () use ($user, $vault): void {
-            // Part D adds the locked journal entries here.
+            // Everything only the vault could open. Unlocked journal entries stay.
             VaultItem::query()->where('user_id', $user->id)->delete();
+            JournalEntry::query()->where('user_id', $user->id)->where('is_locked', true)->delete();
             $vault->delete();
         });
     }

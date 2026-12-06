@@ -41,6 +41,10 @@
                     {{ __('Wants') }}
                 </flux:sidebar.item>
 
+                <flux:sidebar.item icon="book-open" :href="route('journal.index')" :current="request()->routeIs('journal.*')" wire:navigate>
+                    {{ __('Journal') }}
+                </flux:sidebar.item>
+
                 <flux:sidebar.item icon="lock-closed" :href="route('vault.index')" :current="request()->routeIs('vault.*')" wire:navigate>
                     {{ __('Passwords') }}
                 </flux:sidebar.item>

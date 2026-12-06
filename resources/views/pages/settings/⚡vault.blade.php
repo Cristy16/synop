@@ -1,13 +1,18 @@
 <?php
 
+use App\Actions\Journal\ConvertJournalEntries;
+use App\Actions\Journal\SetJournalLock;
 use App\Actions\Vault\ResetVault;
 use App\Actions\Vault\RewrapVaultKey;
 use App\Actions\Vault\SetUpVault;
 use App\Actions\Vault\UpdateVaultSettings;
+use App\Models\JournalEntry;
 use App\Models\Vault;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -71,6 +76,56 @@ new #[Title('Vault')] class extends Component {
         Flux::modal('reset-vault')->close();
         $this->dispatch('vault-reset');
         Flux::toast(__('Your vault was deleted. You can set up a new one.'));
+    }
+
+    /**
+     * "Lock journal" (D-084): flips the switch; the browser then converts entries.
+     *
+     * @return array<string, mixed>
+     */
+    #[Renderless]
+    public function setJournalLock(bool $locked, SetJournalLock $set): array
+    {
+        try {
+            return ['remaining' => $set->handle(Auth::user(), $locked)];
+        } catch (ValidationException $e) {
+            return ['error' => collect($e->errors())->flatten()->first()];
+        }
+    }
+
+    /**
+     * Up to one batch of entries not yet in the form the switch asks for:
+     * plain ones to encrypt (switch on) or locked ones to decrypt (switch off).
+     *
+     * @return list<array<string, mixed>>
+     */
+    #[Renderless]
+    public function pendingJournal(): array
+    {
+        $locked = Vault::of(Auth::user())?->journal_locked ?? false;
+
+        return JournalEntry::query()
+            ->where('is_locked', ! $locked)
+            ->orderBy('id')
+            ->limit(ConvertJournalEntries::MAX_BATCH)
+            ->get()
+            ->map->forBrowser()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $entries
+     * @return array<string, mixed>
+     */
+    #[Renderless]
+    public function convertJournal(array $entries, ConvertJournalEntries $convert): array
+    {
+        try {
+            return ['remaining' => $convert->handle(Auth::user(), $entries)];
+        } catch (ValidationException $e) {
+            return ['error' => collect($e->errors())->flatten()->first()];
+        }
     }
 
     private function refreshVault(): void
@@ -201,6 +256,61 @@ new #[Title('Vault')] class extends Component {
                         @endforeach
                     </div>
                     <flux:error name="auto_lock_minutes" />
+                </div>
+
+                {{-- Lock journal (D-084). Turning it on or off converts entries here, in the browser. --}}
+                @php
+                    $journalLocked = Vault::of(auth()->user())?->journal_locked ?? false;
+                    $journalConfig = [
+                        'vault' => $vault,
+                        'locked' => $journalLocked,
+                        'remaining' => SetJournalLock::remaining(auth()->user()),
+                        'texts' => [
+                            'needPassword' => __('Type your master password first.'),
+                            'wrongPassword' => __('That master password isn\'t right.'),
+                            'failed' => __('Something went wrong. Nothing was lost; try again.'),
+                            'lockedDone' => __('Your journal is locked.'),
+                            'unlockedDone' => __('Your journal is unlocked.'),
+                        ],
+                    ];
+                @endphp
+                <div x-data="journalLockSwitch(@js($journalConfig))" class="ink-card space-y-3 p-4" data-test="journal-lock">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="font-bold">{{ __('Lock journal') }}</p>
+                            <p class="text-sm text-muted" x-show="! locked">{{ __('Off: your journal opens like any other page. Entries are still stored scrambled with the app\'s key.') }}</p>
+                            <p class="text-sm text-muted" x-show="locked" x-cloak>{{ __('On: entries are scrambled on your device with your master password, like your saved passwords.') }}</p>
+                        </div>
+                        <flux:badge x-show="locked" x-cloak color="green" icon="lock-closed">{{ __('On') }}</flux:badge>
+                        <flux:badge x-show="! locked" icon="lock-open">{{ __('Off') }}</flux:badge>
+                    </div>
+
+                    <div x-show="! $store.vault.unlocked">
+                        <flux:input type="password" x-model="password" :label="__('Master password')" autocomplete="current-password" viewable data-test="journal-lock-password" />
+                    </div>
+
+                    <p x-show="remaining > 0" x-cloak class="text-sm font-bold" x-text="(locked ? @js(__('Locking… :count entries left.')) : @js(__('Unlocking… :count entries left.'))).replace(':count', remaining)" data-test="journal-remaining"></p>
+
+                    <p x-show="error" x-text="error" class="text-sm font-bold text-red-600 dark:text-red-400" role="status"></p>
+
+                    <div class="flex flex-wrap gap-2">
+                        <flux:button x-show="! locked" variant="primary" icon="lock-closed" x-on:click="run(true)" x-bind:disabled="busy" :loading="false" data-test="journal-lock-on">{{ __('Lock journal') }}</flux:button>
+
+                        <template x-if="locked && ! confirmOff">
+                            <flux:button icon="lock-open" x-on:click="confirmOff = true" x-bind:disabled="busy" data-test="journal-lock-off">{{ __('Unlock journal') }}</flux:button>
+                        </template>
+                        <template x-if="locked && confirmOff">
+                            <div class="space-y-2">
+                                <p class="text-sm">{{ __('Entries will be readable by the server again (scrambled only with the app\'s key). Continue?') }}</p>
+                                <div class="flex gap-2">
+                                    <flux:button variant="primary" x-on:click="run(false)" x-bind:disabled="busy" :loading="false" data-test="journal-lock-off-confirm">{{ __('Yes, unlock') }}</flux:button>
+                                    <flux:button variant="ghost" x-on:click="confirmOff = false">{{ __('Cancel') }}</flux:button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <flux:button x-show="remaining > 0 && ! busy" x-cloak x-on:click="run(locked)" :loading="false" data-test="journal-continue">{{ __('Continue') }}</flux:button>
+                    </div>
                 </div>
 
                 {{-- Change the master password, with the current one or the recovery code. --}}

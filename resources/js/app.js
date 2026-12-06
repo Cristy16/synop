@@ -1,6 +1,7 @@
 // The private vault's in-memory key and auto-lock (Phase 16, D-081).
 import './vault/store.js';
 import './vault/passwords.js';
+import './vault/journal.js';
 
 // Installable app: register the service worker (static assets + offline page, D-052).
 if ('serviceWorker' in navigator) {
