@@ -150,7 +150,7 @@ new #[Title('Archive')] class extends Component {
     $tz = auth()->user()->timezone;
 @endphp
 
-<div class="mx-auto w-full max-w-4xl space-y-6">
+<div class="ink-page space-y-6">
     <x-finance.tabs current="finance.archive" />
 
     <div class="space-y-1">

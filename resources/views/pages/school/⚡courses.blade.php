@@ -209,7 +209,7 @@ new #[Title('School')] class extends Component {
     }
 }; ?>
 
-<div class="mx-auto w-full max-w-3xl space-y-6">
+<div class="ink-page space-y-6">
     <x-school.tabs current="school.courses" :semester="$this->current" :semesters="$this->semesters" />
 
     @if ($this->current === null)

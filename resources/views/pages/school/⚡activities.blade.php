@@ -182,7 +182,7 @@ new #[Title('Activities')] class extends Component {
 
 @php $today = now(auth()->user()->timezone)->toDateString(); @endphp
 
-<div class="mx-auto w-full max-w-3xl space-y-6">
+<div class="ink-page space-y-6">
     <x-school.tabs current="school.activities" :semester="$this->current" :semesters="$this->semesters" />
 
     @if ($this->courses->isEmpty())

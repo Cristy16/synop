@@ -86,3 +86,15 @@ test('section card icons keep one size on every screen', function () {
 
     expect($html)->not->toMatch('/<flux:icon[^>]*\bsm:size-/');
 });
+
+// D-079: every module page is one width, so headers and section tiles never jump sideways.
+test('module pages use the shared page width', function () {
+    foreach (bladeViews() as $path => $html) {
+        if (! str_starts_with(str_replace('\\', '/', $path), 'pages/') || str_contains($path, 'settings')) {
+            continue;
+        }
+
+        expect((bool) preg_match('/class="mx-auto[^"]*\bmax-w-[2-7]xl\b/', $html))
+            ->toBeFalse("{$path} sets its own page width; use ink-page");
+    }
+});

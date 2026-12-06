@@ -321,7 +321,7 @@ new #[Title('Personal Care')] class extends Component {
     };
 @endphp
 
-<div class="mx-auto w-full max-w-3xl space-y-6 pb-24">
+<div class="ink-page space-y-6 pb-24">
     <x-care.tabs current="care.products" />
 
     @php

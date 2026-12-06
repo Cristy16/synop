@@ -553,3 +553,9 @@ Newest entries go at the bottom. Each entry gives the date, the decision, the re
   `tests/Feature/DesignConsistencyTest.php` checks that chooser icons are `micro`, that no view hand-copies a card icon box, and that section tiles have no breakpoint icon size.
 - **Reason:** The owner saw icons of different sizes when picking options and opening cards from screen to screen.
 - **Rejected:** 20px chooser icons (filter chips get chunky and wrap sooner on phones); a 48px card icon box (fewer cards fit on a phone); account type as icon chips (a bigger change, for later).
+
+### D-079 · One page width for every module
+- **Date:** 2026-12-06 · **Source:** Phase 15 follow-up; owner choice
+- **Decision:** Today, Tasks, Finance, Care, School and Wants pages all use the new `ink-page` utility (centred, max 1024px, the width Today and the Finance Overview already had). Before this, Finance tabs were 768, 896 and 1024px wide and Tasks was 672px, so on a computer the title and section tiles jumped sideways when switching tabs. Settings keeps its own layout. `DesignConsistencyTest` fails if a page sets its own `mx-auto max-w-*xl` width.
+- **Reason:** The owner saw the Finance header and tiles move between Overview and Accounts in the desktop web view.
+- **Rejected:** One width per module (it still jumps between modules); keeping the widths and pinning only the header left (the content would still change width under it).

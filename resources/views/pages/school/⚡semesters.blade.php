@@ -119,7 +119,7 @@ new #[Title('Semesters')] class extends Component {
     }
 }; ?>
 
-<div class="mx-auto w-full max-w-3xl space-y-6">
+<div class="ink-page space-y-6">
     <x-school.tabs current="school.semesters" :semester="$this->current" :picker="false" />
 
     <div class="flex justify-end">

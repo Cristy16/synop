@@ -349,7 +349,7 @@ new #[Title('Wants')] class extends Component {
     $current = $this->currentStatus();
 @endphp
 
-<div class="mx-auto w-full max-w-3xl space-y-6">
+<div class="ink-page space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <flux:heading size="xl" level="1">{{ __('Wants') }}</flux:heading>
         <flux:button variant="primary" icon="plus" wire:click="create" data-test="add-want-button">{{ __('Add a want') }}</flux:button>

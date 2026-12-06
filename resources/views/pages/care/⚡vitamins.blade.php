@@ -189,7 +189,7 @@ new #[Title('Vitamins')] class extends Component {
 
 @php $repeat = Frequency::tryFrom($frequency); @endphp
 
-<div class="mx-auto w-full max-w-3xl space-y-6">
+<div class="ink-page space-y-6">
     <x-care.tabs current="care.vitamins" />
 
     @forelse ($this->vitamins as $vitamin)

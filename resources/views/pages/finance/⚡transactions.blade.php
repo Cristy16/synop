@@ -132,7 +132,7 @@ new #[Title('Transactions')] class extends Component {
     $days = TransactionGroups::byDay($this->transactions, now(auth()->user()->timezone)->toDateString(), $account);
 @endphp
 
-<div class="mx-auto w-full max-w-4xl space-y-6 pb-24">
+<div class="ink-page space-y-6 pb-24">
     <x-finance.tabs current="finance.transactions" />
 
     {{-- Month switcher and its totals --}}

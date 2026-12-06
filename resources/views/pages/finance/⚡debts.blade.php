@@ -439,7 +439,7 @@ new #[Title('Debts')] class extends Component {
 
 @php $today = now(auth()->user()->timezone)->toDateString(); @endphp
 
-<div class="mx-auto w-full max-w-3xl space-y-6 pb-24">
+<div class="ink-page space-y-6 pb-24">
     <x-finance.tabs current="finance.debts" />
 
     {{-- One row: who to show, and Add debt (D-071) --}}

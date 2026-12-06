@@ -144,7 +144,7 @@ new #[Title('Conflict rules')] class extends Component {
     }
 }; ?>
 
-<div class="mx-auto w-full max-w-3xl space-y-6">
+<div class="ink-page space-y-6">
     <x-care.tabs current="care.conflicts" />
 
     {{-- Rules --}}

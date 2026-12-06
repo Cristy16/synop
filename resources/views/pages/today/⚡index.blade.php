@@ -69,7 +69,7 @@ new #[Title('Today')] class extends Component {
         </x-ink-header>
     </div>
 
-    <div class="mx-auto grid w-full max-w-5xl gap-5 pt-10 lg:grid-cols-2">
+    <div class="ink-page grid gap-5 pt-10 lg:grid-cols-2">
         <livewire:today.tasks />
         <livewire:today.personal-care />
         <livewire:today.vitamins />

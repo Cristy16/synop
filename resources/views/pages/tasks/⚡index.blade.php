@@ -284,7 +284,7 @@ new #[Title('Tasks')] class extends Component {
     // A round toggle; the picked one is the companion's accent fill.
 @endphp
 
-<section class="mx-auto w-full max-w-2xl space-y-6 pb-20">
+<section class="ink-page space-y-6 pb-20">
     <div class="flex items-center justify-between gap-3">
         <flux:heading size="xl" level="1">{{ __('Tasks') }}</flux:heading>
         <flux:button variant="primary" icon="plus" wire:click="create" class="max-sm:hidden" data-test="add-task-button">

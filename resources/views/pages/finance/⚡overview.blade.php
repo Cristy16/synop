@@ -109,7 +109,7 @@ new #[Title('Finance')] class extends Component {
     ];
 @endphp
 
-<div class="mx-auto w-full max-w-5xl space-y-6 pb-24">
+<div class="ink-page space-y-6 pb-24">
     <x-finance.tabs current="finance.overview" />
 
     {{-- The balance first, big; the rest under it --}}

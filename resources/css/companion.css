@@ -177,6 +177,16 @@
 }
 
 /*
+ * D-079: the width of every module page (Today, Tasks, Finance, Care, School, Wants).
+ * One width, so the title and section tiles never jump sideways when you switch tabs.
+ */
+@utility ink-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: var(--container-5xl);
+}
+
+/*
  * D-078: the icon box at the start of a tappable card (a product, an account, a passkey).
  * Always a 44px rounded box with a 20px icon, so every card lines up the same way.
  */
