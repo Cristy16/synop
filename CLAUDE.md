@@ -21,6 +21,7 @@ Each user's data is private. No user can see or change another user's data.
 | `docs/ARCHITECTURE.md` | Stack, folders, security model, engines | Done (approved 2026-11-16) |
 | `docs/ROADMAP.md` | Phases and progress checkboxes | Done (2026-11-16) |
 | `docs/DECISIONS.md` | Decision log | Done (2026-11-16) |
+| `docs/DEPLOY.md` | Oracle Cloud free server: setup, HTTPS, scheduler, queue, backups, updates | Done (2026-12-06) |
 | `docs/BUILD-PROMPTS.md` | The owner's prompt playbook | Exists. Do not edit unless asked. |
 
 If a doc is marked "To be written", do not assume its contents. Ask.
